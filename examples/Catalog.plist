@@ -4,6 +4,34 @@
 <array>
 	<dict>
 		<key>name</key>
+		<string>Aquarium Launchpad</string>
+		<key>file</key>
+		<string>AquariumLaunchpad.html</string>
+		<key>symbol</key>
+		<string>square.grid.2x2</string>
+		<key>category</key>
+		<string>Native integration</string>
+		<key>summary</key>
+		<string>Search your installed apps and click a swimming fish to open one.</string>
+		<key>instructions</key>
+		<string>Keep both app permissions enabled. Click a fish to open its app. Export with a visible Dock icon to see the fish swim there too.</string>
+		<key>resources</key>
+		<array>
+			<string>aquarium.css</string>
+			<string>aquarium.js</string>
+			<string>swimming.js</string>
+			<string>dock.js</string>
+			<string>icon.svg</string>
+			<string>LICENSE.txt</string>
+		</array>
+		<key>sharedResources</key>
+		<array>
+			<string>interaction.css</string>
+			<string>spacing.css</string>
+		</array>
+	</dict>
+	<dict>
+		<key>name</key>
 		<string>Audio Player</string>
 		<key>file</key>
 		<string>AudioPlayer.html</string>

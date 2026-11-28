@@ -1,0 +1,452 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+[hidden] {
+  display: none !important;
+}
+:root {
+  --ink: #eafcff;
+  font-family:
+    ui-rounded,
+    "SF Pro Rounded",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Helvetica Neue",
+    sans-serif;
+}
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  color: var(--ink);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+html.web,
+html.web body {
+  background: #041c2c;
+}
+body {
+  padding: var(--page-inset);
+}
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+/* The tank has three rows. Keep the decorative scenery behind the interactive controls. */
+.panel {
+  position: relative;
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: clamp(16px, 3.4vmin, 36px);
+  background: linear-gradient(#5fd9e6, #1996b8 18%, #0c6a95 48%, #07435f 78%, #052c44);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.3) inset,
+    0 8px 26px rgba(0, 20, 40, 0.55);
+}
+.scenery {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.ray {
+  position: absolute;
+  top: -20%;
+  width: 16%;
+  height: 130%;
+  background: linear-gradient(rgba(255, 255, 255, 0.4), transparent 70%);
+  filter: blur(14px);
+  transform-origin: top;
+  opacity: 0.5;
+  animation: sway 9s ease-in-out infinite alternate;
+}
+@keyframes sway {
+  from {
+    transform: rotate(var(--a));
+  }
+  to {
+    transform: rotate(calc(var(--a) + 7deg));
+  }
+}
+#bubbles {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.sand {
+  position: absolute;
+  left: -5%;
+  right: -5%;
+  bottom: -3%;
+  height: clamp(36px, 12%, 110px);
+  border-radius: 50% 50% 0 0/70% 70% 0 0;
+  background: radial-gradient(120% 150% at 50% 130%, #f6e0a6, #d8b878 50%, #9c7c52);
+}
+.weed {
+  position: absolute;
+  bottom: 2%;
+  width: 34px;
+  transform-origin: 50% 100%;
+  animation: weed 4s ease-in-out infinite alternate;
+}
+@keyframes weed {
+  from {
+    transform: skewX(-7deg);
+  }
+  to {
+    transform: skewX(7deg);
+  }
+}
+/* Search and window controls */
+.top {
+  display: grid;
+  grid-template-columns: 1fr minmax(170px, 480px) 1fr;
+  gap: 12px;
+  align-items: center;
+  padding: clamp(10px, 2vmin, 22px) clamp(12px, 2.4vmin, 26px) 0;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: clamp(14px, 2.2vmin, 20px);
+  letter-spacing: 0.2px;
+  text-shadow: 0 1px 6px rgba(0, 40, 70, 0.5);
+  min-height: 36px;
+}
+.brand h1 {
+  font: inherit;
+}
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: clamp(36px, 5.4vmin, 46px);
+  padding: 0 14px;
+  border-radius: 99px;
+  background: rgba(4, 38, 60, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 2px 12px rgba(0, 30, 50, 0.25);
+}
+.search:focus-within {
+  border-color: #8ff4ee;
+  box-shadow: 0 0 0 3px rgba(143, 244, 238, 0.3);
+}
+.search svg {
+  flex: none;
+  width: 17px;
+  opacity: 0.85;
+}
+.search input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: 0;
+  outline: 0;
+  color: var(--ink);
+  font: inherit;
+  font-size: clamp(13px, 2vmin, 16px);
+  -webkit-user-select: text;
+  user-select: text;
+}
+.search input::placeholder {
+  color: rgba(234, 252, 255, 0.6);
+}
+.search input::-webkit-search-cancel-button {
+  display: none;
+}
+.tools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.drag-space {
+  flex: 1;
+  align-self: stretch;
+  min-height: 36px;
+}
+.icon-button {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(4, 38, 60, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  transition: 0.2s;
+}
+.icon-button:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+.icon-button svg {
+  width: 15px;
+}
+.icon-button.on {
+  background: #8ff4ee;
+  color: #03324a;
+}
+/* Fish are positioned by swimming.js. Nested wrappers let the icon stay upright when the fish turns. */
+.pond {
+  position: relative;
+  min-height: 0;
+}
+#school {
+  position: absolute;
+  inset: 0;
+  --fish-width: 140px;
+}
+.fish {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--fish-width);
+  aspect-ratio: 220/136;
+  outline: 0;
+  will-change: transform;
+  transition: opacity 0.6s;
+}
+.fish.out {
+  opacity: 0;
+  pointer-events: none;
+}
+.fish-hover,
+.fish-tilt,
+.fish-turn {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+.fish-hover {
+  transition:
+    transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.4),
+    filter 0.25s;
+  filter: drop-shadow(0 8px 10px rgba(0, 25, 45, 0.35));
+}
+.fish:hover .fish-hover,
+.fish:focus-visible .fish-hover {
+  transform: scale(1.1);
+  filter: drop-shadow(0 10px 14px rgba(0, 25, 45, 0.45)) brightness(1.08);
+}
+.fish:focus-visible .fish-hover {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+  border-radius: 40%;
+}
+.fish.go .fish-hover {
+  animation: pulse 0.5s ease-in-out infinite alternate;
+}
+@keyframes pulse {
+  to {
+    transform: scale(1.18);
+  }
+}
+.fish svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.tail {
+  transform-origin: 56px 68px;
+  animation: wag var(--tail-period) ease-in-out infinite alternate;
+}
+@keyframes wag {
+  from {
+    transform: rotate(-15deg);
+  }
+  to {
+    transform: rotate(15deg);
+  }
+}
+.slot {
+  position: absolute;
+  left: 52.7%;
+  top: 50%;
+  width: 38%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+}
+.slot img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.35));
+  pointer-events: none;
+}
+.initial {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 24%;
+  background: rgba(255, 255, 255, 0.85);
+  color: #0b4766;
+  font-weight: 800;
+  font-size: calc(var(--fish-width) * 0.17);
+}
+.label {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translateX(-50%);
+  max-width: 150%;
+  padding: 2px 10px;
+  border-radius: 99px;
+  background: rgba(3, 30, 48, 0.5);
+  font-size: clamp(10px, calc(var(--fish-width) * 0.085), 13px);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: 0.2s;
+}
+.fish:hover .label,
+.fish:focus-visible .label {
+  background: rgba(255, 255, 255, 0.9);
+  color: #05364f;
+}
+.message {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  text-align: center;
+  padding: 24px;
+  text-shadow: 0 1px 6px rgba(0, 40, 70, 0.5);
+}
+.message h2 {
+  font-size: clamp(16px, 3vmin, 24px);
+}
+.message p {
+  max-width: 46ch;
+  font-size: clamp(12px, 1.9vmin, 15px);
+  opacity: 0.85;
+  line-height: 1.45;
+}
+.message button {
+  padding: 8px 18px;
+  border-radius: 99px;
+  background: #8ff4ee;
+  color: #03324a;
+  font-weight: 700;
+}
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 12px clamp(10px, 2vmin, 20px);
+}
+.pager .box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 8px;
+  border-radius: 99px;
+  background: rgba(4, 38, 60, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(8px);
+}
+.pager .icon-button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+#dots {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.4);
+  transition: 0.25s;
+}
+.dot.on {
+  width: 22px;
+  background: #8ff4ee;
+}
+#info {
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.85;
+  padding: 0 6px;
+  white-space: nowrap;
+}
+#toast {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(60px, 10vmin, 84px);
+  transform: translate(-50%, 20px);
+  max-width: 88%;
+  padding: 9px 16px;
+  border-radius: 14px;
+  background: rgba(3, 30, 48, 0.88);
+  font-size: 13px;
+  opacity: 0;
+  pointer-events: none;
+  transition: 0.3s;
+  text-align: center;
+}
+#toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+/* Compact windows keep the search and navigation available. */
+@media (max-width: 620px) {
+  .brand h1,
+  #info {
+    display: none;
+  }
+  .top {
+    grid-template-columns: auto 1fr auto;
+  }
+}
+@media (max-height: 420px) {
+  .pager .box {
+    padding: 2px 6px;
+  }
+}
+#clear-search {
+  width: 22px;
+  height: 22px;
+}
+#browser-note {
+  grid-row: 3;
+  padding: 0 12px 6px;
+  text-align: center;
+  font-size: 13px;
+}
+#browser-note a {
+  color: inherit;
+  font-weight: 600;
+}
+#browser-note:not([hidden]) ~ .pager {
+  grid-row: 4;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ray,
+  .weed,
+  .tail,
+  .fish.go .fish-hover {
+    animation: none;
+  }
+}

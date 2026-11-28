@@ -2,22 +2,15 @@
 
 Each download is an editable project for HTML to App 1.1.1. Click **Download**, then double-click the saved `.htmltoapp` file in Finder. Choose **Export with Defaults** to try it, or **Customize** to review its settings first.
 
-## Single-file examples from GitHub
+## Gallery projects
 
-These examples are not in the built-in gallery. Each project is a single editable HTML file with its artwork embedded. The **Download** link packages that file as `index.html` so your browser saves a `.htmltoapp` document. To edit it, save the linked source as `index.html` in its own folder and choose **Add Project Folder**.
+Choose **Create Project** in the app's Example Gallery to make an editable copy. If your version doesn't list an example yet, use its download below. To edit a download, duplicate it, rename the copy to `.zip`, expand it and choose **Add Project Folder** on the folder containing `index.html`.
 
-| Example source | What you can try | Project |
-| --- | --- | --- |
-| [Aquarium Launchpad](AquariumLaunchpad.html) | Search a school of swimming app icons and click a fish to launch its app. The exported app also draws a swimming fish in the Dock. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/AquariumLaunchpad.htmltoapp) |
-
-For Aquarium Launchpad, enable **List Installed Apps** to see your applications and **Open Installed Apps** to launch one. In a regular browser, you can search and page through sample fish without opening any apps.
-
-## Built-in gallery examples
-
-Choose **Create Project** in the app's Example Gallery to make an editable copy. To edit one of the downloads below, duplicate it, rename the copy to `.zip`, expand it and choose **Add Project Folder** on the folder containing `index.html`.
+In [Aquarium Launchpad](AquariumLaunchpad.html), enable **List Installed Apps** to see your own apps and **Open Installed Apps** to launch one. A regular browser shows sample fish instead. Read [aquarium.js](AquariumLaunchpad/aquarium.js) for search and launching, [swimming.js](AquariumLaunchpad/swimming.js) for the school, and [dock.js](AquariumLaunchpad/dock.js) for the animated Dock icon.
 
 | Example source | What you can try | Project |
 | --- | --- | --- |
+| [Aquarium Launchpad](AquariumLaunchpad.html) | Search your installed apps and click a swimming fish to open one. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/AquariumLaunchpad.htmltoapp) |
 | [Audio Player](AudioPlayer.html) | Play local audio files and browse tracks from folders using native file-opening integration. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/AudioPlayer.htmltoapp) |
 | [Camera Viewer](CameraViewer.html) | A camera viewer with still capture, mirroring, frame guides, and image export. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/CameraViewer.htmltoapp) |
 | [Contact Sheet](ContactSheet.html) | Arrange pictures and filenames on a single PNG sheet. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/ContactSheet.htmltoapp) |
@@ -41,6 +34,6 @@ Choose **Create Project** in the app's Example Gallery to make an editable copy.
 
 ## How the source is organized
 
-The built-in examples keep their original gallery filenames here. Their ZIP downloads contain an `index.html`, a `ProjectIcon.png` and the resources each example needs. Some import modules, load local JSON or use the shared [GalleryKit](GalleryKit/) styles and file helpers. For those, download the complete package, not just the HTML source or the entire repository ZIP. Single-file examples carry their artwork in the HTML instead.
+The examples keep their original gallery filenames here. Their ZIP downloads contain an `index.html`, a `ProjectIcon.png` and the resources each example needs. Some import modules, load local JSON or use the shared [GalleryKit](GalleryKit/) styles and file helpers. Download the complete package, not just the HTML source or the entire repository ZIP.
 
 You can read the [public catalog](Catalog.plist) to see the built-in examples' titles, instructions and resource lists. The [vibe coding guide](https://htmltoapp.app/vibe-coding/) shows how to ask a browser chat for a new project or an updated copy.

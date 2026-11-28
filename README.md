@@ -18,7 +18,7 @@ The [vibe coding guide](https://htmltoapp.app/vibe-coding/) shows how to make a 
 
 Give the chat the [complete project-authoring guide](https://htmltoapp.app/documentation/agents.md) and ask for an editable `.htmltoapp` file, not an executable. HTML to App packages the web files on your Mac. Anything you send to the chat is shared with that provider, so use sample data there.
 
-For a single-file example, [download Aquarium Launchpad](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/AquariumLaunchpad.htmltoapp) or [read its source](examples/AquariumLaunchpad.html). Search for an app by name and click its fish to launch it. The exported app even animates a fish in the Dock. Enable **List Installed Apps** and **Open Installed Apps** to use it with your own apps.
+[Download Aquarium Launchpad](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/AquariumLaunchpad.htmltoapp) to try it. Search for an app by name and click its fish to launch it. Enable **List Installed Apps** and **Open Installed Apps** to use your own apps. To see how it works, start with the [HTML](examples/AquariumLaunchpad.html), then open the [commented scripts and artwork](examples/AquariumLaunchpad/). The download includes everything, including the script that animates the fish in the Dock.
 
 ## Pick an example by what you want to learn
 
