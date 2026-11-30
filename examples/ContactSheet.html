@@ -33,6 +33,12 @@
         <p class="kicker">Print bench / Proofs</p>
         <h1>Contact Sheet</h1>
         <p>Choose pictures or drop a folder to make a labeled proof sheet from up to 24 images. Only pictures directly inside a selected folder are included.</p>
+        <p id="browser-guide" hidden>Use <a href="https://htmltoapp.app/">HTML to App</a> to open a folder of pictures from Finder or the Dock.</p>
+        <script>
+          document.getElementById("browser-guide").hidden =
+            typeof window.HTMLtoApp?.consumeLaunchItems === "function" ||
+            typeof window.HTMLtoApp?.device?.getInfo === "function";
+        </script>
       </header>
       <section class="panel stack">
         <div class="bar">

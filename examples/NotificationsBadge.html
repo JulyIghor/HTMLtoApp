@@ -6,6 +6,10 @@
     <title>Notifications and Badge</title>
     <!-- Compare showNotification() with setBadge(). One uses the web Notification API, the other the Dock bridge. -->
     <style>
+      /* Let the page scroll without double-tap or pinch zoom changing the layout. */
+      html { touch-action: pan-x pan-y; }
+      #browser-guide a { color: inherit; text-decoration: underline; }
+
       /* Controls and artwork are not documents. Keep the actual text available to copy. */
       body { -webkit-user-select: none; user-select: none; }
       :where(h1, h2, p, [role="status"], input:not([type]), input[type="text"]) {
@@ -129,6 +133,12 @@
       <header>
         <h1>Notifications and Badge</h1>
         <p>Send a test notification or put a count on your app's Dock icon.</p>
+        <p id="browser-guide" hidden>To try the native notification and Dock badge, open this project in <a href="https://htmltoapp.app/">HTML to App</a>.</p>
+        <script>
+          document.getElementById("browser-guide").hidden =
+            typeof window.HTMLtoApp?.consumeLaunchItems === "function" ||
+            typeof window.HTMLtoApp?.device?.getInfo === "function";
+        </script>
         <p id="capabilityHint" role="note">Choose Export App and open the exported app bundle to
           test notifications and its Dock badge. Notification permission belongs to that app.</p>
       </header>
@@ -349,24 +359,6 @@
             : "Allow notifications to get started."
       );
       window.addEventListener("focus", updateGatedControls);
-    </script>
-    <script>
-      (function () {
-        function showHTMLtoAppBrowserNotice() {
-          if (window.HTMLtoApp || document.getElementById("htmltoapp-browser-notice")) return;
-          const notice = document.createElement("aside");
-          notice.id = "htmltoapp-browser-notice";
-          notice.setAttribute("role", "note");
-          notice.style.cssText =
-            "position:fixed;left:16px;right:16px;bottom:16px;z-index:2147483647;padding:14px 16px;border-radius:10px;background:#111827;color:#fff;box-shadow:0 12px 32px rgba(0,0,0,.28);font:14px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif";
-          notice.innerHTML =
-            '<strong style="display:block;margin-bottom:2px;">HTML to App example</strong><span>These examples are made to work in HTML to App only. Visit <a href="https://htmltoapp.app/?utm_source=htmltoapp" style="color:#93c5fd;font-weight:700;">https://htmltoapp.app</a> for more information.</span>';
-          document.body.appendChild(notice);
-        }
-        if (document.readyState === "loading")
-          document.addEventListener("DOMContentLoaded", showHTMLtoAppBrowserNotice);
-        else showHTMLtoAppBrowserNotice();
-      })();
     </script>
   </body>
 </html>

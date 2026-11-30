@@ -27,6 +27,12 @@
         <p class="kicker">Editing room / Sync</p>
         <h1>Subtitle Repair</h1>
         <p>The sample captions arrive one second late. Play the clip and move them earlier to match the colors.</p>
+        <p id="browser-guide" hidden>You can also edit these captions in <a href="https://htmltoapp.app/">HTML to App</a>.</p>
+        <script>
+          document.getElementById("browser-guide").hidden =
+            typeof window.HTMLtoApp?.consumeLaunchItems === "function" ||
+            typeof window.HTMLtoApp?.device?.getInfo === "function";
+        </script>
       </header>
       <section class="panel stack">
         <figure id="screen"><video id="video" controls playsinline preload="auto" src="SubtitleRepair/colors.mp4" aria-label="Subtitle timing preview"></video>

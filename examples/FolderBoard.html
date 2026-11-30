@@ -154,11 +154,6 @@
         max-width: 540px;
         text-align: center;
       }
-      a.brand-link {
-        color: var(--accent);
-        text-decoration: none;
-        font-weight: 700;
-      }
       .drop-overlay {
         position: fixed;
         inset: 18px;
@@ -222,7 +217,12 @@
           <p>Drop a folder into this preview to inspect its images, video, audio, and text files.
             Only the items you provide are accessible. Choose Export App to use Finder Open With in
             a standalone app.</p>
-          <p style="margin-top:8px;">Made for <a class="brand-link" href="https://htmltoapp.app/?utm_source=htmltoapp">HTML to App</a>.</p>
+          <p id="browser-guide" hidden>Open this project in <a href="https://htmltoapp.app/">HTML to App</a> to work with folders sent from Finder.</p>
+          <script>
+            document.getElementById("browser-guide").hidden =
+              typeof window.HTMLtoApp?.consumeLaunchItems === "function" ||
+              typeof window.HTMLtoApp?.device?.getInfo === "function";
+          </script>
         </div>
         <div class="items" id="items"></div>
       </aside>
@@ -479,24 +479,6 @@
       });
 
       handleLaunchItems((window.HTMLtoApp && window.HTMLtoApp.launchItems) || [], true);
-    </script>
-    <script>
-      (function () {
-        function showHTMLtoAppBrowserNotice() {
-          if (window.HTMLtoApp || document.getElementById("htmltoapp-browser-notice")) return;
-          const notice = document.createElement("aside");
-          notice.id = "htmltoapp-browser-notice";
-          notice.setAttribute("role", "note");
-          notice.style.cssText =
-            "position:fixed;left:16px;right:16px;bottom:16px;z-index:2147483647;padding:14px 16px;border-radius:10px;background:#111827;color:#fff;box-shadow:0 12px 32px rgba(0,0,0,.28);font:14px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif";
-          notice.innerHTML =
-            '<strong style="display:block;margin-bottom:2px;">HTML to App example</strong><span>These examples are made to work in HTML to App only. Visit <a href="https://htmltoapp.app/?utm_source=htmltoapp" style="color:#93c5fd;font-weight:700;">https://htmltoapp.app</a> for more information.</span>';
-          document.body.appendChild(notice);
-        }
-        if (document.readyState === "loading")
-          document.addEventListener("DOMContentLoaded", showHTMLtoAppBrowserNotice);
-        else showHTMLtoAppBrowserNotice();
-      })();
     </script>
   </body>
 </html>

@@ -8,6 +8,10 @@
     <meta name="htmltoapp:open-with" content="permissions=ListInstalledApps,OpenInstalledApps">
     <!-- Start with renderFavorites() for the launcher tiles, then pin() for the native shelf. -->
     <style>
+      /* Let the page scroll without double-tap or pinch zoom changing the layout. */
+      html { touch-action: pan-x pan-y; }
+      #browser-guide a { color: inherit; text-decoration: underline; }
+
       /* Controls and artwork are not documents. Keep the actual text available to copy. */
       body { -webkit-user-select: none; user-select: none; }
       :where(h1, h2, p, output, input[type="search"]) {
@@ -525,6 +529,12 @@
         <div>
           <h1>Edge Shelf</h1>
           <p>Your favorite apps, one click from the edge.</p>
+          <p id="browser-guide" hidden>To pin a shelf and launch your installed apps, open this project in <a href="https://htmltoapp.app/">HTML to App</a>.</p>
+          <script>
+            document.getElementById("browser-guide").hidden =
+              typeof window.HTMLtoApp?.consumeLaunchItems === "function" ||
+              typeof window.HTMLtoApp?.device?.getInfo === "function";
+          </script>
         </div>
       </header>
       <div class="section-head setup">

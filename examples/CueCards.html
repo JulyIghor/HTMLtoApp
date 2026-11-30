@@ -6,6 +6,10 @@
     <title>Cue Cards</title>
     <!-- Edit the deck near the end of the page. It is plain JSON, separate from presentation logic. -->
     <style>
+      /* Let the page scroll without double-tap or pinch zoom changing the layout. */
+      html { touch-action: pan-x pan-y; }
+      #browser-guide a { color: inherit; text-decoration: underline; }
+
       /* Controls and artwork are not documents. Keep the actual text available to copy. */
       body { -webkit-user-select: none; user-select: none; }
       :where(h1, h2, p, output, textarea) {
@@ -292,6 +296,12 @@
         <p class="kicker">Rehearsal desk</p>
         <h1>Cue Cards</h1>
         <p class="hint">Give each idea its own card. Rehearse here, or send someone a playable deck.</p>
+        <p id="browser-guide" hidden>Open the deck in <a href="https://htmltoapp.app/">HTML to App</a> for native presentation controls.</p>
+        <script>
+          document.getElementById("browser-guide").hidden =
+            typeof window.HTMLtoApp?.consumeLaunchItems === "function" ||
+            typeof window.HTMLtoApp?.device?.getInfo === "function";
+        </script>
       </header>
       <section id="card" aria-label="Current cue">
         <div class="card-meta">

@@ -8,6 +8,10 @@
     <title>Menu Bar Controls</title>
     <!-- Follow installMenuProvider() to build a native menu, then handleMenuItemClick() to act on a choice. -->
     <style>
+      /* Let the page scroll without double-tap or pinch zoom changing the layout. */
+      html { touch-action: pan-x pan-y; }
+      #browser-guide a { color: inherit; text-decoration: underline; }
+
       /* Controls and artwork are not documents. Keep the actual text available to copy. */
       body { -webkit-user-select: none; user-select: none; }
       :where(h1, h2, h3, p, code, .log, .state-line, .metric, [role="status"], [role="note"], input[type="text"]) {
@@ -354,6 +358,12 @@
           <p class="intro">
             Create a menu bar item, give it an icon, and add a menu that can show or hide your window.
           </p>
+          <p id="browser-guide" hidden>To try a real Mac menu bar item, open this project in <a href="https://htmltoapp.app/">HTML to App</a>.</p>
+          <script>
+            document.getElementById("browser-guide").hidden =
+              typeof window.HTMLtoApp?.consumeLaunchItems === "function" ||
+              typeof window.HTMLtoApp?.device?.getInfo === "function";
+          </script>
           <p id="runtimeHint" class="note" role="note">Menu bar icons and window controls can be
             tried in the workspace preview. Choose Export App to test standalone launch, Dock
             visibility, and background behavior.</p>
@@ -1073,24 +1083,6 @@
         setMenuBarBadge(state.badge);
         setNativeWindowTitle();
       }
-    </script>
-    <script>
-      (function () {
-        function showHTMLtoAppBrowserNotice() {
-          if (window.HTMLtoApp || document.getElementById("htmltoapp-browser-notice")) return;
-          const notice = document.createElement("aside");
-          notice.id = "htmltoapp-browser-notice";
-          notice.setAttribute("role", "note");
-          notice.style.cssText =
-            "position:fixed;left:16px;right:16px;bottom:16px;z-index:2147483647;padding:14px 16px;border-radius:10px;background:#111827;color:#fff;box-shadow:0 12px 32px rgba(0,0,0,.28);font:14px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif";
-          notice.innerHTML =
-            '<strong style="display:block;margin-bottom:2px;">HTML to App example</strong><span>These examples are made to work in HTML to App only. Visit <a href="https://htmltoapp.app/?utm_source=htmltoapp" style="color:#93c5fd;font-weight:700;">https://htmltoapp.app</a> for more information.</span>';
-          document.body.appendChild(notice);
-        }
-        if (document.readyState === "loading")
-          document.addEventListener("DOMContentLoaded", showHTMLtoAppBrowserNotice);
-        else showHTMLtoAppBrowserNotice();
-      })();
     </script>
   </body>
 </html>

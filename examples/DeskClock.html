@@ -6,6 +6,10 @@
     <title>Desk Clock</title>
     <!-- Start at draw() to see how one canvas becomes both a clock face and a live Dock icon. -->
     <style>
+      /* Let the page scroll without double-tap or pinch zoom changing the layout. */
+      html { touch-action: pan-x pan-y; }
+      #browser-guide a { color: inherit; text-decoration: underline; }
+
       /* Controls and artwork are not documents. Keep the actual text available to copy. */
       body { -webkit-user-select: none; user-select: none; }
       :where(h1, h2, p, output, time) {
@@ -230,8 +234,13 @@
       <div id="details">
         <h1>Desk Clock</h1>
         <time id="readout" role="timer" aria-live="off"></time>
-        <p id="hint">Open this project in HTML to App for a round window. Choose Export App with a
-          visible Dock icon to show the time there too.</p>
+        <p id="hint">The face shows local time and updates every second.</p>
+        <p id="browser-guide" hidden>For a round desktop clock and a matching Dock icon, open this project in <a href="https://htmltoapp.app/">HTML to App</a>.</p>
+        <script>
+          document.getElementById("browser-guide").hidden =
+            typeof window.HTMLtoApp?.consumeLaunchItems === "function" ||
+            typeof window.HTMLtoApp?.device?.getInfo === "function";
+        </script>
       </div>
       <div id="clockActions" hidden>
         <div class="actionRow" role="group" aria-label="Clock window">

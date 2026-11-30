@@ -6,6 +6,10 @@
     <title>Focus Dial</title>
     <!-- Follow remaining() through render() and paintDock() to see one timer drive two views. -->
     <style>
+      /* Let the page scroll without double-tap or pinch zoom changing the layout. */
+      html { touch-action: pan-x pan-y; }
+      #browser-guide a { color: inherit; text-decoration: underline; }
+
       /* Controls and artwork are not documents. Keep the actual text available to copy. */
       body { -webkit-user-select: none; user-select: none; }
       :where(h1, h2, p, output, time, #time, input[type="number"]) {
@@ -199,6 +203,12 @@
         <h1>Focus Dial</h1>
         <p class="muted">Set aside one uninterrupted stretch. Keep an eye on the dial without
           switching windows.</p>
+        <p id="browser-guide" hidden>For a live timer on your Dock icon, open this project in <a href="https://htmltoapp.app/">HTML to App</a>.</p>
+        <script>
+          document.getElementById("browser-guide").hidden =
+            typeof window.HTMLtoApp?.consumeLaunchItems === "function" ||
+            typeof window.HTMLtoApp?.device?.getInfo === "function";
+        </script>
       </header>
       <section class="timer" aria-label="Focus timer">
         <div class="face">
@@ -475,8 +485,19 @@
             })
             .catch(() => {});
         theme.addEventListener("change", render);
+        // Only the on-screen ring follows layout. The Dock artwork keeps its own size.
+        const ring = $("ring");
+        const ringSize = new ResizeObserver(() => {
+          const pixels = Math.max(1, Math.round(ring.clientWidth * (devicePixelRatio || 1)));
+          if (ring.width === pixels) return;
+          ring.width = ring.height = pixels;
+          last = "";
+          render();
+        });
+        ringSize.observe(ring);
         document.addEventListener("visibilitychange", render);
         addEventListener("pagehide", () => {
+          ringSize.disconnect();
           disposed = true;
           clearTimeout(timer);
           clearTimeout(retry);

@@ -13,7 +13,7 @@
     <script defer src="GalleryKit/activity.js"></script>
     <style>
       #game { background: #322645; color: #f9f5ff; }
-      #board { width: 100%; display: block; border-radius: 10px; touch-action: manipulation; }
+      #board { width: 100%; display: block; border-radius: 10px; }
       #keys { color: #e2d9ec; }
       #accessible:not(:focus-within) { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
       #accessible:focus-within { display: flex; flex-wrap: wrap; gap: var(--copy-gap); }
@@ -29,6 +29,12 @@
         <p class="kicker">Game table / Memory</p>
         <h1>Icon Pairs</h1>
         <p>Turn over two cards at a time and find six matching pairs.</p>
+        <p id="browser-guide" hidden>For a deck made from your installed app icons, open this game in <a href="https://htmltoapp.app/">HTML to App</a>.</p>
+        <script>
+          document.getElementById("browser-guide").hidden =
+            typeof window.HTMLtoApp?.consumeLaunchItems === "function" ||
+            typeof window.HTMLtoApp?.device?.getInfo === "function";
+        </script>
       </header>
       <section class="panel stack" aria-label="Game controls">
         <div class="bar"><button id="restart" class="primary">New sample game</button><button id="installed">Play with My Apps</button>

@@ -161,6 +161,8 @@
       }
       .stage-main {
         min-height: 0;
+        min-width: 0;
+        grid-template: minmax(0, 1fr) / minmax(0, 1fr);
         display: grid;
         place-items: center;
         padding: var(--page-inset);
@@ -196,6 +198,7 @@
           0 0;
         overflow: hidden;
         display: grid;
+        grid-template: minmax(0, 1fr) / minmax(0, 1fr);
         place-items: center;
         position: relative;
       }
@@ -218,7 +221,11 @@
         height: 100%;
         border-radius: 0;
       }
+      /* Auto margins center a small picture but keep the top-left pixel of a large one reachable. */
+      .fit-actual { display: flex; overflow: auto; }
+      .fit-actual > * { margin: auto; }
       .fit-actual img {
+        flex: none;
         max-width: none;
         max-height: none;
       }
@@ -231,11 +238,6 @@
       .counter {
         font-size: 13px;
         color: var(--accent-2);
-        font-weight: 700;
-      }
-      a.brand-link {
-        color: var(--accent);
-        text-decoration: none;
         font-weight: 700;
       }
       .drop-overlay {
@@ -304,14 +306,19 @@
           <h1>Image Viewer</h1>
           <p class="sub">Drop images or an image folder into this preview to browse them now.
             Choose Export App to open images using Finder Open With in a standalone app.</p>
-          <p class="sub" style="margin-top:10px;">Made for <a class="brand-link" href="https://htmltoapp.app/?utm_source=htmltoapp">HTML to App</a>.</p>
+          <p id="browser-guide" hidden>Use <a href="https://htmltoapp.app/">HTML to App</a> to open images and folders directly from Finder.</p>
+          <script>
+            document.getElementById("browser-guide").hidden =
+              typeof window.HTMLtoApp?.consumeLaunchItems === "function" ||
+              typeof window.HTMLtoApp?.device?.getInfo === "function";
+          </script>
         </section>
         <section class="controls">
           <div class="eyebrow">View Mode</div>
           <div class="toolbar" id="modeButtons">
-            <button data-mode="contain" class="active">Fit</button>
-            <button data-mode="cover">Fill</button>
-            <button data-mode="actual">1:1</button>
+            <button data-mode="contain" aria-pressed="true" class="active">Fit</button>
+            <button data-mode="cover" aria-pressed="false">Fill</button>
+            <button data-mode="actual" aria-pressed="false" title="Actual size. Scroll inside the picture to see more.">1:1</button>
           </div>
         </section>
         <section class="thumbs" id="thumbs"></section>
@@ -323,7 +330,7 @@
           <div data-copyable id="titleLine">Drop images or an image folder into this window to begin.</div>
         </header>
         <section class="stage-main">
-          <div class="frame fit-contain" id="frame">
+          <div class="frame fit-contain" id="frame" role="region" aria-label="Picture">
             <div class="empty" id="empty">
               <h2>No images loaded</h2>
               <p>Drop image files or folders into this preview. No photos are bundled. Finder Open
@@ -515,8 +522,11 @@
         state.mode = mode;
         frame.classList.remove("fit-contain", "fit-cover", "fit-actual");
         frame.classList.add(`fit-${mode}`);
+        frame.tabIndex = mode === "actual" ? 0 : -1;
         document.querySelectorAll("#modeButtons button").forEach((button) => {
-          button.classList.toggle("active", button.dataset.mode === mode);
+          const active = button.dataset.mode === mode;
+          button.classList.toggle("active", active);
+          button.setAttribute("aria-pressed", String(active));
         });
       }
 
@@ -546,6 +556,8 @@
       });
 
       window.addEventListener("keydown", (event) => {
+        // When the full-size picture has focus, arrow keys scroll it rather than switching pictures.
+        if (event.target === frame && state.mode === "actual") return;
         if (
           !state.items.length ||
           event.metaKey ||
@@ -598,24 +610,6 @@
 
       setMode("contain");
       handleLaunchItems((window.HTMLtoApp && window.HTMLtoApp.launchItems) || [], true);
-    </script>
-    <script>
-      (function () {
-        function showHTMLtoAppBrowserNotice() {
-          if (window.HTMLtoApp || document.getElementById("htmltoapp-browser-notice")) return;
-          const notice = document.createElement("aside");
-          notice.id = "htmltoapp-browser-notice";
-          notice.setAttribute("role", "note");
-          notice.style.cssText =
-            "position:fixed;left:16px;right:16px;bottom:16px;z-index:2147483647;padding:14px 16px;border-radius:10px;background:#111827;color:#fff;box-shadow:0 12px 32px rgba(0,0,0,.28);font:14px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif";
-          notice.innerHTML =
-            '<strong style="display:block;margin-bottom:2px;">HTML to App example</strong><span>These examples are made to work in HTML to App only. Visit <a href="https://htmltoapp.app/?utm_source=htmltoapp" style="color:#93c5fd;font-weight:700;">https://htmltoapp.app</a> for more information.</span>';
-          document.body.appendChild(notice);
-        }
-        if (document.readyState === "loading")
-          document.addEventListener("DOMContentLoaded", showHTMLtoAppBrowserNotice);
-        else showHTMLtoAppBrowserNotice();
-      })();
     </script>
   </body>
 </html>

@@ -8,6 +8,10 @@
     <title>Camera Viewer</title>
     <!-- Follow startCamera() for live video and captureStill() for turning a single frame into a picture. -->
     <style>
+      /* Let the page scroll without double-tap or pinch zoom changing the layout. */
+      html { touch-action: pan-x pan-y; }
+      #browser-guide a { color: inherit; text-decoration: underline; }
+
       /* Controls and artwork are not documents. Keep the actual text available to copy. */
       body { -webkit-user-select: none; user-select: none; }
       :where(h1, h2, p, [role="status"], #camera-state-title, #camera-state-copy, #footer-text) {
@@ -394,11 +398,6 @@
         gap: 8px;
         flex-wrap: wrap;
       }
-      a.brand-link {
-        color: var(--accent);
-        text-decoration: none;
-        font-weight: 700;
-      }
       .hidden-canvas {
         display: none;
       }
@@ -437,7 +436,13 @@
         <section class="section">
           <div class="eyebrow">HTML to App Demo</div>
           <h1>Camera Viewer</h1>
-          <p class="sub">Live camera preview with capture, mirroring, frame guides, and saved stills. Made for <a class="brand-link" href="https://htmltoapp.app/?utm_source=htmltoapp" target="_blank" rel="noopener noreferrer">HTML to App</a>.</p>
+          <p class="sub">Live camera preview with capture, mirroring, frame guides, and saved stills.</p>
+          <p id="browser-guide" hidden>For the camera window and Mac permission settings, open this project in <a href="https://htmltoapp.app/">HTML to App</a>.</p>
+          <script>
+            document.getElementById("browser-guide").hidden =
+              typeof window.HTMLtoApp?.consumeLaunchItems === "function" ||
+              typeof window.HTMLtoApp?.device?.getInfo === "function";
+          </script>
         </section>
 
         <section class="section">
@@ -916,24 +921,6 @@
           cameraSelect.innerHTML = "<option>Camera unavailable</option>";
           cameraSelect.disabled = true;
         });
-    </script>
-    <script>
-      (function () {
-        function showHTMLtoAppBrowserNotice() {
-          if (window.HTMLtoApp || document.getElementById("htmltoapp-browser-notice")) return;
-          const notice = document.createElement("aside");
-          notice.id = "htmltoapp-browser-notice";
-          notice.setAttribute("role", "note");
-          notice.style.cssText =
-            "position:fixed;left:16px;right:16px;bottom:16px;z-index:2147483647;padding:14px 16px;border-radius:10px;background:#111827;color:#fff;box-shadow:0 12px 32px rgba(0,0,0,.28);font:14px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif";
-          notice.innerHTML =
-            '<strong style="display:block;margin-bottom:2px;">HTML to App example</strong><span>These examples are made to work in HTML to App only. Visit <a href="https://htmltoapp.app/?utm_source=htmltoapp" style="color:#93c5fd;font-weight:700;">https://htmltoapp.app</a> for more information.</span>';
-          document.body.appendChild(notice);
-        }
-        if (document.readyState === "loading")
-          document.addEventListener("DOMContentLoaded", showHTMLtoAppBrowserNotice);
-        else showHTMLtoAppBrowserNotice();
-      })();
     </script>
   </body>
 </html>

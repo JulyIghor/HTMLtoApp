@@ -17,6 +17,12 @@
         <h1>Screen Ruler</h1>
         <p>Measure a layout in Mac screen points. The two arms mark the top and left of your
           selection.</p>
+        <p id="browser-guide" hidden>To place the ruler over other windows, open this project in <a href="https://htmltoapp.app/">HTML to App</a>.</p>
+        <script>
+          document.getElementById("browser-guide").hidden =
+            typeof window.HTMLtoApp?.consumeLaunchItems === "function" ||
+            typeof window.HTMLtoApp?.device?.getInfo === "function";
+        </script>
       </header>
       <div class="sample" aria-hidden="true">
         <div class="sampleTop"></div>

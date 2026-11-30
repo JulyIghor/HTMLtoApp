@@ -208,12 +208,9 @@
         pointer-events: none;
       }
       canvas {
+        /* A drag draws here. Touches outside the canvas still scroll the page. */
+        touch-action: none;
         cursor: crosshair;
-      }
-      a.brand-link {
-        color: var(--accent);
-        text-decoration: none;
-        font-weight: 700;
       }
       .drop-overlay {
         position: fixed;
@@ -270,7 +267,12 @@
           <p>Draw on the blank canvas now, or drop an image into this preview to annotate it.
             Export PNG saves your drawing. Choose Export App to use Finder Open With in a standalone
             app.</p>
-          <p style="margin-top:8px;">Made for <a class="brand-link" href="https://htmltoapp.app/?utm_source=htmltoapp">HTML to App</a>.</p>
+          <p id="browser-guide" hidden>Use <a href="https://htmltoapp.app/">HTML to App</a> to open images directly from Finder.</p>
+          <script>
+            document.getElementById("browser-guide").hidden =
+              typeof window.HTMLtoApp?.consumeLaunchItems === "function" ||
+              typeof window.HTMLtoApp?.device?.getInfo === "function";
+          </script>
         </section>
 
         <section class="section">
@@ -335,6 +337,7 @@
         tool: "line",
         shapes: [],
         drawing: null,
+        drawingPointer: null,
         assets: [],
         assetIndex: -1
       };
@@ -404,20 +407,36 @@
       function resizeCanvas() {
         const dpr = window.devicePixelRatio || 1;
         const rect = canvas.getBoundingClientRect();
-        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        const width = Math.max(1, Math.round(rect.width * dpr));
+        const height = Math.max(1, Math.round(rect.height * dpr));
+        if (canvas.width !== width) canvas.width = width;
+        if (canvas.height !== height) canvas.height = height;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         redraw();
       }
 
+      // Store points as fractions of the artwork, not screen pixels. An annotation then
+      // stays on the same part of a photo when the window rotates or the sidebar wraps.
+      function artworkBounds(width, height) {
+        const iw = backgroundImage.naturalWidth, ih = backgroundImage.naturalHeight;
+        if (backgroundImage.hidden || !iw || !ih) return { x: 0, y: 0, width, height };
+        const scale = Math.min(width / iw, height / ih);
+        return { x: (width - iw * scale) / 2, y: (height - ih * scale) / 2, width: iw * scale, height: ih * scale };
+      }
+
       function pointFromEvent(event) {
         const rect = canvas.getBoundingClientRect();
-        return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+        const art = artworkBounds(rect.width, rect.height);
+        return { x: (event.clientX - rect.left - art.x) / art.width, y: (event.clientY - rect.top - art.y) / art.height };
       }
 
       // Accept a drawing context instead of using the on-screen canvas directly. Export PNG can
       // draw the same shape on top of a background image without taking a screenshot.
-      function renderShapeOnContext(targetCtx, shape) {
+      function renderShapeOnContext(targetCtx, points, art) {
+        const shape = { ...points,
+          x1: art.x + points.x1 * art.width, y1: art.y + points.y1 * art.height,
+          x2: art.x + points.x2 * art.width, y2: art.y + points.y2 * art.height
+        };
         targetCtx.save();
         targetCtx.lineWidth = shape.width;
         targetCtx.strokeStyle = shape.color;
@@ -468,15 +487,13 @@
         targetCtx.restore();
       }
 
-      function drawShape(shape) {
-        renderShapeOnContext(ctx, shape);
-      }
-
-      // Replay the finished shapes first. The shape under the pointer is a preview until release.
+      // Replay each shape in the current artwork bounds. The active stroke is only a preview.
       function redraw() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        state.shapes.forEach(drawShape);
-        if (state.drawing) drawShape(state.drawing);
+        const rect = canvas.getBoundingClientRect();
+        const art = artworkBounds(rect.width, rect.height);
+        ctx.clearRect(0, 0, rect.width, rect.height);
+        for (const shape of state.shapes) renderShapeOnContext(ctx, shape, art);
+        if (state.drawing) renderShapeOnContext(ctx, state.drawing, art);
       }
 
       function renderAssets() {
@@ -528,6 +545,7 @@
           backgroundImage.hidden = true;
           backgroundImage.removeAttribute("src");
           pathLabel.textContent = "No background image selected";
+          redraw();
         } else {
           backgroundImage.hidden = false;
           endImageLoad?.();
@@ -565,31 +583,39 @@
       }
 
       canvas.addEventListener("pointerdown", (event) => {
+        if (event.button !== 0 || state.drawingPointer !== null) return;
         const start = pointFromEvent(event);
         const shape = shapeFromPoints(start, start);
         if (!shape) return;
-        state.drawing = shape;
         if (shape.type === "label") {
           state.shapes.push(shape);
-          state.drawing = null;
-          redraw();
+        } else {
+          state.drawing = shape;
+          state.drawingPointer = event.pointerId;
+          // Capture real pointer input so a stroke can end outside the canvas.
+          if (event.isTrusted) canvas.setPointerCapture(event.pointerId);
         }
+        redraw();
       });
 
       canvas.addEventListener("pointermove", (event) => {
-        if (!state.drawing) return;
+        if (event.pointerId !== state.drawingPointer) return;
         const point = pointFromEvent(event);
         state.drawing.x2 = point.x;
         state.drawing.y2 = point.y;
         redraw();
       });
 
-      window.addEventListener("pointerup", () => {
-        if (!state.drawing) return;
-        state.shapes.push(state.drawing);
+      function finishStroke(event) {
+        if (event.pointerId !== state.drawingPointer) return;
+        if (event.type === "pointerup") state.shapes.push(state.drawing);
         state.drawing = null;
+        state.drawingPointer = null;
         redraw();
-      });
+      }
+      window.addEventListener("pointerup", finishStroke);
+      window.addEventListener("pointercancel", finishStroke);
+      canvas.addEventListener("lostpointercapture", finishStroke);
 
       document.getElementById("undoButton").addEventListener("click", () => {
         state.shapes.pop();
@@ -622,29 +648,11 @@
         const exportCtx = exportCanvas.getContext("2d");
         exportCtx.fillStyle = "#101517";
         exportCtx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
-        if (!backgroundImage.hidden && backgroundImage.complete) {
-          const imageAspect = backgroundImage.naturalWidth / backgroundImage.naturalHeight;
-          const canvasAspect = exportCanvas.width / exportCanvas.height;
-          let drawWidth = exportCanvas.width;
-          let drawHeight = exportCanvas.height;
-          let offsetX = 0;
-          let offsetY = 0;
-          if (imageAspect > canvasAspect) {
-            drawHeight = exportCanvas.width / imageAspect;
-            offsetY = (exportCanvas.height - drawHeight) / 2;
-          } else {
-            drawWidth = exportCanvas.height * imageAspect;
-            offsetX = (exportCanvas.width - drawWidth) / 2;
-          }
-          exportCtx.drawImage(backgroundImage, offsetX, offsetY, drawWidth, drawHeight);
+        const art = artworkBounds(exportCanvas.width, exportCanvas.height);
+        if (!backgroundImage.hidden && backgroundImage.complete && backgroundImage.naturalWidth) {
+          exportCtx.drawImage(backgroundImage, art.x, art.y, art.width, art.height);
         }
-        const scaleX = exportCanvas.width / rect.width;
-        const scaleY = exportCanvas.height / rect.height;
-        exportCtx.scale(scaleX, scaleY);
-        const drawOn = exportCtx;
-        for (const shape of state.shapes) {
-          renderShapeOnContext(drawOn, shape);
-        }
+        for (const shape of state.shapes) renderShapeOnContext(exportCtx, shape, art);
 
         const blob = await new Promise(resolve => exportCanvas.toBlob(resolve, "image/png"));
         if (!blob) throw Error("PNG encoding failed");
@@ -697,7 +705,10 @@
         applyTool(button.dataset.tool);
       });
 
+      new ResizeObserver(resizeCanvas).observe(canvas);
       window.addEventListener("resize", resizeCanvas);
+      backgroundImage.addEventListener("load", redraw);
+      backgroundImage.addEventListener("error", redraw);
       window.addEventListener("htmltoapp-open", (event) => {
         const detail = event.detail || {};
         handleLaunchItems(detail.items || [], !!detail.replaceExisting);
@@ -734,24 +745,6 @@
       applyTool("line");
       resizeCanvas();
       handleLaunchItems((window.HTMLtoApp && window.HTMLtoApp.launchItems) || [], true);
-    </script>
-    <script>
-      (function () {
-        function showHTMLtoAppBrowserNotice() {
-          if (window.HTMLtoApp || document.getElementById("htmltoapp-browser-notice")) return;
-          const notice = document.createElement("aside");
-          notice.id = "htmltoapp-browser-notice";
-          notice.setAttribute("role", "note");
-          notice.style.cssText =
-            "position:fixed;left:16px;right:16px;bottom:16px;z-index:2147483647;padding:14px 16px;border-radius:10px;background:#111827;color:#fff;box-shadow:0 12px 32px rgba(0,0,0,.28);font:14px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif";
-          notice.innerHTML =
-            '<strong style="display:block;margin-bottom:2px;">HTML to App example</strong><span>These examples are made to work in HTML to App only. Visit <a href="https://htmltoapp.app/?utm_source=htmltoapp" style="color:#93c5fd;font-weight:700;">https://htmltoapp.app</a> for more information.</span>';
-          document.body.appendChild(notice);
-        }
-        if (document.readyState === "loading")
-          document.addEventListener("DOMContentLoaded", showHTMLtoAppBrowserNotice);
-        else showHTMLtoAppBrowserNotice();
-      })();
     </script>
   </body>
 </html>

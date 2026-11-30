@@ -6,7 +6,7 @@
   const search = byId("search");
   const tank = new AquariumTank(openFish);
   const state = { apps: [], page: 0, capacity: 12, ready: false, canOpen: false, keepOpen: false };
-  const demo = !api;
+  const demo = !byId("browser-note").hidden;
   const demoNames = (
     "Safari Mail Calendar Notes Music Maps Photos Messages Terminal Xcode Figma Slack " +
     "Notion Spotify Chrome Firefox Pages Numbers Keynote Preview Reminders Podcasts Books Weather Clock Stocks " +
@@ -309,7 +309,6 @@
 
   async function start() {
     document.documentElement.classList.toggle("web", demo);
-    byId("browser-note").hidden = !demo;
     byId("pin").hidden = demo;
     byId("hide").hidden = typeof api?.hideWindow !== "function";
     byId("quit").hidden = typeof api?.quit !== "function";

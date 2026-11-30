@@ -37,6 +37,12 @@
         <p class="kicker">Drawing desk / Reference</p>
         <h1>Tracing Paper</h1>
         <p>Float a tracing over your drawing. Lock it to send clicks through to the app underneath. <span id="unlockHelp"></span></p>
+        <p id="browser-guide" hidden>To float and lock the overlay above another window, open this project in <a href="https://htmltoapp.app/">HTML to App</a>.</p>
+        <script>
+          document.getElementById("browser-guide").hidden =
+            typeof window.HTMLtoApp?.consumeLaunchItems === "function" ||
+            typeof window.HTMLtoApp?.device?.getInfo === "function";
+        </script>
       </header>
       <section id="controls" class="panel stack" aria-label="Overlay controls">
         <div class="bar">

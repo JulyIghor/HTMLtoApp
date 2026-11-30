@@ -24,6 +24,12 @@
         <p class="kicker">Data desk / Clean copies</p>
         <h1>CSV Cleaner</h1>
         <p>Compare the original rows with a cleaned copy. Identifiers such as 00123 stay text.</p>
+        <p id="browser-guide" hidden>You can also run this cleaner in <a href="https://htmltoapp.app/">HTML to App</a>.</p>
+        <script>
+          document.getElementById("browser-guide").hidden =
+            typeof window.HTMLtoApp?.consumeLaunchItems === "function" ||
+            typeof window.HTMLtoApp?.device?.getInfo === "function";
+        </script>
       </header>
       <section class="panel stack">
         <div class="bar">

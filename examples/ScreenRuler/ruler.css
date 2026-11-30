@@ -1,3 +1,7 @@
+/* Scroll the page normally. Gestures on a drawing or drag surface belong to that surface. */
+html { touch-action: pan-x pan-y; }
+#browser-guide a { color: inherit; text-decoration: underline; }
+
 /* Controls and artwork are not documents. Keep the actual text available to copy. */
 body { -webkit-user-select: none; user-select: none; }
 :where(h1, h2, p, output, input[type="number"]) {
