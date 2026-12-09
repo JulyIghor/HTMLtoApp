@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en" data-theme="print">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="htmltoapp:platforms" content="iphone, ipad" />
+    <title>Pocket Light</title>
+    <link rel="stylesheet" href="GalleryKit/spacing.css" />
+    <link rel="stylesheet" href="GalleryKit/lesson.css" />
+    <link rel="stylesheet" href="GalleryKit/interaction.css" />
+    <style>
+      button {
+        min-height: 44px;
+      }
+      output {
+        font-variant-numeric: tabular-nums;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="kicker">Device workshop</p>
+        <h1>Pocket Light</h1>
+        <p>Control the rear flashlight and adjust its brightness on a supported device.</p>
+      </header>
+      <section class="panel stack" aria-label="Controls">
+        <label>
+          Brightness
+          <input
+            id="brightness"
+            type="range"
+            min="10"
+            max="100"
+            step="10"
+            value="50"
+            disabled
+          />
+          <output id="level">50%</output>
+        </label>
+        <div class="bar">
+          <button id="on" class="primary" disabled>Turn On</button>
+          <button id="off" disabled>Turn Off</button>
+        </div>
+        <p id="status" role="status">Checking this device...</p>
+        <p id="browser" hidden>
+          Open this project in
+          <a href="https://htmltoapp.app">HTML to App</a>
+          on iPhone or iPad to use device features.
+        </p>
+      </section>
+    </main>
+    <script>
+      (() => {
+        const api = window.HTMLtoApp;
+        const say = message => {
+          document.querySelector("#status").textContent = message;
+        };
+        const inPlayer = typeof api?.device?.getInfo === "function";
+        const inHost = inPlayer || typeof api?.consumeLaunchItems === "function";
+        document.querySelector("#browser").hidden = inHost;
+        if (
+          !inPlayer ||
+          typeof api?.torch?.start !== "function" ||
+          typeof api?.torch?.stop !== "function"
+        ) {
+          say(
+            inHost
+              ? "The flashlight needs a supported iPhone or iPad."
+              : "Native device features are not available in this browser."
+          );
+          return;
+        }
+        const on = document.querySelector("#on");
+        const off = document.querySelector("#off");
+        const slider = document.querySelector("#brightness");
+        const level = document.querySelector("#level");
+        let running = false;
+
+        // No camera session is opened. The native bridge asks before using the LED.
+        async function refresh() {
+          if (!api?.torch) return;
+          const info = await api.device.getInfo();
+          on.disabled = !info.capabilities.torch;
+          slider.disabled = on.disabled;
+          off.disabled = !running;
+          say(
+            on.disabled
+              ? "The rear flashlight is unavailable on this device."
+              : running
+                ? "Flashlight on."
+                : "Ready. Choose a brightness and tap Turn On."
+          );
+        }
+
+        // The slider shows a percentage. The native flashlight expects a level from 0 to 1.
+        async function light(enable) {
+          try {
+            if (enable) await api.torch.start(Number(slider.value) / 100);
+            else await api.torch.stop();
+            running = enable;
+            await refresh();
+          } catch (error) {
+            say(error.message || String(error));
+          }
+        }
+        on.onclick = () => light(true);
+        off.onclick = () => light(false);
+        slider.oninput = () => {
+          level.textContent = slider.value + "%";
+        };
+        slider.onchange = () => {
+          if (running) light(true);
+        };
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden) {
+            running = false;
+            off.disabled = true;
+          } else refresh();
+        });
+        refresh().catch(error => say(error.message));
+      })();
+    </script>
+  </body>
+</html>

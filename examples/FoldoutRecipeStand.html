@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en" data-theme="film">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="htmltoapp:platforms" content="iphone, ipad">
+    <title>Foldout Recipe Stand</title>
+    <link rel="stylesheet" href="GalleryKit/spacing.css">
+    <link rel="stylesheet" href="GalleryKit/lesson.css">
+    <link rel="stylesheet" href="GalleryKit/interaction.css">
+    <link rel="stylesheet" href="GalleryKit/workshop.css">
+    <style>
+      main {
+        display: grid;
+        align-items: start;
+      }
+
+      .leaf {
+        min-width: 0;
+      }
+
+      #time {
+        font-size: 2.1rem;
+        font-weight: 600;
+        line-height: 1.1;
+      }
+
+      #method {
+        font-size: 1.16rem;
+      }
+
+      @media (min-width: 650px) {
+        main {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      /* When UIKit supplies a division, never put text or controls in its band. */
+      main[data-fold] {
+        position: fixed;
+        inset: 0;
+        max-width: none;
+        padding: 0;
+        gap: 0;
+        align-items: stretch;
+      }
+
+      main[data-fold] .leaf {
+        padding: var(--page-inset);
+        min-height: 0;
+        overflow: auto;
+        align-content: start;
+      }
+
+      main[data-fold="across"] {
+        grid-template: minmax(0, 1fr) / var(--before) var(--band) minmax(0, 1fr);
+      }
+
+      main[data-fold="across"] #tools {
+        grid-column: 3;
+      }
+
+      main[data-fold="down"] {
+        grid-template: var(--before) var(--band) minmax(0, 1fr) / minmax(0, 1fr);
+      }
+
+      main[data-fold="down"] #tools {
+        grid-row: 3;
+      }
+
+    </style>
+    <script type="module" src="FoldoutRecipeStand/app.js"></script>
+  </head>
+  <body>
+    <main>
+      <div class="stack leaf" id="recipe-page">
+        <header>
+          <p class="kicker">Kitchen notebook / 01</p>
+          <h1>Foldout Recipe Stand</h1>
+          <p>Make a cup of mint tea. Keep the method on one page and the step controls on the other.</p>
+          <p id="browser-guide" hidden>Open this project in <a href="https://htmltoapp.app/">HTML to App</a> on iPhone
+            or iPad for the mobile player.</p>
+        </header>
+        <article class="panel stack" aria-labelledby="step-name">
+          <p class="kicker" id="counter"></p>
+          <h2 id="step-name"></h2>
+          <p id="method"></p>
+        </article>
+      </div>
+      <section class="stack leaf" id="tools" aria-label="Recipe controls">
+        <div class="panel stack">
+          <h2>Step controls</h2>
+          <div class="bar"><button id="back">Previous</button><button id="next" class="primary">Next step</button>
+          </div>
+          <label>Go to step <select id="jump"></select></label>
+        </div>
+        <div class="panel stack">
+          <h2>Steeping timer</h2><output id="time">3:00</output>
+          <div class="bar"><button id="timer">Start timer</button><button id="reset">Reset timer</button></div>
+          <p id="status" class="status" role="status">The timer stays on this page. There are no background alerts.
+          </p>
+        </div>
+        <details class="panel">
+          <summary>Make it your recipe</summary>
+          <p>Edit the steps and steeping time in <code>FoldoutRecipeStand/recipe.js</code>. Rotate the device or
+            resize the player to see the two pages reflow.</p>
+        </details>
+      </section>
+    </main>
+  </body>
+</html>

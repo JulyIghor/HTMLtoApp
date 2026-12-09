@@ -1,0 +1,72 @@
+/* Each gallery copy owns its own styles. Leave the page scrollable outside drawing surfaces. */
+button,
+select,
+input[type="file"]::file-selector-button {
+  min-height: 44px;
+}
+
+input[type="file"]::file-selector-button {
+  padding: .4rem .8rem;
+  border: 1px solid var(--button-edge);
+  border-radius: 8px;
+  background: var(--wash);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+canvas {
+  display: block;
+}
+
+output {
+  font-variant-numeric: tabular-nums;
+}
+
+a {
+  color: var(--accent);
+}
+
+details summary {
+  min-height: 28px;
+}
+
+.numeric {
+  font-variant-numeric: tabular-nums;
+}
+
+.surface {
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.touch-surface {
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+
+.bar>* {
+  min-width: 0;
+}
+
+button {
+  touch-action: manipulation;
+}
+
+dialog {
+  max-width: min(24rem, 90vw);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: var(--panel-inset);
+  background: var(--panel);
+  color: var(--ink);
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / .45);
+}
+
+dialog .bar {
+  margin-top: var(--group-gap);
+}

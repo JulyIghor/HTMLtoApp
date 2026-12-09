@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en" data-theme="play">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="htmltoapp:platforms" content="iphone, ipad">
+    <title>Pocket Beat Pads</title>
+    <link rel="stylesheet" href="GalleryKit/spacing.css">
+    <link rel="stylesheet" href="GalleryKit/lesson.css">
+    <link rel="stylesheet" href="GalleryKit/interaction.css">
+    <link rel="stylesheet" href="GalleryKit/workshop.css">
+    <style>
+      #pads {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--copy-gap);
+      }
+
+      #pads button {
+        color: #19222a;
+        border: 2px solid transparent;
+        border-radius: 12px;
+        background: var(--pad);
+        min-height: clamp(68px, 12vh, 112px);
+        font-size: 1.2rem;
+        touch-action: none;
+        -webkit-touch-callout: none;
+      }
+
+      #pads button.hit {
+        border-color: #243439;
+        box-shadow: inset 0 0 0 3px #fff9;
+      }
+
+      #bars {
+        display: grid;
+        grid-template-columns: repeat(16, 1fr);
+        gap: 3px;
+      }
+
+      #bars span {
+        display: block;
+        height: .7rem;
+        border-radius: 3px;
+        border: 1px solid var(--button-edge);
+      }
+
+      #bars span:nth-child(4n + 1) {
+        border-width: 2px;
+      }
+
+      #bars .used {
+        background: var(--wash);
+      }
+
+      #bars .now {
+        background: var(--accent);
+      }
+
+    </style>
+    <script type="module" src="PocketBeatPads/app.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="kicker">Pocket instruments / 01</p>
+        <h1>Pocket Beat Pads</h1>
+        <p>Play with both hands, record four bars, then drum over your loop. All sounds are made on the device.</p>
+        <p id="browser-guide" hidden>Open this project in <a href="https://htmltoapp.app/">HTML to App</a> on iPhone
+          or iPad for the mobile player.</p>
+      </header>
+      <section class="panel stack" aria-label="Drum machine">
+        <div id="pads" aria-label="Drum pads"></div>
+        <div id="bars" aria-label="Four-bar timeline"></div>
+        <div class="bar">
+          <button id="record" class="primary">Record four bars</button>
+          <button id="play" disabled>Play loop</button><button id="stop" disabled>Stop</button>
+          <button id="clear" disabled>Clear loop</button>
+          <label>Tempo <select id="tempo">
+              <option>75</option>
+              <option selected>100</option>
+              <option>125</option>
+            </select> BPM</label>
+        </div>
+        <p id="status" class="status" role="status">Tap a pad to hear it. No microphone is used.</p>
+      </section>
+      <details class="panel">
+        <summary>Build your own drum kit</summary>
+        <p>Each pad has a color, waveform, pitch and decay in <code>PocketBeatPads/kit.js</code>. Change one setting
+          and listen again. Keyboard players can use 1 through 4.</p>
+      </details>
+    </main>
+    <dialog id="confirm-clear" aria-labelledby="clear-title">
+      <form method="dialog">
+        <h2 id="clear-title">Clear the recorded loop?</h2>
+        <div class="bar"><button value="cancel" autofocus>Cancel</button><button value="clear">Clear loop</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

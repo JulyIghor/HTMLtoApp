@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en" data-theme="leaf">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="htmltoapp:platforms" content="iphone, ipad">
+    <title>Pocket Level</title>
+    <link rel="stylesheet" href="GalleryKit/spacing.css">
+    <link rel="stylesheet" href="GalleryKit/lesson.css">
+    <link rel="stylesheet" href="GalleryKit/interaction.css">
+    <link rel="stylesheet" href="GalleryKit/workshop.css">
+    <style>
+      #dial {
+        position: relative;
+        width: min(100%, 15rem);
+        aspect-ratio: 1;
+        margin-inline: auto;
+        border: 3px solid #496c59;
+        border-radius: 50%;
+        background-color: #d7e8cd;
+        background-image: linear-gradient(transparent 49.6%, #66816b 49.6% 50.4%, transparent 50.4%),
+          linear-gradient(90deg, transparent 49.6%, #66816b 49.6% 50.4%, transparent 50.4%),
+          repeating-radial-gradient(circle, transparent 0 19%, #859f86 19% 20%, transparent 20% 21%);
+      }
+
+      #bubble {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 14%;
+        height: 14%;
+        transform: translate(-50%, -50%);
+        border: 2px solid #275539;
+        border-radius: 50%;
+        background: radial-gradient(at 34% 27%, #fff6ce, #93c968 70%);
+      }
+
+      #reading {
+        text-align: center;
+        font-weight: 650;
+      }
+
+    </style>
+    <script type="module" src="PocketLevel/app.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="kicker">Field instruments / 01</p>
+        <h1>Pocket Level</h1>
+        <p>Set a reference on one surface, then see how closely another matches it.</p>
+        <p id="browser-guide" hidden>Open this project in <a href="https://htmltoapp.app/">HTML to App</a> on iPhone
+          or iPad for the mobile player.</p>
+      </header>
+      <section class="panel stack" aria-label="Level">
+        <div id="dial" aria-hidden="true"><i id="bubble"></i></div>
+        <output id="reading">Waiting for a reading</output>
+        <div class="bar">
+          <button class="primary" id="start" disabled>Start sensor</button>
+          <button id="zero" disabled>Set zero here</button>
+          <button id="stop" disabled>Stop</button>
+        </div>
+        <p id="status" role="status">Checking for an accelerometer...</p>
+      </section>
+      <details class="panel" id="practice">
+        <summary>Practice without a sensor</summary>
+        <p>These sliders simulate two slopes. They never report a real measurement.</p>
+        <div class="bar">
+          <label>Across <input id="across" type="range" min="-30" max="30" value="0"></label>
+          <label>Along <input id="along" type="range" min="-30" max="30" value="0"></label>
+        </div>
+      </details>
+    </main>
+  </body>
+</html>

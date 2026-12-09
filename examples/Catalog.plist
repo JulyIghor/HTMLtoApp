@@ -68,6 +68,34 @@
 		<string>Run to explore the interface without accessing your camera. Choose Export App, keep Camera Access enabled, then export and open the app bundle. Connect a camera and allow access when the exported app asks. The workspace preview explains these steps and does not request camera access.</string>
 	</dict>
 	<dict>
+		<key>file</key>
+		<string>ColorWalk.html</string>
+		<key>name</key>
+		<string>Color Walk</string>
+		<key>category</key>
+		<string>Device workshop</string>
+		<key>summary</key>
+		<string>Collect a palette from a photo.</string>
+		<key>instructions</key>
+		<string>Pick five colors from a picture, then save your palette as a PNG.</string>
+		<key>symbol</key>
+		<string>swatchpalette</string>
+		<key>resources</key>
+		<array>
+			<string>app.js</string>
+		</array>
+		<key>sharedResources</key>
+		<array>
+			<string>spacing.css</string>
+			<string>lesson.css</string>
+			<string>interaction.css</string>
+			<string>workshop.css</string>
+			<string>workshop.js</string>
+		</array>
+		<key>mobileLesson</key>
+		<true/>
+	</dict>
+	<dict>
 		<key>name</key>
 		<string>Contact Sheet</string>
 		<key>file</key>
@@ -154,6 +182,28 @@
 		<string>Drag the face to move the clock. Press Escape for window controls. Export with a visible Dock icon to see both clocks run together.</string>
 	</dict>
 	<dict>
+		<key>file</key>
+		<string>DeviceStudio.html</string>
+		<key>name</key>
+		<string>Device Studio</string>
+		<key>category</key>
+		<string>Device workshop</string>
+		<key>summary</key>
+		<string>See how your project adapts to the display, follows hinge changes, and plays a haptic tap.</string>
+		<key>instructions</key>
+		<string>Rotate or resize the player. On iPhone Duo, fold or unfold it and see the layout update. The hinge reading is shown only when iOS provides it.</string>
+		<key>symbol</key>
+		<string>iphone</string>
+		<key>sharedResources</key>
+		<array>
+			<string>spacing.css</string>
+			<string>lesson.css</string>
+			<string>interaction.css</string>
+		</array>
+		<key>mobileLesson</key>
+		<true/>
+	</dict>
+	<dict>
 		<key>name</key>
 		<string>Edge Shelf</string>
 		<key>file</key>
@@ -200,6 +250,34 @@
 		</array>
 	</dict>
 	<dict>
+		<key>file</key>
+		<string>FlipbookStudio.html</string>
+		<key>name</key>
+		<string>Flipbook Studio</string>
+		<key>category</key>
+		<string>Device workshop</string>
+		<key>summary</key>
+		<string>Draw and play a frame-by-frame animation.</string>
+		<key>instructions</key>
+		<string>Draw a frame, add another, then play the animation or save a PNG strip.</string>
+		<key>symbol</key>
+		<string>square.stack.3d.up</string>
+		<key>resources</key>
+		<array>
+			<string>app.js</string>
+		</array>
+		<key>sharedResources</key>
+		<array>
+			<string>spacing.css</string>
+			<string>lesson.css</string>
+			<string>interaction.css</string>
+			<string>workshop.css</string>
+			<string>workshop.js</string>
+		</array>
+		<key>mobileLesson</key>
+		<true/>
+	</dict>
+	<dict>
 		<key>name</key>
 		<string>Focus Dial</string>
 		<key>file</key>
@@ -233,6 +311,35 @@
 		<string>Explore a folder and preview its images, audio, video, and text files through the local file bridge.</string>
 		<key>instructions</key>
 		<string>Run the project and drop a folder into the preview. Export the app to open folders directly from Finder.</string>
+	</dict>
+	<dict>
+		<key>file</key>
+		<string>FoldoutRecipeStand.html</string>
+		<key>name</key>
+		<string>Foldout Recipe Stand</string>
+		<key>category</key>
+		<string>Device workshop</string>
+		<key>summary</key>
+		<string>Follow a recipe one step at a time.</string>
+		<key>instructions</key>
+		<string>Turn the page, start a timer, or fold the display to separate the controls.</string>
+		<key>symbol</key>
+		<string>book</string>
+		<key>resources</key>
+		<array>
+			<string>app.js</string>
+			<string>recipe.js</string>
+		</array>
+		<key>sharedResources</key>
+		<array>
+			<string>spacing.css</string>
+			<string>lesson.css</string>
+			<string>interaction.css</string>
+			<string>workshop.css</string>
+			<string>workshop.js</string>
+		</array>
+		<key>mobileLesson</key>
+		<true/>
 	</dict>
 	<dict>
 		<key>name</key>
@@ -303,6 +410,36 @@
 		<string>Run the project and drop images or an image folder into the preview. Export the app to register the supported image formats with Finder.</string>
 	</dict>
 	<dict>
+		<key>file</key>
+		<string>MarbleMaze.html</string>
+		<key>name</key>
+		<string>Marble Maze</string>
+		<key>category</key>
+		<string>Device workshop</string>
+		<key>summary</key>
+		<string>Roll a marble through an editable maze.</string>
+		<key>instructions</key>
+		<string>Tilt the device or use the arrows to reach the goal.</string>
+		<key>symbol</key>
+		<string>circle.grid.cross</string>
+		<key>resources</key>
+		<array>
+			<string>app.js</string>
+			<string>levels.js</string>
+		</array>
+		<key>sharedResources</key>
+		<array>
+			<string>spacing.css</string>
+			<string>lesson.css</string>
+			<string>interaction.css</string>
+			<string>workshop.css</string>
+			<string>workshop.js</string>
+			<string>motion.js</string>
+		</array>
+		<key>mobileLesson</key>
+		<true/>
+	</dict>
+	<dict>
 		<key>name</key>
 		<string>Menu Bar Controls</string>
 		<key>file</key>
@@ -317,6 +454,28 @@
 		<string>Run the project to try the native controls. The demo can add a menu bar item while its preview is open. Close the preview to remove it. Test launch and close-to-menu-bar behavior in an exported app.</string>
 	</dict>
 	<dict>
+		<key>file</key>
+		<string>MotionLab.html</string>
+		<key>name</key>
+		<string>Motion Lab</string>
+		<key>category</key>
+		<string>Device workshop</string>
+		<key>summary</key>
+		<string>Watch three axes of rotation or acceleration as you move your device.</string>
+		<key>instructions</key>
+		<string>Choose a sensor and tap Start. Rotate or tilt the device to see real readings. Tap Stop when finished.</string>
+		<key>symbol</key>
+		<string>waveform.path.ecg</string>
+		<key>sharedResources</key>
+		<array>
+			<string>spacing.css</string>
+			<string>lesson.css</string>
+			<string>interaction.css</string>
+		</array>
+		<key>mobileLesson</key>
+		<true/>
+	</dict>
+	<dict>
 		<key>name</key>
 		<string>Notifications and Badge</string>
 		<key>file</key>
@@ -329,6 +488,86 @@
 		<string>Send native notifications and update the Dock badge from JavaScript.</string>
 		<key>instructions</key>
 		<string>Run to explore the interface without requesting notification permission for HTML to App. Notifications and Dock badges are available after export. Choose Export App, open the exported app bundle, and request notification permission there. macOS notification settings may affect delivery.</string>
+	</dict>
+	<dict>
+		<key>file</key>
+		<string>PocketBeatPads.html</string>
+		<key>name</key>
+		<string>Pocket Beat Pads</string>
+		<key>category</key>
+		<string>Device workshop</string>
+		<key>summary</key>
+		<string>Play a drum kit and record a four-bar loop.</string>
+		<key>instructions</key>
+		<string>Tap the pads to record a rhythm, then play along with your loop.</string>
+		<key>symbol</key>
+		<string>square.grid.2x2</string>
+		<key>resources</key>
+		<array>
+			<string>app.js</string>
+			<string>kit.js</string>
+		</array>
+		<key>sharedResources</key>
+		<array>
+			<string>spacing.css</string>
+			<string>lesson.css</string>
+			<string>interaction.css</string>
+			<string>workshop.css</string>
+			<string>workshop.js</string>
+		</array>
+		<key>mobileLesson</key>
+		<true/>
+	</dict>
+	<dict>
+		<key>file</key>
+		<string>PocketLevel.html</string>
+		<key>name</key>
+		<string>Pocket Level</string>
+		<key>category</key>
+		<string>Device workshop</string>
+		<key>summary</key>
+		<string>Compare the tilt of two surfaces.</string>
+		<key>instructions</key>
+		<string>Set zero on the first surface, then move to the second.</string>
+		<key>symbol</key>
+		<string>level</string>
+		<key>resources</key>
+		<array>
+			<string>app.js</string>
+		</array>
+		<key>sharedResources</key>
+		<array>
+			<string>spacing.css</string>
+			<string>lesson.css</string>
+			<string>interaction.css</string>
+			<string>workshop.css</string>
+			<string>workshop.js</string>
+			<string>motion.js</string>
+		</array>
+		<key>mobileLesson</key>
+		<true/>
+	</dict>
+	<dict>
+		<key>file</key>
+		<string>PocketLight.html</string>
+		<key>name</key>
+		<string>Pocket Light</string>
+		<key>category</key>
+		<string>Device workshop</string>
+		<key>summary</key>
+		<string>Control the rear flashlight and adjust its brightness on a supported device.</string>
+		<key>instructions</key>
+		<string>Tap Turn On and allow flashlight access. Adjust brightness, then tap Turn Off. Leaving the player also turns the light off.</string>
+		<key>symbol</key>
+		<string>flashlight.on.fill</string>
+		<key>sharedResources</key>
+		<array>
+			<string>spacing.css</string>
+			<string>lesson.css</string>
+			<string>interaction.css</string>
+		</array>
+		<key>mobileLesson</key>
+		<true/>
 	</dict>
 	<dict>
 		<key>name</key>

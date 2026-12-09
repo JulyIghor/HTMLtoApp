@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en" data-theme="play">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="htmltoapp:platforms" content="iphone, ipad" />
+    <title>Device Studio</title>
+    <link rel="stylesheet" href="GalleryKit/spacing.css" />
+    <link rel="stylesheet" href="GalleryKit/lesson.css" />
+    <link rel="stylesheet" href="GalleryKit/interaction.css" />
+    <style>
+      button {
+        min-height: 44px;
+      }
+      #size,
+      #hinge {
+        font-variant-numeric: tabular-nums;
+      }
+      dl {
+        margin: 0;
+      }
+      dt {
+        font-weight: 600;
+      }
+      dd {
+        margin: 0 0 0.75rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="kicker">Device workshop</p>
+        <h1>Device Studio</h1>
+        <p>
+          See how your project adapts to the display, follows hinge changes, and plays a haptic
+          tap.
+        </p>
+      </header>
+      <section class="panel stack" aria-label="Controls">
+        <dl>
+          <dt>Device</dt>
+          <dd id="platform">Waiting</dd>
+          <dt>Player size</dt>
+          <dd id="size">Waiting</dd>
+          <dt>Hinge</dt>
+          <dd id="hinge">Waiting</dd>
+          <dt>Reserved areas</dt>
+          <dd id="regions">Waiting</dd>
+        </dl>
+        <button id="tap" disabled>Try a Haptic Tap</button>
+        <button id="fullscreen" hidden>Enter Full Screen</button>
+        <p id="status" role="status">Checking this device...</p>
+        <p id="browser" hidden>
+          Open this project in
+          <a href="https://htmltoapp.app">HTML to App</a>
+          on iPhone or iPad to use device features.
+        </p>
+      </section>
+    </main>
+    <script>
+      (() => {
+        const api = window.HTMLtoApp;
+        const say = message => {
+          document.querySelector("#status").textContent = message;
+        };
+        // A regular browser can render this page but cannot supply native device readings.
+        const inPlayer = typeof api?.device?.getInfo === "function";
+        const inHost = inPlayer || typeof api?.consumeLaunchItems === "function";
+        document.querySelector("#browser").hidden = inHost;
+        if (!inPlayer) {
+          for (const value of document.querySelectorAll("dd"))
+            value.textContent = "Unavailable";
+          say(
+            inHost
+              ? "Device readings need the iPhone or iPad player."
+              : "Native device features are not available in this browser."
+          );
+          return;
+        }
+        const tap = document.querySelector("#tap");
+        const size = document.querySelector("#size");
+        const screenButton = document.querySelector("#fullscreen");
+        const screen = api.fullscreen;
+        if (
+          typeof screen?.enter === "function" &&
+          typeof screen.exit === "function" &&
+          typeof screen.getState === "function"
+        ) {
+          let active = false;
+          function showFullscreen(value) {
+            active = value;
+            screenButton.textContent = active ? "Exit Full Screen" : "Enter Full Screen";
+          }
+          // The player can also exit using its native Close control or the Escape key.
+          window.addEventListener("htmltoapp-fullscreenchange", ({ detail }) =>
+            showFullscreen(detail.fullscreen)
+          );
+          screen
+            .getState()
+            .then(value => {
+              showFullscreen(value);
+              screenButton.hidden = false;
+            })
+            .catch(error => say(error.message || String(error)));
+          screenButton.onclick = async () => {
+            screenButton.disabled = true;
+            try {
+              showFullscreen(active ? await screen.exit() : await screen.enter());
+            } catch (error) {
+              say(error.message || String(error));
+            } finally {
+              screenButton.disabled = false;
+            }
+          };
+        }
+        let useViewport = false;
+        function showSize(width, height, sizeClass) {
+          size.textContent =
+            Math.round(width) +
+            " × " +
+            Math.round(height) +
+            " pt" +
+            (sizeClass ? " · " + sizeClass : "");
+        }
+        function render(info) {
+          document.querySelector("#platform").textContent =
+            info.platform + " · " + info.osVersion + (info.isSimulator ? " · Simulator" : "");
+          useViewport = !Number.isFinite(info.width) || !Number.isFinite(info.height);
+          if (useViewport) showSize(innerWidth, innerHeight);
+          else showSize(info.width, info.height, info.horizontalSizeClass);
+          const labels = {
+            closed: "Closed",
+            partiallyOpen: "Partially open",
+            fullyOpen: "Fully open",
+            unknown: "Unknown"
+          };
+          // An absent reading means unavailable, not closed. Angles are reported in radians.
+          document.querySelector("#hinge").textContent = info.hinge
+            ? labels[info.hinge.status] +
+              (Number.isFinite(info.hinge.angle)
+                ? " · " + Math.round((info.hinge.angle * 180) / Math.PI) + "°"
+                : "")
+            : "No hinge reading provided";
+          tap.disabled =
+            !info.capabilities?.haptics || typeof api.haptics?.impact !== "function";
+          document.querySelector("#regions").textContent = info.reservedRegions?.length
+            ? info.reservedRegions
+                .map(
+                  r =>
+                    r.kind + " · " + Math.round(r.width) + " × " + Math.round(r.height) + " pt"
+                )
+                .join(", ")
+            : "No area reserved in this viewport";
+          say(
+            info.platform === "macos"
+              ? "Resize this window to see its dimensions. Hinge readings and haptic taps need a supported mobile device."
+              : "Rotate or resize the player to update the readings."
+          );
+        }
+        window.addEventListener("htmltoapp-devicechange", ({ detail }) => render(detail));
+        window.addEventListener("resize", () => {
+          if (useViewport) showSize(innerWidth, innerHeight);
+        });
+        tap.onclick = async () => {
+          try {
+            await api.haptics.impact();
+            say("Haptic tap sent.");
+          } catch (error) {
+            say(error.message || String(error));
+          }
+        };
+        api.device
+          .getInfo()
+          .then(render)
+          .catch(error => say(error.message));
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en" data-theme="film">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="htmltoapp:platforms" content="iphone, ipad">
+    <title>Flipbook Studio</title>
+    <link rel="stylesheet" href="GalleryKit/spacing.css">
+    <link rel="stylesheet" href="GalleryKit/lesson.css">
+    <link rel="stylesheet" href="GalleryKit/interaction.css">
+    <link rel="stylesheet" href="GalleryKit/workshop.css">
+    <style>
+      #desk {
+        display: grid;
+        gap: var(--copy-gap);
+        align-items: start;
+      }
+
+      #paper {
+        width: 100%;
+        height: auto;
+        background: #fff8e9;
+      }
+
+      #frames {
+        display: flex;
+        gap: 6px;
+        padding: 4px;
+        overflow: auto;
+      }
+
+      #frames button {
+        flex: none;
+        padding: 3px;
+      }
+
+      #frames canvas {
+        width: 48px;
+        height: 32px;
+        border-radius: 3px;
+      }
+
+      @media (min-width: 620px) {
+        #desk {
+          grid-template-columns: minmax(0, 1fr) 5rem;
+        }
+
+        #frames {
+          flex-direction: column;
+          max-height: 20rem;
+        }
+      }
+
+    </style>
+    <script type="module" src="FlipbookStudio/app.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="kicker">Animation desk / 01</p>
+        <h1>Flipbook Studio</h1>
+        <p>Draw a pose, add a frame, then trace over the faint outline of your last drawing.</p>
+        <p id="browser-guide" hidden>Open this project in <a href="https://htmltoapp.app/">HTML to App</a> on iPhone
+          or iPad for the mobile player.</p>
+      </header>
+      <section class="panel stack" aria-label="Animation desk">
+        <div id="desk">
+          <canvas id="paper" class="surface touch-surface" width="480" height="320"
+            aria-label="Drawing paper. Draw with a finger, a mouse or Apple Pencil."></canvas>
+          <div id="frames" aria-label="Select a frame"></div>
+        </div>
+        <div class="bar">
+          <button id="add" class="primary">Add frame</button>
+          <button id="undo" disabled>Undo stroke</button>
+          <button id="remove" disabled>Delete frame</button>
+          <button id="play" disabled>Play</button>
+          <button id="save" disabled>Save PNG strip</button>
+        </div>
+        <div class="bar">
+          <label>Ink <select id="ink">
+              <option value="#24384e">Midnight</option>
+              <option value="#974335">Brick</option>
+              <option value="#267460">Jade</option>
+            </select></label>
+          <label>Speed <select id="fps">
+              <option value="4">4 fps</option>
+              <option value="8" selected>8 fps</option>
+              <option value="12">12 fps</option>
+            </select></label>
+        </div>
+        <p id="status" class="status" role="status">Frame 1. Draw your first pose.</p>
+      </section>
+      <details class="panel">
+        <summary>How onion skinning works</summary>
+        <p>Your current frame is solid. The previous frame is drawn behind it at low opacity to guide your next
+          stroke. The guide never appears in playback or in the PNG.</p>
+      </details>
+    </main>
+    <dialog id="confirm-delete" aria-labelledby="delete-title">
+      <form method="dialog">
+        <h2 id="delete-title">Delete this frame?</h2>
+        <div class="bar"><button value="cancel" autofocus>Cancel</button><button value="delete">Delete frame</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

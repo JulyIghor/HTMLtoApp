@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en" data-theme="print">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="htmltoapp:platforms" content="iphone, ipad">
+    <title>Marble Maze</title>
+    <link rel="stylesheet" href="GalleryKit/spacing.css">
+    <link rel="stylesheet" href="GalleryKit/lesson.css">
+    <link rel="stylesheet" href="GalleryKit/interaction.css">
+    <link rel="stylesheet" href="GalleryKit/workshop.css">
+    <style>
+      #board {
+        width: min(100%, 36rem);
+        height: auto;
+        margin: auto;
+        border-radius: 12px;
+      }
+
+      #pad {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(44px, 4rem));
+        justify-content: center;
+        gap: 4px;
+      }
+
+      #pad button {
+        touch-action: none;
+        font-size: 1.25rem;
+      }
+
+      #pad button:first-child {
+        grid-column: 2;
+      }
+
+      #pad button:nth-child(2) {
+        grid-column: 1;
+      }
+
+    </style>
+    <script type="module" src="MarbleMaze/app.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="kicker">Workshop arcade / 01</p>
+        <h1>Marble Maze</h1>
+        <p>Guide the brass marble to the green flag. Hold the arrows, use a keyboard, or turn on tilt.</p>
+        <p id="browser-guide" hidden>Open this project in <a href="https://htmltoapp.app/">HTML to App</a> on iPhone
+          or iPad for the mobile player.</p>
+      </header>
+      <section class="panel stack" aria-label="Maze">
+        <canvas id="board" width="600" height="420"
+          aria-label="Wooden maze. Start at the blue ring and reach the green flag."></canvas>
+        <div class="bar">
+          <button id="tilt" disabled>Use tilt</button>
+          <button id="restart">Restart level</button>
+          <button id="next" class="primary" disabled>Next level</button>
+          <button id="fullscreen" hidden>Full screen</button>
+        </div>
+        <div id="pad" aria-label="Move the marble">
+          <button data-key="ArrowUp" aria-label="Roll up">↑</button>
+          <button data-key="ArrowLeft" aria-label="Roll left">←</button>
+          <button data-key="ArrowDown" aria-label="Roll down">↓</button>
+          <button data-key="ArrowRight" aria-label="Roll right">→</button>
+        </div>
+        <p id="status" role="status">Level 1. Hold an arrow to roll.</p>
+        <p id="tilt-note" class="hint" hidden>This device has no tilt input. Hold the arrows to play either maze.</p>
+      </section>
+      <details class="panel">
+        <summary>Design a maze</summary>
+        <p>Open <code>MarbleMaze/levels.js</code>. Each character is one tile. A # is a wall, a dot is floor, S is the
+          start, and G is the goal. Move one wall, save, and run again.</p>
+      </details>
+    </main>
+  </body>
+</html>

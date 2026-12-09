@@ -2,11 +2,12 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
+    <meta name="htmltoapp:platforms" content="macos">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Edge Shelf</title>
     <!-- Recommend both switches. Reading app names and asking to open an app are independent capabilities. -->
     <meta name="htmltoapp:open-with" content="permissions=ListInstalledApps,OpenInstalledApps">
-    <!-- Start with renderFavorites() for the launcher tiles, then pin() for the native shelf. -->
+    <!-- Start with renderFavorites() for the tiles and reconcile() for independent native shelves. -->
     <style>
       /* Let the page scroll without double-tap or pinch zoom changing the layout. */
       html { touch-action: pan-x pan-y; }
@@ -300,6 +301,9 @@
         margin: 0;
         accent-color: var(--accent);
       }
+      #screenChoices { min-width: 0; margin: 0; padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
+      #screenChoices legend { padding: 0 4px; }
+      #screenRows { display: grid; gap: 6px; }
       .picker {
         background: var(--hover);
         border-radius: 10px;
@@ -552,7 +556,7 @@
         </svg>
       </div>
       <div id="launchers" class="launchers" role="group" aria-label="App shortcuts"></div>
-      <button id="restore" class="railEdit" title="Edit shelf and unpin" aria-label="Edit shelf and unpin">
+      <button id="restore" class="railEdit" title="Manage shelves" aria-label="Manage shelves">
         <svg class="glyph" aria-hidden="true">
           <use href="#g-settings" />
         </svg>
@@ -581,14 +585,27 @@
               <option value="bottom">Bottom</option>
             </select>
           </label>
-          <label>
+          <label id="scopeLabel" hidden>
+            Show shelf on
+            <select id="scope">
+              <option value="one">One display</option>
+              <option value="selected">Selected displays</option>
+              <option value="all">All displays</option>
+            </select>
+          </label>
+          <label id="displayLabel">
             Display
             <select id="display">
               <option>Current display</option>
             </select>
           </label>
         </div>
-        <label class="check">
+        <fieldset id="screenChoices" hidden>
+          <legend>Displays with a shelf</legend>
+          <div id="screenRows"></div>
+        </fieldset>
+        <p class="hint" id="placementHint" hidden>Each chosen display gets its own live shelf. Use the settings icon on any shelf or choose Manage Shelves in the menu bar to change placement.</p>
+        <label class="check" id="legacyMirror">
           <input type="checkbox" id="mirror">Mirror on other displays
         </label>
       </section>
@@ -596,6 +613,7 @@
         <div class="foot">
           <p class="hint" id="guide">Choose apps for your shelf, then pin it to a display edge.</p>
           <button class="primary" id="pin" disabled>Pin shelf</button>
+          <button type="button" class="secondary" id="unpin" hidden>Unpin all</button>
         </div>
         <div class="foot">
           <button type="button" id="art" class="secondary" hidden>Animate Dock icon</button>
@@ -608,7 +626,9 @@
         "use strict";
         const $ = (id) => document.getElementById(id),
           api = window.HTMLtoApp,
-          win = api?.window;
+          win = api?.window,
+          manager = api?.windows,
+          rail = !!manager && location.hash === "#shelf";
         const base = [
           { id: "com.apple.calculator", name: "Calculator", glyph: "calc", color: "#425575" },
           { id: "com.apple.Notes", name: "Notes", glyph: "notes", color: "#9b6a1c" },
@@ -626,6 +646,14 @@
         let pinned = false,
           resumePinned = false,
           preferredDisplay = "",
+          selected = new Map(),
+          single = "",
+          singleName = "",
+          applied = null,
+          railKey = "",
+          draggingRail = false,
+          menuInstalled = false,
+          syncQueue = Promise.resolve(),
           busy = false,
           listed = false,
           listRequest = null,
@@ -641,6 +669,7 @@
           change = 0;
         const say = (text) => {
           $("status").textContent = text;
+          if (rail && manager.send) manager.send("main", { notice: text }).catch(() => {});
         };
         try {
           const saved = JSON.parse(localStorage.getItem(key) || "null");
@@ -659,10 +688,20 @@
             $("mirror").checked = saved.mirror === true;
             resumePinned = saved.pinned === true;
             preferredDisplay = typeof saved.display === "string" ? saved.display : "";
+            $("scope").value = ["one", "selected", "all"].includes(saved.scope) ? saved.scope : saved.mirror ? "all" : "one";
+            single = typeof saved.single === "string" ? saved.single : "";
+            singleName = typeof saved.singleName === "string" ? saved.singleName : "";
+            if (saved.applied && ["one", "selected", "all"].includes(saved.applied.scope) &&
+                ["left", "right", "top", "bottom"].includes(saved.applied.edge) && Array.isArray(saved.applied.ids))
+              applied = { ...saved.applied, ids: saved.applied.ids.filter(safeId).slice(0, 32) };
+            if (Array.isArray(saved.selected)) selected = new Map(saved.selected.filter(row =>
+              Array.isArray(row) && row.length === 2 && safeId(row[0]) && typeof row[1] === "string").slice(0, 32));
           }
         } catch {
           say("Saved preferences could not be read. You can still use this shelf.");
         }
+        // Preview opens settings each run. Preserve choices without claiming any rails are live.
+        if (manager && api.isPreview && !rail) { applied = null; resumePinned = false; }
 
         function save() {
           try {
@@ -674,7 +713,8 @@
                 edge: $("edge").value,
                 mirror: $("mirror").checked,
                 pinned: resumePinned,
-                display: preferredDisplay
+                display: preferredDisplay,
+                scope: $("scope").value, single, singleName, selected: Array.from(selected), applied
               })
             );
           } catch {
@@ -854,18 +894,69 @@
         };
 
         function selectDisplay(id) {
-          if (screens.some((s) => s.id === id)) $("display").value = id;
+          if (!manager && screens.some((s) => s.id === id)) $("display").value = id;
         }
 
-        // Keep the display ID, not its menu position. Connecting a monitor can reorder the list.
+        // A live ID is useful for an explicit selection. Save the persistent ID, never a menu
+        // index, display name, or transient screen number, when restoring on a later launch.
+        function drawPlacement() {
+          if (!manager || rail) return;
+          const scope = $("scope").value;
+          $("scopeLabel").hidden = false;
+          $("legacyMirror").hidden = true;
+          $("placementHint").hidden = false;
+          $("displayLabel").hidden = scope !== "one";
+          $("screenChoices").hidden = scope !== "selected";
+          const here = screens.find(s => s.id === current);
+          if (!single && here) { single = here.persistentId; singleName = here.name; }
+          // Identical models can have identical names and resolutions. Describe where each
+          // one sits, but never use this description as its saved identity.
+          const main = screens.find(s => s.primary)?.bounds;
+          function locationLabel(s) {
+            if (s.primary) return "main display";
+            if (!main) return "";
+            const b = s.bounds, x = b.x + b.width / 2, y = b.y + b.height / 2;
+            return [y < main.y ? "above" : y > main.y + main.height ? "below" : "",
+              x < main.x ? "left" : x > main.x + main.width ? "right" : ""].filter(Boolean).join(" ");
+          }
+          const choices = new Map(screens.map(s => [s.persistentId,
+            (s.name || "Display") + " (" + s.bounds.width + " × " + s.bounds.height + ")" +
+            (locationLabel(s) ? " · " + locationLabel(s) : "") +
+            (s.id === current ? " · this window" : "") + (s.needsConfirmation ? " · confirm placement" : "")]));
+          const options = [...choices].map(([id, label]) => new Option(label, id));
+          if (single && !choices.has(single)) options.push(new Option((singleName || "Saved display") + " · disconnected", single));
+          $("display").replaceChildren(...options);
+          $("display").value = single;
+          for (const [id, name] of selected)
+            if (!choices.has(id)) choices.set(id, name + " · disconnected");
+          $("screenRows").replaceChildren(...Array.from(choices, ([id, label]) => {
+            const row = document.createElement("label"), box = document.createElement("input");
+            row.className = "check"; box.type = "checkbox"; box.value = id; box.checked = selected.has(id);
+            box.onchange = () => {
+              if (box.checked) selected.set(id, screens.find(s => s.persistentId === id)?.name || label);
+              else selected.delete(id);
+              pinEnabled();
+            };
+            row.append(box, document.createTextNode(label)); return row;
+          }));
+          $("unpin").hidden = !applied;
+          $("pin").textContent = applied ? "Apply placement" : "Pin shelf";
+          pinEnabled();
+        }
+
+        function pinEnabled() {
+          $("pin").disabled = busy || ($("scope").value === "selected" ? !selected.size : !screens.length);
+        }
+
         async function displays() {
           const [list, state] = await Promise.all([win.getDisplays(), win.getState()]);
-          screens = list;
+          screens = manager ? list.filter(s => s.persistentId) : list;
           current = state.displayId;
-          $("display").replaceChildren(
-            ...screens.map((s, i) => new Option(s.name || "Display " + (i + 1), s.id))
-          );
-          selectDisplay(current);
+          if (manager) drawPlacement();
+          else {
+            $("display").replaceChildren(...screens.map((s, i) => new Option(s.name || "Display " + (i + 1), s.id)));
+            selectDisplay(current);
+          }
           requestFit();
         }
 
@@ -895,6 +986,8 @@
         // to window points so the shelf still fits when the user has changed the zoom.
         async function fit() {
           const ticket = change;
+          const state = await win.getState();
+          if (state.pageZoom > 0) zoom = state.pageZoom;
           const horizontal = document.body.dataset.axis === "horizontal",
             screen = screens.find((s) => s.id === current) || screens[0],
             room = (horizontal ? screen?.visibleBounds?.width : screen?.visibleBounds?.height) || 600,
@@ -902,8 +995,7 @@
           $("shelf").style.setProperty("--tracks", tracks);
           const r = $("shelf").getBoundingClientRect(),
             width = Math.ceil((r.width + 8) * zoom),
-            height = Math.ceil((r.height + 8) * zoom),
-            state = await win.getState();
+            height = Math.ceil((r.height + 8) * zoom);
           if (pinned && ticket === change &&
               (Math.abs(state.bounds.width - width) > 1 || Math.abs(state.bounds.height - height) > 1))
             await win.setBounds({ width, height });
@@ -922,6 +1014,7 @@
         }
 
         async function edit() {
+          if (rail) { await manager.show("main"); return; }
           if (!pinned || busy) return;
           busy = true;
           try {
@@ -934,6 +1027,85 @@
             busy = false;
           }
         }
+
+        const panelOptions = edge => ({
+          kind: "panel", page: "#shelf", titleBar: "borderless", transparent: true,
+          clickThrough: "transparent", level: "floating", anchor: edge, inset: 3,
+          allSpaces: true, missionControl: "stationary"
+        });
+        // Reconcile named panels instead of moving one web view between mirrored pictures.
+        // Keep absent selected monitors assigned. The runtime waits for a confident match.
+        function reconcile(explicit = false) {
+          const work = async () => {
+            const active = (await manager.list()).filter(w => w.id.startsWith("rail-"));
+            if (applied?.scope === "all" && !screens.length) return active; // No usable topology yet.
+            const ids = !applied ? [] : applied.scope === "all" ? screens.map(s => s.persistentId) : applied.ids;
+            const wanted = new Set(ids.filter(Boolean));
+            if (wanted.size > 32) throw new Error("Choose at most 32 displays.");
+            for (const w of active) if (!wanted.has(w.persistentId)) await manager.close(w.id);
+            const results = [];
+            for (const id of wanted) {
+              const live = screens.find(s => s.persistentId === id), old = active.find(w => w.persistentId === id);
+              if (old && !explicit) { results.push(old); continue; }
+              let edge = applied.edge;
+              try {
+                const anchorKey = "edge-shelf.anchor." + id;
+                if (explicit) localStorage.removeItem(anchorKey);
+                else {
+                  const savedEdge = localStorage.getItem(anchorKey);
+                  if (["top","right","bottom","left"].includes(savedEdge)) edge = savedEdge;
+                }
+              } catch { /* Storage is optional. Placement still works for this session. */ }
+              const horizontal = ["top", "bottom"].includes(edge);
+              // Start near the final size. Each live page then measures its own zoom and tiles.
+              const length = 80 + 43 * favorites.length;
+              const opts = { ...panelOptions(edge), id: "rail-" + id,
+                ...(explicit && live ? { displayId: live.id } : { persistentId: id }) };
+              if (!old) Object.assign(opts, { width: horizontal ? length : 60, height: horizontal ? 60 : length });
+              results.push(await manager.open(opts));
+            }
+            return results;
+          };
+          const next = syncQueue.then(work); syncQueue = next.catch(() => {}); return next;
+        }
+
+        async function applyShelves(explicit) {
+          if (busy || rail) return;
+          busy = true; pinEnabled();
+          try {
+            if (explicit || !applied) {
+              const scope = $("scope").value, ids = scope === "selected" ? [...selected.keys()] : scope === "one" ? [single] : [];
+              if (scope !== "all" && !ids.some(Boolean)) throw new Error("Choose a display for your shelf.");
+              applied = { scope, ids, edge: $("edge").value };
+            }
+            resumePinned = true; save(); installShelfMenu();
+            const result = await reconcile(explicit);
+            const waiting = result.filter(w => w.waitingForDisplay).length;
+            say(waiting ? "Some shelves are waiting for their display. For an uncertain match, select the physical display and apply again."
+              : "Shelves are pinned. Use the settings icon on any shelf to manage them.");
+            if (result.some(w => !w.waitingForDisplay) && !result.some(w => w.needsConfirmation)) await manager.hide("main");
+          } finally { busy = false; drawPlacement(); }
+        }
+
+        async function unpinAll() {
+          if (busy) return;
+          busy = true;
+          try {
+            applied = null; resumePinned = false; save(); await reconcile(); say("All shelves are unpinned.");
+          } finally { busy = false; drawPlacement(); }
+        }
+
+        function installShelfMenu() {
+          if (menuInstalled || !api.menuBar?.configure) return;
+          menuInstalled = true;
+          api.menuBar.configure({ visible: true, title: "Edge Shelf", tooltip: "Manage Edge Shelf", openMenuOn: "any",
+            menu: [{id: "manage-shelves", title: "Manage Shelves…"}] });
+          api.menuBar.onItemClick(run(async item => { if (item.id === "manage-shelves") await manager.show("main"); }));
+        }
+        // Route feedback to the visible settings page rather than an output hidden on a rail.
+        addEventListener("htmltoapp-windowmessage", ({detail}) => {
+          if (!rail && detail.from.startsWith("rail-") && typeof detail.data?.notice === "string") say(detail.data.notice);
+        });
 
         // CSS lays out the tiles. The bridge anchors their window to a physical edge and lets
         // clicks pass through the transparent margin without disabling the buttons.
@@ -981,12 +1153,18 @@
             requestFit();
           }
         }
-        $("pin").onclick = run(pin);
+        $("pin").onclick = run(() => manager ? applyShelves(true) : pin());
+        $("unpin").onclick = run(unpinAll);
+        $("scope").onchange = drawPlacement;
         $("restore").onclick = run(edit);
         $("edge").onchange = () => save();
         $("mirror").onchange = () => save();
         $("display").onchange = run(async () => {
           const id = $("display").value;
+          if (manager) {
+            single = id; singleName = screens.find(s => s.persistentId === id)?.name || singleName;
+            return;
+          }
           if (!pinned && id && id !== current) {
             const s = await win.moveToDisplay(id);
             current = s.displayId;
@@ -1006,12 +1184,26 @@
             }
           })
         );
-        addEventListener("htmltoapp-displayschange", run(displays));
+        addEventListener("htmltoapp-displayschange", run(async () => {
+          await displays();
+          if (manager && !rail && applied) await reconcile();
+        }));
         addEventListener("htmltoapp-windowchange", (e) => {
           const s = e.detail;
           if (!s) return;
           current = s.displayId;
           selectDisplay(current);
+          if (rail) {
+            if (s.userRestored) { run(edit)(); return; }
+            if (["left", "right", "top", "bottom"].includes(s.anchor)) {
+              axis(s.anchor);
+              if (draggingRail && railKey) {
+                draggingRail = false;
+                try { localStorage.setItem("edge-shelf.anchor." + railKey, s.anchor); } catch { /* Session only. */ }
+              }
+            }
+            requestFit(); return;
+          }
           if (s.userRestored && pinned) {
             paintWidget(false);
             resumePinned = false;
@@ -1070,7 +1262,23 @@
         let clicks = 0;
         addEventListener("htmltoapp-dockclick", () => say("Dock clicks received: " + ++clicks));
         addEventListener("pagehide", () => clearInterval(animation));
+        if (rail) {
+          // Only the controller owns the menu and creates panels. A rail never spawns another rail.
+          axis(applied?.edge || "right"); paintWidget(true);
+          document.querySelector(".railGrip").addEventListener("pointerdown", e => { draggingRail = e.isTrusted; });
+          addEventListener("storage", event => {
+            if (event.key !== key || !event.newValue) return;
+            try {
+              const updated = JSON.parse(event.newValue);
+              if (!Array.isArray(updated.apps)) return;
+              const next = updated.apps.filter(a => a && safeId(a.id) && typeof a.name === "string").slice(0, 12);
+              if (next.map(a => a.id).join() === favorites.map(a => a.id).join()) return;
+              favorites = next; renderFavorites();
+            } catch { /* Keep the last usable shelf. */ }
+          });
+        }
         renderFavorites();
+        const reveal = !rail && resumePinned ? win?.deferInitialPresentation?.() : null;
         run(async () => {
           if (!win?.getDisplays) {
             $("list").disabled = false;
@@ -1085,16 +1293,29 @@
           try { permissions = await api.apps.permissions(); }
           finally { $("list").disabled = false; }
           renderFavorites();
+          if (rail) {
+            railKey = (await manager.current()).persistentId;
+            const state = await win.getState();
+            zoom = state.pageZoom || 1;
+            if (state.anchor !== "none") axis(state.anchor);
+            // An offscreen or inactive panel may not receive an animation frame yet. Measure
+            // once synchronously after layout instead of waiting for the first user click.
+            await fit();
+            requestFit(); return;
+          }
           $("art").hidden = !permissions.dockArtwork;
           $("guide").textContent = permissions.open
             ? "Choose a shortcut to open it. You will be asked before an app opens."
             : "Enable Open Installed Apps in the project's permissions to launch shortcuts. You can still pin and arrange this shelf.";
-          $("pin").disabled = false;
+          if (manager) {
+            drawPlacement();
+            if (!screens.length) say("Waiting for an active display. Wake or reconnect it to choose placement.");
+          } else $("pin").disabled = false;
           if (!api.isPreview && resumePinned) {
-            selectDisplay(preferredDisplay);
-            await pin();
+            if (manager) await applyShelves(false);
+            else { selectDisplay(preferredDisplay); await pin(); }
           }
-        })();
+        })().finally(() => reveal?.());
       })();
     </script>
   </body>

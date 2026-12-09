@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en" data-theme="ink">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="htmltoapp:platforms" content="iphone, ipad" />
+    <title>Motion Lab</title>
+    <link rel="stylesheet" href="GalleryKit/spacing.css" />
+    <link rel="stylesheet" href="GalleryKit/lesson.css" />
+    <link rel="stylesheet" href="GalleryKit/interaction.css" />
+    <style>
+      button {
+        min-height: 44px;
+      }
+      output {
+        font-variant-numeric: tabular-nums;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="kicker">Device workshop</p>
+        <h1>Motion Lab</h1>
+        <p>Watch three axes of rotation or acceleration as you move your device.</p>
+      </header>
+      <section class="panel stack" aria-label="Controls">
+        <label>
+          Sensor
+          <select id="sensor" disabled>
+            <option value="gyroscope">Gyroscope</option>
+            <option value="accelerometer">Accelerometer</option>
+          </select>
+        </label>
+        <div class="bar">
+          <button id="start" class="primary" disabled>Start</button>
+          <button id="stop" disabled>Stop</button>
+        </div>
+        <output id="reading">X — · Y — · Z —</output>
+        <p id="status" role="status">Checking this device...</p>
+        <p id="browser" hidden>
+          Open this project in
+          <a href="https://htmltoapp.app">HTML to App</a>
+          on iPhone or iPad to use device features.
+        </p>
+      </section>
+    </main>
+    <script>
+      (() => {
+        const api = window.HTMLtoApp;
+        const say = message => {
+          document.querySelector("#status").textContent = message;
+        };
+        const inPlayer = typeof api?.device?.getInfo === "function";
+        const inHost = inPlayer || typeof api?.consumeLaunchItems === "function";
+        document.querySelector("#browser").hidden = inHost;
+        if (
+          !inPlayer ||
+          typeof api?.motion?.start !== "function" ||
+          typeof api?.motion?.stop !== "function"
+        ) {
+          say(
+            inHost
+              ? "Motion readings need a supported iPhone or iPad."
+              : "Native device features are not available in this browser."
+          );
+          return;
+        }
+        const sensor = document.querySelector("#sensor");
+        const start = document.querySelector("#start");
+        const stop = document.querySelector("#stop");
+        const reading = document.querySelector("#reading");
+
+        // Offer only the sensors the current device actually has.
+        async function ready() {
+          if (!api?.motion) return;
+          const { capabilities } = await api.device.getInfo();
+          for (const option of sensor.options) option.disabled = !capabilities[option.value];
+          const available = Array.from(sensor.options).find(option => !option.disabled);
+          if (available) sensor.value = available.value;
+          start.disabled = !available;
+          sensor.disabled = !available;
+          say(
+            available
+              ? "Choose a sensor and tap Start."
+              : "No motion sensor is available. Try this lesson on a physical iPhone or iPad."
+          );
+        }
+        // Rotation is in radians per second. Acceleration includes gravity and is measured in g.
+        window.addEventListener("htmltoapp-motion", ({ detail }) => {
+          const unit = detail.sensor === "gyroscope" ? "rad/s" : "g";
+          reading.textContent =
+            ["x", "y", "z"]
+              .map(axis => axis.toUpperCase() + " " + detail[axis].toFixed(2))
+              .join("  ·  ") +
+            " " +
+            unit;
+        });
+        function stopped() {
+          sensor.disabled = false;
+          start.disabled = false;
+          stop.disabled = true;
+        }
+        window.addEventListener("htmltoapp-motionerror", ({ detail }) => {
+          stopped();
+          say(detail.message);
+        });
+        start.onclick = async () => {
+          try {
+            await api.motion.start(sensor.value, 12);
+            sensor.disabled = true;
+            start.disabled = true;
+            stop.disabled = false;
+            say("Move the device to change the readings.");
+          } catch (error) {
+            say(error.message || String(error));
+          }
+        };
+        stop.onclick = async () => {
+          await api.motion.stop();
+          stopped();
+          say("Sensor stopped.");
+        };
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden && !stop.disabled) {
+            stopped();
+            say("Sensor stopped.");
+          }
+        });
+        ready().catch(error => say(error.message));
+      })();
+    </script>
+  </body>
+</html>

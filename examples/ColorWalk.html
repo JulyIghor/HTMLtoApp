@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en" data-theme="leaf">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="htmltoapp:platforms" content="iphone, ipad">
+    <title>Color Walk</title>
+    <link rel="stylesheet" href="GalleryKit/spacing.css">
+    <link rel="stylesheet" href="GalleryKit/lesson.css">
+    <link rel="stylesheet" href="GalleryKit/interaction.css">
+    <link rel="stylesheet" href="GalleryKit/workshop.css">
+    <style>
+      #photo-canvas {
+        width: auto;
+        max-width: 100%;
+        max-height: 48vh;
+        margin: auto;
+        cursor: crosshair;
+        touch-action: manipulation;
+      }
+
+      #swatches {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 0;
+        margin: 0;
+        list-style: none;
+      }
+
+      #swatches li {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font: .9rem ui-monospace, monospace;
+      }
+
+      #swatches i {
+        width: 24px;
+        height: 24px;
+        border-radius: 6px;
+        border: 1px solid var(--button-edge);
+      }
+
+    </style>
+    <script type="module" src="ColorWalk/app.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="kicker">Field notebook / 02</p>
+        <h1>Color Walk</h1>
+        <p>Find up to five colors in a picture and take home a palette card. Start with this coastline or choose your
+          own photo.</p>
+        <p id="browser-guide" hidden>Open this project in <a href="https://htmltoapp.app/">HTML to App</a> on iPhone
+          or iPad for the mobile player.</p>
+      </header>
+      <section class="panel stack" aria-label="Color sampler">
+        <label>Picture <input type="file" accept="image/*" id="photo"></label>
+        <canvas id="photo-canvas" class="surface" tabindex="0" width="720" height="400"
+          aria-label="Color sampler. Tap a point or use arrow keys to move the cursor and Enter to pick its color."></canvas>
+        <div class="bar">
+          <button id="pick">Pick marked color</button>
+          <button id="undo" disabled>Undo pick</button>
+          <button id="save" class="primary" disabled>Save palette PNG</button>
+        </div>
+        <ol id="swatches" aria-label="Picked colors"></ol>
+        <p class="status" id="status" role="status">Tap a color in the sample landscape.</p>
+      </section>
+      <details class="panel">
+        <summary>Where the colors come from</summary>
+        <p>The photo is scaled into a local canvas. Each tap reads one pixel before the cursor is drawn, so the guide
+          never changes your sample. The original photo is not modified or uploaded.</p>
+      </details>
+    </main>
+  </body>
+</html>
