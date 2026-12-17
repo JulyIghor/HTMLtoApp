@@ -3,7 +3,8 @@
   <head>
     <meta charset="utf-8">
     <meta name="htmltoapp:platforms" content="macos, iphone, ipad">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="htmltoapp:fullscreen" content="true">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>CSV Cleaner</title>
     <link rel="stylesheet" href="GalleryKit/spacing.css">
     <meta name="htmltoapp:open-with" content="role=viewer; files=csv,tsv; folders=false">
@@ -20,7 +21,7 @@
   </head>
   <body>
     <div data-gallery-activity role="status" hidden><progress aria-label="Loading"></progress><span></span></div>
-    <main>
+    <main data-gallery-scroll>
       <header>
         <p class="kicker">Data desk / Clean copies</p>
         <h1>CSV Cleaner</h1>

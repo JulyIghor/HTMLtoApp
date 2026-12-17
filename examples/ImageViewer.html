@@ -140,6 +140,8 @@
         margin-top: 4px;
       }
       .stage {
+        /* Keep a full-size picture inside its own scroller, between the header and footer. */
+        min-height: 0;
         min-width: 0;
         display: grid;
         grid-template-rows: auto 1fr auto;
@@ -300,7 +302,7 @@
     <link rel="stylesheet" href="GalleryKit/activity.css">
   </head>
   <body>
-    <div class="app">
+    <div class="app" data-gallery-scroll>
       <aside class="sidebar">
         <section class="brand">
           <div class="eyebrow">HTML to App Demo</div>

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="htmltoapp:platforms" content="iphone, ipad, macos">
+    <meta name="htmltoapp:fullscreen" content="true">
+    <title>Tea Timer</title>
+    <link rel="stylesheet" href="GalleryKit/spacing.css">
+    <link rel="stylesheet" href="GalleryKit/interaction.css">
+    <link rel="stylesheet" href="GalleryKit/studio.css">
+    <script defer src="GalleryKit/studio.js"></script>
+    <script defer src="TeaTimer/app.js"></script>
+</head>
+<body data-tool="tea">
+<main data-gallery-scroll>
+    <header>
+        <small>LOCAL REMINDERS / TIMER</small>
+        <h1>Tea Timer</h1>
+        <p>Choose a brew. Start a timer, then decide what to show outside the project.</p>
+    </header>
+    <p id="browser-guide">Open in <a href="https://htmltoapp.app/">HTML to App</a> to use the native features.</p>
+    <p id="status" role="status">Checking Lock Screen options...</p>
+    <div class="work">
+        <fieldset class="panel" aria-label="Tea timer">
+            <label>Steeping time
+                <select id="brew">
+                    <option value="30">Quick test / 30 seconds</option>
+                    <option value="120">Green tea / 2 minutes</option>
+                    <option value="180">Black tea / 3 minutes</option>
+                    <option value="300">Herbal tea / 5 minutes</option>
+                </select>
+            </label>
+            <output class="metric" id="time" role="timer"></output>
+            <progress id="steep" aria-label="Steeping progress" value="0"></progress>
+            <div class="actions">
+                <button id="start" class="primary">Start timer</button>
+                <button id="reset" disabled>Reset</button>
+            </div>
+        </fieldset>
+        <fieldset class="panel" aria-label="Lock Screen options">
+            <h2>Lock Screen</h2>
+            <p>A reminder says "Tea is ready". Tap it to return here. Reset cancels it.</p>
+            <button id="remind" disabled>Remind me</button>
+            <p id="live-info">A Live Activity shows the countdown on supported iPhones and iPads.</p>
+            <button id="live" hidden>Show Live Activity</button>
+            <p id="events"></p>
+        </fieldset>
+    </div>
+</main>
+</body>
+</html>

@@ -113,6 +113,14 @@
         margin-top: 14px;
         flex-wrap: wrap;
       }
+      .playlist-head { background: var(--bg); }
+      #openFile {
+        margin-top: 8px;
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #142027;
+        font-weight: 600;
+      }
       button {
         border: 1px solid var(--line);
         background: rgba(255, 255, 255, 0.06);
@@ -245,7 +253,7 @@
     <link rel="stylesheet" href="GalleryKit/activity.css">
   </head>
   <body>
-    <div class="app">
+    <div class="app" data-gallery-scroll>
       <section class="main">
         <header class="header">
           <div class="eyebrow">HTML to App Demo</div>
@@ -270,7 +278,7 @@
             <video id="video" controls playsinline hidden></video>
             <div class="empty" id="empty">
               <h2>No videos queued</h2>
-              <p>Drop local videos or folders into this preview. No movies are bundled and camera
+              <p>Choose local videos or drop a folder into this preview. No movies are bundled and camera
                 access is not needed. Choose Export App to use Finder Open With in a standalone app.</p>
               <p>Suggested extensions: <strong>mp4, mov, m4v</strong>.</p>
             </div>
@@ -286,6 +294,8 @@
         <div class="playlist-head">
           <div class="eyebrow">Playlist</div>
           <div id="count">0 items</div>
+          <button id="openFile" type="button" aria-controls="files">Choose videos...</button>
+          <input id="files" type="file" accept=".mp4,.mov,.m4v" multiple hidden>
         </div>
         <div class="items" id="items"></div>
       </aside>
@@ -299,10 +309,12 @@
     </div>
 
     <script src="GalleryKit/activity.js"></script>
+    <script src="GalleryKit/media-source.js"></script>
     <script>
       const VIDEO_EXTENSIONS = new Set(["mp4", "mov", "m4v"]);
       const state = { queue: [], index: 0 };
       const video = document.getElementById("video");
+      const selectVideo = galleryMediaSource(video);
       GalleryActivity.media(video, () => state.queue[state.index]?.name || "video");
       const empty = document.getElementById("empty");
       const itemsEl = document.getElementById("items");
@@ -335,7 +347,7 @@
         return {
           name: file.name,
           path: rawPath.replace(/^\/+/, "") || file.name,
-          url: URL.createObjectURL(file),
+          file,
           isDirectory: false
         };
       }
@@ -365,7 +377,7 @@
         for (const item of launchItems) {
           if (!item) continue;
           if (isVideo(item)) {
-            queue.push({ name: item.name, path: item.path, url: item.url });
+            queue.push(item);
             continue;
           }
           if (item.isDirectory && (item.listingURL || item.baseURL)) {
@@ -432,14 +444,10 @@
         }
         const current = state.queue[state.index];
         if (!current) {
-          if (video.hasAttribute("src")) {
-            video.pause();
-            video.removeAttribute("src");
-            video.load();
-          }
+          selectVideo(null);
           video.hidden = true;
           empty.hidden = false;
-          summaryEl.textContent = "Drop videos or a video folder into this window to begin.";
+          summaryEl.textContent = "Choose videos or drop a video folder into this window to begin.";
           metaEl.textContent = "Local file queue";
           return;
         }
@@ -447,7 +455,7 @@
         empty.hidden = true;
         // Pass the URL through unchanged. The media element manages loading and seeking without
         // JavaScript first reading a potentially large movie into memory.
-        video.src = current.url;
+        selectVideo(current);
         summaryEl.textContent = current.name;
         metaEl.textContent = current.path;
         if (autoplay) {
@@ -534,6 +542,14 @@
       });
 
       handleLaunchItems((window.HTMLtoApp && window.HTMLtoApp.launchItems) || [], true);
+    </script>
+    <script type="module">
+      import { bindFilePicker } from "./GalleryKit/files.js";
+      bindFilePicker(document.querySelector("#openFile"), document.querySelector("#files"), files => {
+        const items = files.filter(file => isVideo(file)).map(file => makeDroppedItem(file));
+        if (items.length) handleLaunchItems(items, true);
+        else document.querySelector("#summary").textContent = "Choose an MP4, MOV, or M4V file.";
+      });
     </script>
   </body>
 </html>

@@ -10,6 +10,9 @@ const W = 480,
 const key = "flipbook-studio.v1",
   paper = $("paper"),
   ctx = paper.getContext("2d");
+const output = window.HTMLtoApp;
+$("photos").hidden = !output?.photos?.saveImage;
+$("share").hidden = !output?.share?.file;
 let frames = [
     []
   ],
@@ -109,6 +112,7 @@ function controls() {
   $("play").disabled = frames.length < 2;
   $("play").textContent = timer ? "Stop" : "Play";
   $("save").disabled = !!timer || pending || !points;
+  $("photos").disabled = $("share").disabled = $("save").disabled;
   Array.from($("frames").children).forEach((b, i) => {
     b.disabled = !!timer;
     b.setAttribute("aria-pressed", String(i === (timer ? preview : selected)));
@@ -255,7 +259,7 @@ $("fps").onchange = () => {
     play();
   }
 };
-$("save").onclick = async () => {
+async function exportStrip(action) {
   finish();
   pending = true;
   controls();
@@ -270,15 +274,25 @@ $("save").onclick = async () => {
       c.setTransform(160 / W, 0, 0, 106 / H, i * 160, 0);
       paint(c, i, false);
     });
-    await savePNG(strip, "Flipbook-strip.png");
-    $("status").textContent = "Choose where to save the PNG strip.";
+    if (action === "save") {
+      await savePNG(strip, "Flipbook-strip.png");
+      $("status").textContent = "Choose where to save the PNG strip.";
+    } else {
+      const png = await new Promise((resolve, reject) =>
+        strip.toBlob(blob => blob ? resolve(blob) : reject(Error("Could not create the strip.")), "image/png"));
+      const completed = action === "photos"
+        ? await output.photos.saveImage(png, "Flipbook-strip.png")
+        : await output.share.file(png, "Flipbook-strip.png");
+      $("status").textContent = !completed ? "Cancelled." : action === "photos" ? "Strip saved to Photos." : "Strip shared.";
+    }
   } catch (error) {
-    $("status").textContent = error.message;
+    $("status").textContent = error.message || String(error);
   } finally {
     pending = false;
     controls();
   }
-};
+}
+for (const action of ["save", "photos", "share"]) $(action).onclick = () => exportStrip(action);
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
     finish();

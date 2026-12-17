@@ -1,0 +1,482 @@
+/* The window stays still. Only designated content scrolls when it outgrows its space. */
+html { height: 100%; max-height: 100dvh; overflow: hidden; overscroll-behavior: none; touch-action: pan-x pan-y; }
+:where(body) { box-sizing: border-box; height: 100%; overflow: hidden; overflow: clip; overscroll-behavior: none; }
+:where([data-gallery-scroll]) { min-width: 0; max-height: 100%; overflow: auto; overscroll-behavior: contain; }
+#browser-guide a { color: inherit; text-decoration: underline; }
+
+/* Controls and artwork are not documents. Keep the actual text available to copy. */
+body { -webkit-user-select: none; user-select: none; }
+:where(h1, h2, p, output, input[type="search"]) {
+  -webkit-user-select: text; user-select: text;
+}
+:where(button, button *, select, summary, img, svg, svg *, canvas, [data-htmltoapp-drag], [data-htmltoapp-drag] *) {
+  -webkit-user-select: none; user-select: none;
+}
+:where(img, svg, a) { -webkit-user-drag: none; }
+.widget #shelf, .widget #shelf * { -webkit-user-select: none; user-select: none; }
+
+:root {
+  color-scheme: light dark;
+  --page-inset: clamp(16px, 3vw, 24px);
+  --page: #e9edf3;
+  --surface: #fcfdff;
+  --ink: #202b40;
+  --muted: #52617a;
+  --line: #d7dee9;
+  --accent: #324f87;
+  --tint: #e9effb;
+  --hover: #f0f3f9;
+  --focus: #3762bd;
+  font:
+    14px/1.45 -apple-system,
+    BlinkMacSystemFont,
+    system-ui,
+    sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1b202a;
+    --surface: #252c38;
+    --ink: #f1f4fc;
+    --muted: #bac6da;
+    --line: #414c61;
+    --accent: #b8d0ff;
+    --tint: #364762;
+    --hover: #303b4c;
+    --focus: #a6c6ff;
+  }
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+}
+body {
+  padding: var(--page-inset);
+  background: var(--page);
+  color: var(--ink);
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
+  display: grid;
+  place-items: center;
+}
+[hidden] {
+  display: none !important;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.63;
+}
+button,
+select,
+input[type="search"] {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  min-height: 34px;
+  padding: 5px 10px;
+}
+button:hover:not(:disabled) {
+  background: var(--hover);
+}
+button.primary {
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--surface);
+  font-weight: 600;
+}
+button.primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+  background: var(--accent);
+}
+svg {
+  display: block;
+  pointer-events: none;
+}
+.symbols {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.glyph {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: 25px;
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+  font-weight: 650;
+}
+h2 {
+  font-size: 14px;
+  font-weight: 650;
+}
+.muted,
+.hint {
+  color: var(--muted);
+}
+.hint {
+  font-size: 12px;
+  line-height: 1.4;
+}
+.shell {
+  width: min(100%, 528px);
+  padding: 16px;
+  display: grid;
+  gap: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.head,
+.section-head,
+.line,
+.foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.section-head,
+.foot {
+  justify-content: space-between;
+}
+.head .mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  width: 46px;
+  height: 46px;
+  background: #273653;
+  color: #bbd6ff;
+}
+.mark svg {
+  width: 27px;
+  height: 27px;
+}
+.head p {
+  font-size: 13px;
+  margin-top: 3px;
+  color: var(--muted);
+}
+.section {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  display: grid;
+  gap: 8px;
+}
+.secondary {
+  background: var(--tint);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 550;
+}
+.secondary:enabled:hover {
+  background: var(--tint);
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.secondary:enabled:active {
+  background: var(--accent);
+  color: var(--surface);
+}
+.launchers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 6px;
+}
+.tile {
+  border: 0;
+  background: transparent;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  padding: 5px 2px;
+  width: 70px;
+  border-radius: 9px;
+  min-height: 0;
+}
+.caption {
+  font-size: 11px;
+  line-height: 1.24;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  white-space: nowrap;
+}
+.picture {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: var(--tile, #536d87);
+  color: white;
+}
+.picture { position: relative; }
+.picture progress {
+  position: absolute; inset-inline: 12%; bottom: 0; width: 76%; height: 3px;
+  pointer-events: none;
+}
+.picture .glyph {
+  width: 23px;
+  height: 23px;
+  stroke-width: 1.7;
+}
+.picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.picture.real {
+  background: transparent;
+}
+.picture.real .glyph {
+  display: none;
+}
+.fields {
+  display: grid;
+  grid-template-columns: 1fr 1.45fr;
+  gap: 10px;
+}
+.fields label {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.fields select {
+  width: 100%;
+  font-size: 13px;
+  color: var(--ink);
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+}
+.check input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+#screenChoices { min-width: 0; margin: 0; padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
+#screenChoices legend { padding: 0 4px; }
+#screenRows { display: grid; gap: 6px; }
+.picker {
+  background: var(--hover);
+  border-radius: 10px;
+  padding: 10px;
+  display: grid;
+  gap: 8px;
+}
+.picker input {
+  min-width: 0;
+  width: 100%;
+}
+.results {
+  display: grid;
+  gap: 4px;
+}
+.item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  border: 0;
+  min-height: 31px;
+  text-align: left;
+  background: transparent;
+}
+.item .name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.item .picture {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  border-radius: 5px;
+}
+.item .picture .glyph { width: 14px; height: 14px; }
+.picture > * { grid-area: 1 / 1; }
+.item .flag {
+  color: var(--accent);
+  font-size: 12px;
+}
+.pages {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pages button {
+  min-height: 27px;
+  padding: 2px 8px;
+}
+.foot {
+  flex-wrap: wrap;
+}
+.foot .hint {
+  flex: 1;
+  min-width: 140px;
+}
+.foot button {
+  flex: none;
+}
+.message:empty {
+  display: none;
+}
+.message {
+  font-size: 12px;
+  color: var(--accent);
+}
+.railGrip,
+.railEdit {
+  display: none;
+}
+html.widget,
+body.widget {
+  background: transparent;
+  color: var(--ink);
+}
+body.widget {
+  display: block;
+  min-height: 0;
+  padding: 4px;
+  width: max-content;
+}
+/* The pinned shelf reuses its launcher buttons. Hide only the setup controls and captions. */
+.widget .setup,
+.widget .caption {
+  display: none;
+}
+.widget .shell {
+  /* The native window measures the unscrolled rail before sizing itself. */
+  max-height: none;
+  overflow: visible;
+  display: inline-flex;
+  width: max-content;
+  max-width: none;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 13px;
+  vertical-align: top;
+}
+.widget .launchers {
+  display: grid;
+  gap: 3px;
+  align-items: center;
+}
+.widget .tile {
+  width: 40px;
+  height: 40px;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 2px;
+  gap: 0;
+}
+.widget .picture {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+}
+.widget[data-axis="vertical"] .shell {
+  flex-direction: column;
+}
+.widget[data-axis="vertical"] .launchers {
+  grid-auto-flow: column;
+  grid-template-rows: repeat(var(--tracks, 4), 40px);
+}
+.widget[data-axis="horizontal"] .shell {
+  flex-direction: row;
+}
+.widget[data-axis="horizontal"] .launchers {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(var(--tracks, 4), 40px);
+}
+.widget .railGrip,
+.widget .railEdit {
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: var(--muted);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.railGrip {
+  cursor: grab;
+  touch-action: none;
+}
+.railGrip:active {
+  cursor: grabbing;
+}
+.widget .railGrip {
+  width: 32px;
+  height: 20px;
+}
+.widget[data-axis="horizontal"] .railGrip {
+  height: 32px;
+  width: 20px;
+}
+.railGrip svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+.widget .railEdit {
+  border: 0;
+  background: transparent;
+  width: 30px;
+  height: 26px;
+  padding: 2px;
+  min-height: 0;
+}
+.railEdit .glyph {
+  width: 16px;
+  height: 16px;
+}
+@media (max-width: 380px) {
+  .fields {
+    gap: 7px;
+  }
+  .head {
+    gap: 8px;
+  }
+}

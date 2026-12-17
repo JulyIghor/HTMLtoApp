@@ -2,8 +2,9 @@
 <html lang="en" data-theme="ink">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="htmltoapp:platforms" content="iphone, ipad" />
+    <meta name="htmltoapp:fullscreen" content="true" />
     <title>Motion Lab</title>
     <link rel="stylesheet" href="GalleryKit/spacing.css" />
     <link rel="stylesheet" href="GalleryKit/lesson.css" />
@@ -17,14 +18,14 @@
       }
     </style>
   </head>
-  <body>
+  <body class="instrument">
     <main>
       <header>
         <p class="kicker">Device workshop</p>
         <h1>Motion Lab</h1>
         <p>Watch three axes of rotation or acceleration as you move your device.</p>
       </header>
-      <section class="panel stack" aria-label="Controls">
+      <section class="panel stack" aria-label="Controls" data-gallery-scroll>
         <label>
           Sensor
           <select id="sensor" disabled>

@@ -19,7 +19,8 @@ let cursor = [0.5, 0.5],
 function buttons() {
   $("pick").disabled = loading || palette.length >= 5;
   $("undo").disabled = !palette.length;
-  $("save").disabled = !palette.length || saving;
+  $("paste").disabled = $("photo").disabled = loading || saving;
+  $("save").disabled = $("copy").disabled = loading || !palette.length || saving;
 }
 
 function paint() {
@@ -100,8 +101,27 @@ function sampleCoast() {
   }
   paint();
 }
-$("photo").onchange = async () => {
-  const file = $("photo").files[0];
+const api = window.HTMLtoApp;
+if (api?.clipboard) {
+  api.device.getCapabilities().then(caps => {
+    $("paste").hidden = $("copy").hidden = !caps.clipboard;
+  }).catch(() => {});
+}
+$("photo").onchange = () => openPicture($("photo").files[0]);
+$("paste").onclick = async () => {
+  $("paste").disabled = true;
+  try {
+    const image = await api.clipboard.readImage();
+    if (image) await openPicture(image);
+    else $("status").textContent = "Paste cancelled.";
+  } catch (error) {
+    $("status").textContent = error.message;
+  } finally {
+    buttons();
+  }
+};
+
+async function openPicture(file) {
   if (!file) return;
   const turn = ++ticket;
   loading = true;
@@ -129,7 +149,7 @@ $("photo").onchange = async () => {
     source.width = stage.width;
     source.height = stage.height;
     pixels.drawImage(stage, 0, 0);
-    caption = file.name;
+    caption = file.name || "Pasted image";
     cursor = [0.5, 0.5];
     paint();
     $("status").textContent = "Picture ready. Tap to collect a color.";
@@ -144,7 +164,7 @@ $("photo").onchange = async () => {
       buttons();
     }
   }
-};
+}
 
 function swatches() {
   $("swatches").replaceChildren(...palette.map(hex => {
@@ -201,7 +221,8 @@ $("undo").onclick = () => {
   swatches();
   $("status").textContent = "Last pick removed.";
 };
-$("save").onclick = async () => {
+$("save").onclick = $("copy").onclick = async event => {
+  const copy = event.currentTarget.id === "copy";
   saving = true;
   buttons();
   $("status").textContent = "Preparing your palette...";
@@ -225,8 +246,15 @@ $("save").onclick = async () => {
       c.font = "20px monospace";
       c.fillText(hex, 26 + i * width, 305);
     });
-    await savePNG(card, "Color-Walk.png");
-    $("status").textContent = "Choose where to save the palette.";
+    if (copy) {
+      const image = await new Promise(resolve => card.toBlob(resolve, "image/png"));
+      if (!image) throw Error("Could not create the palette image.");
+      const copied = await api.clipboard.writeImage(image);
+      $("status").textContent = copied ? "Palette copied." : "Copy cancelled.";
+    } else {
+      await savePNG(card, "Color-Walk.png");
+      $("status").textContent = "Choose where to save the palette.";
+    }
   } catch (error) {
     $("status").textContent = error.message;
   } finally {

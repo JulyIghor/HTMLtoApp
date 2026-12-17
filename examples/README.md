@@ -1,36 +1,64 @@
 # Example gallery
 
-Download the complete `.htmltoapp` project for [HTML to App 1.2.1](https://htmltoapp.app/changelog/#version-1-2-1), or follow an example's name to read its HTML. The platform groups come from the entry pages included in the downloads.
+Choose **Download** for a complete [HTML to App 1.6.0](https://htmltoapp.app/changelog/#version-1-6-0) project. Select a name to read its HTML or a companion link to see how it works outside the player. Every package includes a lesson in `README.md` with an edit you can try.
+
+[iPhone and iPad](#iphone-and-ipad) | [Mac, iPhone and iPad](#mac-iphone-and-ipad) | [Mac](#mac)
+
+Open the downloaded file in HTML to App. Review **Set Up Project**, agree to copy the files to Projects and choose whether to pin or run your copy. Check the access each feature requests. Your edits stay in your copy.
 
 ## iPhone and iPad
 
-Save a download to Files, then choose **Projects > Import Project** in HTML to App. A compatible project opens in the player. You can also tap a lesson in **Gallery** to make an editable copy and choose **Run**. Try Marble Maze with the arrows first. You do not need motion permission to play that way.
+Save a download to Files, then tap it or choose **Projects > Import Project**. In the built-in **Gallery**, **Try Example** uses a temporary copy. Choose **Add to Projects** or **Add & Pin** for features that need a saved project. For example, save Quick Capture, then share a link from Safari to HTML to App and select Quick Capture. Open it later to see the link.
 
 | Example source | What you can try | Project |
 | --- | --- | --- |
+| [Cloud Journal](CloudJournal.html) | Keep notes in sync on your own iPhone and iPad. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/CloudJournal.htmltoapp) |
 | [Color Walk](ColorWalk.html) | Collect a palette from a photo. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/ColorWalk.htmltoapp) |
-| [Device Studio](DeviceStudio.html) | See how your project adapts to the display, follows hinge changes, and plays a haptic tap. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/DeviceStudio.htmltoapp) |
 | [Flipbook Studio](FlipbookStudio.html) | Draw and play a frame-by-frame animation. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/FlipbookStudio.htmltoapp) |
-| [Foldout Recipe Stand](FoldoutRecipeStand.html) | Follow a recipe one step at a time. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/FoldoutRecipeStand.htmltoapp) |
+| [Foldout Recipe Stand](FoldoutRecipeStand.html)<br>[Watch](FoldoutRecipeStand/watch.js) | Follow a recipe one step at a time. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/FoldoutRecipeStand.htmltoapp) |
 | [Marble Maze](MarbleMaze.html) | Roll a marble through an editable maze. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/MarbleMaze.htmltoapp) |
 | [Motion Lab](MotionLab.html) | Watch three axes of rotation or acceleration as you move your device. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/MotionLab.htmltoapp) |
+| [Nearby Lab](NearbyLab.html) | Inspect a Bluetooth sensor or send messages and files to a nearby project. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/NearbyLab.htmltoapp) |
 | [Pocket Beat Pads](PocketBeatPads.html) | Play a drum kit and record a four-bar loop. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/PocketBeatPads.htmltoapp) |
 | [Pocket Level](PocketLevel.html) | Compare the tilt of two surfaces. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/PocketLevel.htmltoapp) |
 | [Pocket Light](PocketLight.html) | Control the rear flashlight and adjust its brightness on a supported device. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/PocketLight.htmltoapp) |
+| [Quick Capture](QuickCapture.html)<br>[Share Sheet](QuickCapture/share.js) | Collect text, links, photos and files from the Share Sheet or Shortcuts. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/QuickCapture.htmltoapp) |
+| [Refresh Desk](RefreshDesk.html) | Schedule a weather update or queue a comparison of several cities. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/RefreshDesk.htmltoapp) |
+| [Room Studio](RoomStudio.html) | Arrange an AR scene, measure a distance or scan a space. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/RoomStudio.htmltoapp) |
+| [Stage Cards](StageCards.html) | Present slides, a scoreboard or a custom HTML timer on another screen. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/StageCards.htmltoapp) |
+| [Touch Studio](TouchStudio.html) | Plan a meeting with a native date picker and haptic feedback. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/TouchStudio.htmltoapp) |
 
 ## Mac, iPhone and iPad
 
-Use the same download on any of these devices. Field Guide is a good first project. Search for `blue` to find two birds. Changes on one device do not sync to another. Export or share the project to transfer the source.
+Use the same download on all three devices. Some features depend on the player or hardware. To try a widget, pin Pocket Conservatory, add **Project Widget** from HTML to App and select your saved project. Water the plant from the widget and check its journal in the project. See the [companion guide](https://htmltoapp.app/documentation/widgets-watch/) for setup.
 
 | Example source | What you can try | Project |
 | --- | --- | --- |
 | [CSV Cleaner](CSVCleaner.html) | Preview changes to a CSV and save a clean copy. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/CSVCleaner.htmltoapp) |
-| [Field Guide](FieldGuide.html) | Explore an illustrated bird guide stored as local JSON. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/FieldGuide.htmltoapp) |
+| [Device Studio](DeviceStudio.html) | Check the display and battery. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/DeviceStudio.htmltoapp) |
+| [Draft Desk](DraftDesk.html) | Summarize notes and read them aloud. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/DraftDesk.htmltoapp) |
+| [Field Guide](FieldGuide.html)<br>[Watch](FieldGuide/watch.js) | Explore an illustrated bird guide stored as local JSON. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/FieldGuide.htmltoapp) |
+| [Field Ledger](FieldLedger.html) | Track counts in a private SQLite database. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/FieldLedger.htmltoapp) |
+| [Grocery Budget](GroceryBudget.html) | Send a spending limit to Shopping List. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/GroceryBudget.htmltoapp) |
+| [Light Lab](LightLab.html) | Measure light, color and motion in live video without saving a frame. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/LightLab.htmltoapp) |
+| [Live Wire](LiveWire.html) | Try HTTPS requests. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/LiveWire.htmltoapp) |
+| [Particle Lab](ParticleLab.html) | Animate particles with WebGPU or Canvas. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/ParticleLab.htmltoapp) |
+| [Pocket Conservatory](PocketConservatory.html)<br>[Widget](PocketConservatory/widget.js) · [Watch](PocketConservatory/watch.js) · [Control Center](PocketConservatory/control.js) | Grow a pocket garden from a widget and see each watering in your garden journal. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/PocketConservatory.htmltoapp) |
+| [Pocket Notes](PocketNotes.html) | Keep private notes on this device. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/PocketNotes.htmltoapp) |
+| [Print Quote](PrintQuote.html) | Estimate printing costs with Core ML. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/PrintQuote.htmltoapp) |
+| [Shopping List](ShoppingList.html) | Share your shopping list with Grocery Budget. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/ShoppingList.htmltoapp) |
+| [Sound Journal](SoundJournal.html) | Identify sounds or transcribe speech. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/SoundJournal.htmltoapp) |
+| [Spectrum](Spectrum.html) | See a live frequency spectrum and find the strongest tone. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/Spectrum.htmltoapp) |
 | [Subtitle Repair](SubtitleRepair.html) | Adjust subtitle timing and save a corrected SRT copy. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/SubtitleRepair.htmltoapp) |
+| [Tea Timer](TeaTimer.html) | Time your tea with an optional reminder. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/TeaTimer.htmltoapp) |
+| [Vision Desk](VisionDesk.html) | Scan text and codes in a photo. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/VisionDesk.htmltoapp) |
+| [Waypoints](Waypoints.html) | Measure a straight-line distance between two locations. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/Waypoints.htmltoapp) |
+| [XO Relay](XORelay.html)<br>[Widget](XORelay/widget.js) | Play tic-tac-toe in the project and its widget on the same device. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/XORelay.htmltoapp) |
+| [Yearbook](Yearbook.html)<br>[Widget](Yearbook/widget.js) · [Watch](Yearbook/watch.js) | Explore a whole year, inspect a day and see year progress on your wrist. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/Yearbook.htmltoapp) |
 
 ## Mac
 
-Double-click a download in Finder to open the Mac converter, or use **File > Import Project** to edit it in the workspace. In the Mac gallery, **Try Example** opens a preview and **Create Project** gives you a copy to edit.
+Double-click a download in Finder and finish setup. Choose **Run** to preview your copy or **Export App** to make a standalone Mac app. The built-in **Example Gallery** also offers **Try Example** and **Create Editable Copy**.
 
 In [Aquarium Launchpad](AquariumLaunchpad.html), enable **List Installed Apps** to see your own apps and **Open Installed Apps** to launch one. A regular browser shows sample fish instead. Read [aquarium.js](AquariumLaunchpad/aquarium.js) for search and launching, [swimming.js](AquariumLaunchpad/swimming.js) for the school, and [dock.js](AquariumLaunchpad/dock.js) for the animated Dock icon.
 
@@ -49,6 +77,7 @@ In [Aquarium Launchpad](AquariumLaunchpad.html), enable **List Installed Apps** 
 | [Icon Pairs](IconPairs.html) | Match pairs using sample artwork or installed app icons. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/IconPairs.htmltoapp) |
 | [Image Viewer](ImageViewer.html) | Browse images from a file or folder with a focused image viewer and native launch-item support. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/ImageViewer.htmltoapp) |
 | [Menu Bar Controls](MenuBarControls.html) | Experiment with a native menu bar item, menus, badges, window titles, and window visibility. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/MenuBarControls.htmltoapp) |
+| [Native Integration Demo](HTMLtoAppReviewNativeBridgeDemo.html) | Explore the JavaScript bridge, launch items, file access, menu bar controls, notifications, and Dock badges in one example. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/HTMLtoAppReviewNativeBridgeDemo.htmltoapp) |
 | [Notifications and Badge](NotificationsBadge.html) | Send native notifications and update the Dock badge from JavaScript. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/NotificationsBadge.htmltoapp) |
 | [Screen Ruler](ScreenRuler.html) | Measure a layout with two graduated arms. The clear center lets you work with the window underneath. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/ScreenRuler.htmltoapp) |
 | [Text Editor](TextEditor.html) | A text editor that demonstrates reading, editing, and saving local files through the native file bridge. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/TextEditor.htmltoapp) |
@@ -57,6 +86,6 @@ In [Aquarium Launchpad](AquariumLaunchpad.html), enable **List Installed Apps** 
 
 ## How the source is organized
 
-The examples keep their original gallery filenames here. Their ZIP downloads contain an `index.html`, a `ProjectIcon.png` and the resources each example needs. Some import modules, load local JSON or use the shared [GalleryKit](GalleryKit/) styles and file helpers. Download the complete package, not just the HTML source or the entire repository ZIP.
+Each download is a ZIP containing the example's HTML as `index.html`, its `ProjectIcon.png`, lesson, license and required assets. The companion scripts and widget artwork move from the example's folder to the package root. Other resources keep their relative paths, including shared [GalleryKit](GalleryKit/) styles and scripts. Download a single project, not the entire repository ZIP.
 
 You can read the [public catalog](Catalog.plist) to see the built-in examples' titles, instructions and resource lists. The [vibe coding guide](https://htmltoapp.app/vibe-coding/) shows how to ask a browser chat for a new project or an updated copy.

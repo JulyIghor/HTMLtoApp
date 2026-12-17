@@ -2,8 +2,9 @@
 <html lang="en" data-theme="print">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="htmltoapp:platforms" content="iphone, ipad">
+    <meta name="htmltoapp:fullscreen" content="true">
     <title>Marble Maze</title>
     <link rel="stylesheet" href="GalleryKit/spacing.css">
     <link rel="stylesheet" href="GalleryKit/lesson.css">
@@ -11,8 +12,8 @@
     <link rel="stylesheet" href="GalleryKit/workshop.css">
     <style>
       #board {
-        width: min(100%, 36rem);
-        height: auto;
+        /* Keep the drawing and its hit area in the same 10 by 7 proportions. */
+        width: min(100%, 36rem, 142.85cqh);
         margin: auto;
         border-radius: 12px;
       }
@@ -38,39 +39,47 @@
       }
 
     </style>
+    <script defer src="GalleryKit/gamepad.js"></script>
     <script type="module" src="MarbleMaze/app.js"></script>
   </head>
-  <body>
+  <body class="play-surface">
     <main>
       <header>
         <p class="kicker">Workshop arcade / 01</p>
         <h1>Marble Maze</h1>
-        <p>Guide the brass marble to the green flag. Hold the arrows, use a keyboard, or turn on tilt.</p>
+        <p>Guide the brass marble to the green flag. Steer with touch, tilt, a keyboard, or a gamepad.</p>
         <p id="browser-guide" hidden>Open this project in <a href="https://htmltoapp.app/">HTML to App</a> on iPhone
           or iPad for the mobile player.</p>
       </header>
-      <section class="panel stack" aria-label="Maze">
-        <canvas id="board" width="600" height="420"
-          aria-label="Wooden maze. Start at the blue ring and reach the green flag."></canvas>
-        <div class="bar">
-          <button id="tilt" disabled>Use tilt</button>
-          <button id="restart">Restart level</button>
-          <button id="next" class="primary" disabled>Next level</button>
-          <button id="fullscreen" hidden>Full screen</button>
+      <section class="panel stack play-panel" aria-label="Maze">
+        <div class="play-art"><canvas id="board" width="600" height="420"
+          aria-label="Wooden maze. Start at the blue ring and reach the green flag."></canvas></div>
+        <div class="play-controls">
+          <div class="bar">
+            <button id="tilt" disabled>Use tilt</button>
+            <button id="restart">Restart level</button>
+            <button id="next" class="primary" disabled>Next level</button>
+            <button id="fullscreen" hidden>Full screen</button>
+          </div>
+          <div id="pad" aria-label="Move the marble">
+            <button data-key="ArrowUp" aria-label="Roll up">↑</button>
+            <button data-key="ArrowLeft" aria-label="Roll left">←</button>
+            <button data-key="ArrowDown" aria-label="Roll down">↓</button>
+            <button data-key="ArrowRight" aria-label="Roll right">→</button>
+          </div>
+          <p id="status" role="status">Level 1. Hold an arrow to roll.</p>
         </div>
-        <div id="pad" aria-label="Move the marble">
-          <button data-key="ArrowUp" aria-label="Roll up">↑</button>
-          <button data-key="ArrowLeft" aria-label="Roll left">←</button>
-          <button data-key="ArrowDown" aria-label="Roll down">↓</button>
-          <button data-key="ArrowRight" aria-label="Roll right">→</button>
-        </div>
-        <p id="status" role="status">Level 1. Hold an arrow to roll.</p>
-        <p id="tilt-note" class="hint" hidden>This device has no tilt input. Hold the arrows to play either maze.</p>
       </section>
-      <details class="panel">
+      <details class="panel play-notes">
         <summary>Design a maze</summary>
-        <p>Open <code>MarbleMaze/levels.js</code>. Each character is one tile. A # is a wall, a dot is floor, S is the
-          start, and G is the goal. Move one wall, save, and run again.</p>
+        <div>
+          <p id="pad-status" class="hint">Pair a gamepad and press a button. Steer with its left stick or D-pad.</p>
+          <p id="tilt-note" class="hint" hidden>This device has no tilt input. Hold the arrows to play either maze.</p>
+          <p>Open <code>MarbleMaze/levels.js</code>. Each character is one tile. A # is a wall, a dot is floor, S is the
+            start, and G is the goal. Move one wall, save, and run again.</p>
+          <p>The left stick gives gentle or full acceleration. The D-pad steers at full strength. After reaching the goal,
+            press the bottom face button to advance. In <code>GalleryKit/gamepad.js</code>, the dead zone keeps a resting stick from moving the marble.</p>
+        </div>
       </details>
     </main>
   </body>

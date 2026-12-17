@@ -2,8 +2,10 @@
 <html lang="en" data-theme="film">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="htmltoapp:platforms" content="iphone, ipad">
+    <meta name="htmltoapp:fullscreen" content="true">
+    <meta name="htmltoapp:watch-fullscreen" content="true">
     <title>Foldout Recipe Stand</title>
     <link rel="stylesheet" href="GalleryKit/spacing.css">
     <link rel="stylesheet" href="GalleryKit/lesson.css">
@@ -46,7 +48,10 @@
       }
 
       main[data-fold] .leaf {
-        padding: var(--page-inset);
+        /* This fixed spread uses screen coordinates for the hinge, outside
+           the body's padding. Keep just its outside edges in the safe area. */
+        padding: max(var(--page-inset), env(safe-area-inset-top)) max(var(--page-inset), env(safe-area-inset-right))
+                 max(var(--page-inset), env(safe-area-inset-bottom)) max(var(--page-inset), env(safe-area-inset-left));
         min-height: 0;
         overflow: auto;
         align-content: start;
@@ -58,7 +63,9 @@
 
       main[data-fold="across"] #tools {
         grid-column: 3;
+        padding-left: var(--page-inset);
       }
+      main[data-fold="across"] #recipe-page { padding-right: var(--page-inset); }
 
       main[data-fold="down"] {
         grid-template: var(--before) var(--band) minmax(0, 1fr) / minmax(0, 1fr);
@@ -66,13 +73,15 @@
 
       main[data-fold="down"] #tools {
         grid-row: 3;
+        padding-top: var(--page-inset);
       }
+      main[data-fold="down"] #recipe-page { padding-bottom: var(--page-inset); }
 
     </style>
     <script type="module" src="FoldoutRecipeStand/app.js"></script>
   </head>
   <body>
-    <main>
+    <main data-gallery-scroll>
       <div class="stack leaf" id="recipe-page">
         <header>
           <p class="kicker">Kitchen notebook / 01</p>
@@ -104,6 +113,9 @@
           <summary>Make it your recipe</summary>
           <p>Edit the steps and steeping time in <code>FoldoutRecipeStand/recipe.js</code>. Rotate the device or
             resize the player to see the two pages reflow.</p>
+          <p>Pin this project on your iPhone for a fullscreen kitchen clock on your paired Apple Watch.
+            Tap Start steeping to time a brew on your wrist. Touch and hold the clock to show the watch controls.
+            Edit <code>watch.js</code> to change the dial. The watch keeps its own timer.</p>
         </details>
       </section>
     </main>

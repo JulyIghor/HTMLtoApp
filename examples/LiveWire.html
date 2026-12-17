@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="htmltoapp:platforms" content="iphone, ipad, macos">
+    <meta name="htmltoapp:fullscreen" content="true">
+    <title>Live Wire</title>
+    <link rel="stylesheet" href="GalleryKit/spacing.css">
+    <link rel="stylesheet" href="GalleryKit/interaction.css">
+    <style>
+        :root {
+            color-scheme: light dark;
+            --page: #edf2ef; --paper: #fff; --ink: #142e30; --muted: #456460;
+            --line: #becfca; --sea: #00695f; --foam: #dbf4e9;
+            --pad: var(--page-inset);
+            font: 100%/1.45 system-ui, sans-serif;
+            -webkit-text-size-adjust: 100%;
+            background: var(--page);
+            color: var(--ink);
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --page: #0c1e21; --paper: #152c2f; --ink: #ebf6ef; --muted: #aac5bf;
+                --line: #44615f; --sea: #85efcf; --foam: #1e4240;
+            }
+        }
+        * { box-sizing: border-box; min-width: 0; }
+        [hidden] { display: none !important; }
+        html, textarea, pre { touch-action: pan-x pan-y; }
+        body, body * {
+            -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+        }
+        textarea, [data-copyable] {
+            -webkit-user-select: text; user-select: text; -webkit-touch-callout: default;
+        }
+        body {
+            margin: 0;
+            padding: calc(var(--pad) + env(safe-area-inset-top)) calc(var(--pad) + env(safe-area-inset-right))
+                     calc(var(--pad) + env(safe-area-inset-bottom)) calc(var(--pad) + env(safe-area-inset-left));
+            overflow-wrap: anywhere;
+        }
+        main, header, section, label, .actions { display: grid; gap: 12px; align-content: start; }
+        main { max-width: 58rem; margin: auto; gap: 16px; }
+        header, label { gap: 6px; }
+        h1, h2, p, pre { margin: 0; }
+        h1 { font-size: 2rem; letter-spacing: -.04em; line-height: 1.1; }
+        h2 { font-size: 1.1rem; }
+        small, code, pre { font: .875rem/1.5 ui-monospace, monospace; }
+        small { letter-spacing: .11em; font-weight: 700; }
+        small, code, a { color: var(--sea); }
+        p { color: var(--muted); font-size: .95rem; }
+        section { background: var(--paper); border-radius: 18px; padding: var(--pad); }
+        label, button { font-weight: 600; }
+        select, textarea, button {
+            width: 100%; font: inherit; color: inherit; min-height: 46px;
+            border: 1px solid var(--line); border-radius: 10px;
+            background: var(--paper); padding: 10px;
+        }
+        textarea { resize: vertical; font-weight: 400; }
+        .actions { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+        button { background: var(--foam); font-weight: 650; border: 0; cursor: pointer; }
+        #live { background: var(--sea); color: var(--paper); }
+        #stop { background: #aa3422; color: white; }
+        :disabled { opacity: .6; cursor: default; }
+        :focus-visible { outline: 3px solid var(--sea); outline-offset: 2px; }
+        pre { white-space: pre-wrap; max-height: 45vh; overflow: auto; }
+        #trace { background: #10292e; color: #c2f8e5; border-radius: 12px; padding: 14px; }
+        #status { color: var(--ink); }
+        @media (min-width: 45rem) {
+            main { grid-template-columns: repeat(2,minmax(0,1fr)); }
+            header { grid-column: 1 / -1; }
+        }
+    </style>
+</head>
+<body>
+<main data-gallery-scroll>
+    <header>
+        <small>NETWORK LAB</small>
+        <h1>Live Wire</h1>
+        <p>Follow a message from text to bytes and back. Try it offline first.</p>
+        <p id="browser-guide" hidden>For live requests, save this project in
+            <a href="https://htmltoapp.app/">HTML to App</a> on iPhone, iPad or Mac.</p>
+    </header>
+    <section aria-label="Request">
+        <label>Experiment
+            <select id="mode">
+                <option>GET</option>
+                <option>HEAD</option>
+                <option>POST</option>
+                <option>PUT</option>
+                <option>PATCH</option>
+                <option>DELETE</option>
+                <option value="stream">HTTPS stream</option>
+                <option value="socket">WebSocket echo</option>
+            </select>
+        </label>
+        <code id="url"></code>
+        <label id="draft">Sample message
+            <textarea id="note" rows="2" maxlength="160" autocomplete="off" spellcheck="false">Hello from the coast!</textarea>
+        </label>
+        <label id="format">Send as
+            <select id="encoding">
+                <option value="text">UTF-8 text</option>
+                <option value="bytes">Binary bytes</option>
+            </select>
+        </label>
+        <p id="hint"></p>
+        <div class="actions">
+            <button id="offline">Try offline</button>
+            <button id="live" disabled>Run live</button>
+            <button id="stop" hidden>Stop</button>
+        </div>
+        <p id="privacy"></p>
+    </section>
+    <section aria-labelledby="heading">
+        <h2 id="heading">Packet trace</h2>
+        <p id="status" role="status">Ready</p>
+        <pre id="trace" data-copyable tabindex="0" aria-label="Copyable trace"></pre>
+        <p id="lesson"></p>
+    </section>
+</main>
+<script>
+(() => {
+    const api = window.HTMLtoApp;
+    const http = api?.http;
+    const $ = id => document.getElementById(id);
+    $("browser-guide").hidden = typeof api?.device?.getInfo === "function" ||
+        typeof api?.consumeLaunchItems === "function";
+    const mode = $("mode"), note = $("note"), encoding = $("encoding");
+    const live = $("live"), stop = $("stop"), trace = $("trace"), status = $("status");
+    const encoder = new TextEncoder();
+    const urls = {
+        read: "https://httpbin.org/json",
+        socket: "wss://echo.websocket.org/",
+        stream: "https://httpbin.org/stream/5",
+        write: "https://httpbin.org/anything"
+    };
+    function kind() {
+        if (mode.value === "GET" || mode.value === "HEAD") return "read";
+        return mode.value === "socket" || mode.value === "stream" ? mode.value : "write";
+    }
+    const supported = () => typeof AbortController === "function" && (
+        kind() === "stream" ? typeof http?.stream === "function" :
+        kind() === "socket" ? typeof http?.webSocket === "function" :
+        typeof http?.fetch === "function" && http.methods?.includes(mode.value)
+    );
+    let active = null;
+    function controls() {
+        const busy = active !== null;
+        for (const control of [mode, note, encoding, $("offline")]) control.disabled = busy;
+        stop.hidden = !busy;
+        live.hidden = busy;
+        live.disabled = !supported();
+    }
+    function preview() {
+        const stream = kind() === "stream";
+        const binary = encoding.value === "bytes";
+        $("draft").hidden = $("format").hidden = stream || kind() === "read";
+        $("url").textContent = urls[kind()];
+        if (kind() === "read") {
+            $("hint").textContent = mode.value === "GET" ? "Read a JSON document." : "Read just the response headers.";
+            $("privacy").textContent = supported() ? "Run live contacts httpbin.org after approval. No message is sent." :
+                "Use a saved project for live requests. Try offline to read the sample.";
+            $("lesson").textContent = "Compare GET with HEAD. Only GET reads the response body.";
+            status.textContent = "Preview only. Nothing sent.";
+            trace.textContent = mode.value + " / JSON document";
+            controls();
+            return;
+        }
+        $("hint").textContent = stream ? "Read five JSON records. A chunk can contain part of a line or several lines." :
+            kind() === "socket" ? "Use one secure connection to send a message and wait for its echo." :
+            "Send a " + mode.value + " request to a test service that returns the request body.";
+        $("privacy").textContent = !supported() ? "Live mode needs a saved mobile project in version 1.6 or later." :
+            stream ? "Run live contacts httpbin.org after approval. No message is sent." :
+            "Run live shares this message with " + new URL(urls[kind()]).host + " after approval. Use sample data only.";
+        $("lesson").textContent = stream ? "Keep unfinished lines between reads. Parse a record only when the line is complete." :
+            "Try adding a character like é. It takes two UTF-8 bytes, even though it looks like one letter.";
+        const bytes = encoder.encode(note.value);
+        const hex = Array.from(bytes, b => b.toString(16).padStart(2, "0")).join(" ");
+        status.textContent = "Preview only. Nothing sent.";
+        trace.textContent = stream ? "JSON lines / 5 records" :
+            (binary ? "Binary" : "Text") + " / " + bytes.length + " bytes\n\n" + hex;
+        controls();
+    }
+    // Network chunks do not necessarily line up with characters or records.
+    // Keep the decoder and the unfinished line until the next read.
+    async function readLines(body) {
+        const reader = body.getReader();
+        const decoder = new TextDecoder();
+        let tail = "", chunks = 0, rows = 0;
+        for (;;) {
+            const {value, done} = await reader.read();
+            if (!done) {
+                chunks++;
+                trace.textContent += "\nChunk " + chunks + " / " + value.length + " bytes";
+            }
+            tail += decoder.decode(value, {stream: !done});
+            const lines = tail.split("\n");
+            tail = done ? "" : lines.pop();
+            for (const line of lines) {
+                if (!line.trim()) continue;
+                const {id} = JSON.parse(line);
+                if (!Number.isInteger(id) || ++rows > 5) throw Error("Unexpected record");
+                trace.textContent += "\n  Record " + id;
+            }
+            if (done) return rows + " records in " + chunks + " chunks.";
+            if (chunks > 128 || tail.length > 16384) throw Error("Unexpected stream size");
+        }
+    }
+    function offlineStream() {
+        const text = Array.from({length: 5}, (_, id) => JSON.stringify({id})).join("\n");
+        return new ReadableStream({
+            start(controller) {
+                for (let i = 0; i < text.length; i += 13)
+                    controller.enqueue(encoder.encode(text.slice(i, i + 13)));
+                controller.close();
+            }
+        });
+    }
+    async function echo(body, signal) {
+        const socket = await http.webSocket(urls.socket, {signal});
+        status.textContent = "Connected. Waiting for an echo.";
+        // Ignore server greetings. Only a matching text or binary reply counts.
+        let timeout;
+        try {
+            return await new Promise((resolve, reject) => {
+                socket.addEventListener("message", ({data}) => {
+                    if (typeof data !== typeof body) return;
+                    const text = typeof data === "string" ? data : new TextDecoder().decode(data);
+                    if (text !== note.value) return;
+                    trace.textContent += "\n\nEcho\n" + text;
+                    resolve("The WebSocket echoed the message.");
+                });
+                socket.addEventListener("close", () => reject(Error("Socket closed before the echo.")));
+                timeout = setTimeout(() => reject(Error("No echo after 15 seconds.")), 15000);
+                socket.send(body).catch(reject);
+            });
+        } finally {
+            clearTimeout(timeout);
+            socket.close();
+        }
+    }
+    async function run(online) {
+        if (active || (online && !supported())) return;
+        active = new AbortController();
+        const {signal} = active;
+        controls();
+        status.textContent = online ? "Waiting for approval and a reply..." : "Reading locally...";
+        const body = encoding.value === "bytes" ? encoder.encode(note.value) : note.value;
+        trace.textContent = online ? "Live / " + mode.value : "Offline / no network";
+        let result;
+        try {
+            if (kind() === "read") {
+                // No request body. Both mobile and Mac can use these methods.
+                const method = mode.value;
+                const response = online ? await http.fetch(urls.read, {method, signal}) :
+                    new Response(method === "HEAD" ? null : '{"slideshow":{"title":"Coast"}}',
+                        {headers: {"Content-Type": "application/json"}});
+                if (!response.ok) throw Error("HTTP " + response.status);
+                trace.textContent += "\nHTTP " + response.status + "\n" + response.headers.get("content-type");
+                if (method === "GET") trace.textContent += "\n\n" + JSON.stringify(await response.json(), null, 2).slice(0, 512);
+                result = online ? "Response received." : "Local sample. Nothing sent.";
+            } else if (kind() === "stream") {
+                if (!online) result = await readLines(offlineStream());
+                else {
+                    const response = await http.stream(urls.stream, {signal});
+                    if (!response.ok || !response.body) throw Error("HTTP " + response.status);
+                    result = await readLines(response.body);
+                }
+            } else if (!online) {
+                const bytes = typeof body === "string" ? encoder.encode(body) : body;
+                trace.textContent += "\nEncoded / " + bytes.length + " bytes\n\nDecoded\n" + new TextDecoder().decode(bytes);
+                result = "Local UTF-8 round trip. Nothing sent.";
+            } else if (kind() === "socket") result = await echo(body, signal);
+            else {
+                const response = await http.fetch(urls.write, {
+                    method: mode.value, headers: {Accept: "application/json"}, body, signal
+                });
+                if (!response.ok) throw Error("HTTP " + response.status);
+                const {method, data} = await response.json();
+                trace.textContent += "\nHTTP " + response.status + "\n\nReturned body\n" + String(data).slice(0, 512);
+                result = method === mode.value && data === note.value ?
+                    "The server returned the same message." : "Compare the returned body with your message.";
+            }
+            status.textContent = signal.aborted ? "Stopped." : result;
+        } catch (error) {
+            status.textContent = signal.aborted ? "Stopped." : (error.message || "Connection failed.") + " Try offline.";
+            active.abort();
+        } finally {
+            active = null;
+            controls();
+        }
+    }
+    mode.onchange = encoding.onchange = note.oninput = preview;
+    $("offline").onclick = () => run(false);
+    live.onclick = () => run(true);
+    stop.onclick = () => active?.abort();
+    window.addEventListener("htmltoapp-suspend", stop.onclick);
+    window.addEventListener("pagehide", stop.onclick);
+    if (http && !http.methods?.includes("POST")) {
+        for (const item of [...mode.options]) if (!http.methods?.includes(item.value)) item.remove();
+    }
+    preview();
+})();
+</script>
+</body>
+</html>

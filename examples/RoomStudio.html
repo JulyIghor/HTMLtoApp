@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="htmltoapp:platforms" content="iphone, ipad">
+    <meta name="htmltoapp:fullscreen" content="true">
+    <title>Room Studio</title>
+    <style>
+      :root {
+        --page-inset: clamp(16px, 3vw, 24px);
+        --ink: #153c3e;
+        --muted: #486563;
+        --green: #006859;
+        --line: #cddbd3;
+        font: 100%/1.4 system-ui, sans-serif;
+        color: var(--ink);
+        background: #f4f5ef;
+        -webkit-text-size-adjust: 100%;
+        font-variant-numeric: tabular-nums;
+      }
+      * {
+        box-sizing: border-box;
+        -webkit-user-select: none;
+        user-select: none;
+        touch-action: pan-x pan-y;
+      }
+      html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
+      html { max-height: 100dvh; }
+      /* Leave the top trailing corner clear for the player's fullscreen Close button. */
+      header { min-height: 56px; padding-inline-end: 60px; }
+      #browser-guide { flex-basis: 100%; }
+      a { color: var(--green); -webkit-user-drag: none; }
+      [hidden] { display: none !important; }
+      body {
+        padding: max(var(--page-inset), env(safe-area-inset-top)) max(var(--page-inset), env(safe-area-inset-right))
+                 max(var(--page-inset), env(safe-area-inset-bottom)) max(var(--page-inset), env(safe-area-inset-left));
+      }
+      main {
+        max-width: 62rem;
+        max-height: 100%;
+        margin: auto;
+        overflow: auto;
+        overscroll-behavior: contain;
+        overflow-wrap: anywhere;
+      }
+      main, .stack { display: grid; gap: 12px; align-content: start; grid-template-columns: minmax(0, 1fr); }
+      header, .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+      h1, h2, p, figure { margin: 0; }
+      h1 { font-size: clamp(1.6rem, 6vw, 2.3rem); letter-spacing: -.045em; line-height: 1.1; }
+      h2, summary, label { font-size: 1rem; font-weight: 650; }
+      p { color: var(--muted); font-size: .94rem; }
+      .tag { text-transform: uppercase; font: 600 .73rem/1.5 ui-monospace, monospace; letter-spacing: .12em; }
+      .row > *, header > *, .stack > * { min-width: 0; }
+      .grow { flex: 1 1 auto; }
+      .actions > button { flex: 1 1 7rem; }
+      button, select, input {
+        min-height: 44px;
+        max-width: 100%;
+        margin: 0;
+        font: inherit;
+        font-size: 1rem;
+        color: var(--ink);
+      }
+      button, select, input[type="text"] {
+        border-radius: 12px;
+        background: #e8f0e9;
+        border: 1px solid var(--line);
+        padding: 8px 12px;
+      }
+      input[type="text"] { -webkit-user-select: text; user-select: text; background: white; width: 100%; }
+      button, summary, select { cursor: pointer; }
+      button { font-weight: 620; }
+      button.strong { background: var(--green); border-color: var(--green); color: white; }
+      button:disabled { opacity: .55; cursor: default; }
+      button:active:enabled { filter: brightness(.9); }
+      :focus-visible { outline: 3px solid #ba6227; outline-offset: -3px; }
+      input[type="range"] { width: 100%; accent-color: var(--green); touch-action: pan-y; }
+      .card { padding: 16px; background: #fffefa; border: 1px solid var(--line); border-radius: 20px; }
+      figure.card { color: #f6fcf5; background: #11383c; border: 0; }
+      figure .tag { color: #b0ebcf; }
+      svg { width: 100%; height: clamp(10rem, 29dvh, 21rem); display: block; }
+      figcaption { font-size: .92rem; }
+      figure output { color: #ffd19b; font-weight: 650; }
+      .reading { font-weight: 650; color: var(--green); }
+      .dimension { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+      summary { min-height: 44px; padding-block: 10px; }
+      details.card { padding-block: 8px; }
+      details[open] .stack { padding-block: 8px; }
+      #status { color: var(--ink); }
+      #models { border-top: 1px solid var(--line); padding-top: 12px; }
+      #withScan { display: grid; grid-template-columns: 20px minmax(0, 1fr); min-height: 44px; cursor: pointer; }
+      #includeScan { width: 20px; min-height: 20px; accent-color: var(--green); }
+      @media (min-width: 43rem) {
+        main { grid-template-columns: minmax(0, 1.2fr) minmax(18rem, 1fr); }
+        header, #scene, #status, details { grid-column: 1 / -1; }
+        figure.card { grid-template-rows: auto 1fr auto; }
+        svg { height: 100%; min-height: 15rem; }
+      }
+    </style>
+  </head>
+  <body>
+    <main data-gallery-scroll>
+      <header>
+        <div class="grow">
+          <p class="tag">Spatial sketchbook</p>
+          <h1>Room Studio</h1>
+        </div>
+        <button id="units" aria-label="Switch to feet">m / ft</button>
+        <p id="browser-guide" hidden>Get <a href="https://htmltoapp.app/">HTML to App</a> on iPhone or iPad
+          to try AR on supported devices. You can sketch a room here with the sliders.</p>
+      </header>
+
+      <figure class="card stack">
+        <div class="row">
+          <strong class="tag grow" id="mode">Practice plan</strong>
+          <output id="area"></output>
+        </div>
+        <svg viewBox="0 0 320 220" role="img" aria-labelledby="description">
+          <title id="description">Floor plan</title>
+          <defs>
+            <pattern id="grid" width="12" height="12" patternUnits="userSpaceOnUse">
+              <path d="M0 12V0H12" fill="none" stroke="#356060" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <rect width="320" height="220" rx="8" fill="url(#grid)"/>
+          <g id="drawing" stroke-linecap="round"></g>
+        </svg>
+        <figcaption id="caption"></figcaption>
+      </figure>
+
+      <section class="card stack" aria-label="Floor plan tools">
+        <div class="stack" id="rectangle">
+          <div class="dimension">
+            <div class="row">
+              <label for="width" class="grow">Width</label>
+              <output class="reading" id="widthValue" for="width"></output>
+              <button id="measureWidth" aria-label="Measure width" hidden>Measure</button>
+            </div>
+            <input type="range" id="width" min="0.01" max="30" step="0.01" value="4.8">
+          </div>
+          <div class="dimension">
+            <div class="row">
+              <label for="depth" class="grow">Depth</label>
+              <output class="reading" id="depthValue" for="depth"></output>
+              <button id="measureDepth" aria-label="Measure depth" hidden>Measure</button>
+            </div>
+            <input type="range" id="depth" min="0.01" max="30" step="0.01" value="3.2">
+          </div>
+        </div>
+        <div class="stack" id="inspection" hidden>
+          <label for="wall">Inspect a scanned wall</label>
+          <select id="wall"></select>
+          <p id="inventory"></p>
+        </div>
+        <div class="row actions">
+          <button class="strong" id="scan" hidden>Scan room</button>
+          <button id="reset">Reset plan</button>
+        </div>
+        <p id="availability">Adjust both sliders to sketch a rectangular room.</p>
+        <div id="models" class="stack" hidden>
+          <h2>Object Capture</h2>
+          <div class="row actions">
+            <button id="capture">Scan object</button>
+            <button id="preview" disabled>View in AR</button>
+          </div>
+          <p id="modelInfo">Build a temporary 3D model by circling a stationary object.</p>
+        </div>
+      </section>
+
+      <section class="card stack" id="scene" aria-labelledby="sceneTitle" hidden>
+        <h2 id="sceneTitle">Arrange a play corner</h2>
+        <p>Tap the floor to place a bench, stool and ball together. Select one to move,
+          turn or resize it. Choose Share to bring just the arrangement back here.</p>
+        <label class="row" id="withScan" hidden>
+          <input type="checkbox" id="includeScan"> Add the latest object scan at tabletop scale
+        </label>
+        <div class="row actions">
+          <button class="strong" id="arrange">Place in AR</button>
+          <button id="clearScene" disabled>Reset objects</button>
+        </div>
+        <p class="reading" id="sceneInfo" aria-live="polite"></p>
+      </section>
+
+      <p role="status" id="status">The starting dimensions are an example, not a scan.</p>
+      <details class="card">
+        <summary>How the sketch works</summary>
+        <div class="stack">
+          <p>Measure two adjacent sides to estimate floor area. A rectangle uses width times depth.
+            Changing units converts the display, leaving the measurements in meters.</p>
+          <p>On supported devices, scan a whole room and review it before sharing the layout.
+            Each wall has a center and a direction. Move half its width in each direction to draw the endpoints.
+            The sketch shows straight segments and does not infer a floor area from an open outline.</p>
+          <p>These estimates are for planning. Check important dimensions with a tape measure.
+            This page keeps results in memory only.</p>
+          <div class="stack" id="bundled" hidden>
+            <label for="asset">Preview a USDZ file from this project</label>
+            <p>Add a model to your saved project and enter its relative path.</p>
+            <input id="asset" type="text" maxlength="512" autocapitalize="none" spellcheck="false" placeholder="Models/Chair.usdz">
+            <button id="show" disabled>Open in Quick Look</button>
+          </div>
+        </div>
+      </details>
+    </main>
+    <script>
+      (() => {
+        "use strict";
+        const byId = id => document.getElementById(id);
+        const api = window.HTMLtoApp;
+        byId("browser-guide").hidden = !!api;
+        const ar = api?.ar;
+        const status = message => { byId("status").textContent = message; };
+        let feet = false;
+        let room = null;
+        let model = null;
+        let arrangement = null;
+        let busy = false;
+        const measured = new Set();
+        const factor = () => feet ? 1 / 0.3048 : 1;
+        const length = meters => (meters * factor()).toFixed(2) + (feet ? " ft" : " m");
+        const drawing = byId("drawing");
+        const wallPicker = byId("wall");
+
+        // A RoomPlan transform is column-major. Project the local x axis onto
+        // the floor (world x and z) to get the two ends of a wall.
+        function endpoints({ dimensions, transform }) {
+          const half = dimensions[0] / 2;
+          const x = transform[12], z = transform[14];
+          const dx = transform[0] * half, dz = transform[2] * half;
+          return [[x - dx, z - dz], [x + dx, z + dz]];
+        }
+
+        function draw(segments, selected, labels) {
+          const points = segments.flat();
+          const xs = points.map(p => p[0]), ys = points.map(p => p[1]);
+          const left = Math.min(...xs), top = Math.min(...ys);
+          const w = Math.max(...xs) - left, h = Math.max(...ys) - top;
+          const scale = Math.min(238 / Math.max(w, .01), 152 / Math.max(h, .01));
+          const x = v => 160 + (v - left - w / 2) * scale;
+          const y = v => 110 + (v - top - h / 2) * scale;
+          drawing.replaceChildren();
+
+          function add(tag, attrs, text = "") {
+            const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+            for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+            node.textContent = text;
+            drawing.append(node);
+          }
+          if (labels) {
+            add("rect", { x: x(0), y: y(0), width: w * scale, height: h * scale, fill: "#135553" });
+            const style = { fill: "#dbffef", "text-anchor": "middle", "font-size": 14 };
+            add("text", { ...style, x: 160, y: y(0) - 10 }, labels[0]);
+            add("text", { ...style, transform: `translate(${x(0) - 12} 110) rotate(-90)` }, labels[1]);
+          }
+          function wall([[ax, ay], [bx, by]], color) {
+            add("line", { x1: x(ax), y1: y(ay), x2: x(bx), y2: y(by), stroke: color, "stroke-width": 4 });
+          }
+          for (const segment of segments) wall(segment, "#abebd5");
+          if (selected >= 0) {
+            wall(segments[selected], "#ffc386");
+            for (const [a, b] of segments[selected]) {
+              add("circle", { cx: x(a), cy: y(b), r: 5, fill: "#ffc386", stroke: "#11383c" });
+            }
+          }
+        }
+
+        function render() {
+          renderScene();
+          byId("rectangle").hidden = !!room;
+          byId("inspection").hidden = !room;
+          const mode = byId("mode"), area = byId("area"), caption = byId("caption");
+          if (room) {
+            mode.textContent = "Scanned layout";
+            const index = Math.max(0, wallPicker.selectedIndex);
+            const wall = room.walls[index];
+            area.textContent = length(wall.dimensions[0]);
+            caption.textContent = `Wall ${index + 1} is ${length(wall.dimensions[1])} high. Confidence is ${wall.confidence}.`;
+            draw(room.walls.map(endpoints), index);
+          } else {
+            const [w, h] = ["width", "depth"].map(id => {
+              const value = byId(id).valueAsNumber;
+              byId(id + "Value").textContent = length(value);
+              byId(id).setAttribute("aria-valuetext", length(value));
+              return value;
+            });
+            mode.textContent = ["Practice plan", "Mixed estimate", "Measured sides"][measured.size];
+            area.textContent = (w * h * factor() ** 2).toFixed(2) + (feet ? " ft²" : " m²");
+            caption.textContent = measured.size === 1
+              ? `Only the ${[...measured][0]} comes from AR.`
+              : `${length(w)} by ${length(h)} · Rectangular estimate`;
+            const corners = [[0, 0], [w, 0], [w, h], [0, h]];
+            draw(corners.map((p, i) => [p, corners[(i + 1) % 4]]), -1, [length(w), length(h)]);
+          }
+          byId("description").textContent = [mode, area, caption].map(el => el.textContent).join(". ");
+        }
+
+        byId("units").onclick = () => {
+          feet = !feet;
+          byId("units").textContent = feet ? "ft / m" : "m / ft";
+          byId("units").setAttribute("aria-label", feet ? "Switch to meters" : "Switch to feet");
+          render();
+        };
+        wallPicker.onchange = render;
+        for (const id of ["width", "depth"]) {
+          byId(id).oninput = () => {
+            measured.delete(id);
+            render();
+            status("Slider values are manual estimates.");
+          };
+        }
+        byId("reset").onclick = () => {
+          room = null;
+          wallPicker.replaceChildren();
+          byId("inventory").textContent = "";
+          measured.clear();
+          for (const id of ["width", "depth"]) byId(id).value = byId(id).defaultValue;
+          render();
+          status("Restored the practice dimensions.");
+        };
+
+        // Request each camera operation directly from a tap. Only enable
+        // actions that this player and this device can actually perform.
+        function updateButtons() {
+          for (const button of document.querySelectorAll("button")) button.disabled = busy;
+          byId("preview").disabled = busy || !model;
+          byId("show").disabled = busy || !byId("asset").value.trim();
+          byId("clearScene").disabled = busy || !arrangement;
+          byId("withScan").hidden = !model;
+          byId("includeScan").disabled = busy || !model;
+        }
+        byId("asset").oninput = updateButtons;
+
+        async function run(operation) {
+          if (busy) return;
+          busy = true;
+          updateButtons();
+          status("Complete the steps on your device.");
+          try {
+            await operation();
+          } catch (error) {
+            status(error?.message || String(error));
+          } finally {
+            busy = false;
+            updateButtons();
+          }
+        }
+
+        function measure(id) {
+          return run(async () => {
+            const { meters } = await ar.measure();
+            byId(id).value = meters.toFixed(2);
+            measured.add(id);
+            render();
+            status(`Measured ${id} to the nearest centimeter on this plan.`);
+          });
+        }
+        byId("measureWidth").onclick = () => measure("width");
+        byId("measureDepth").onclick = () => measure("depth");
+        byId("scan").onclick = () => run(async () => {
+          const result = await ar.scanRoom();
+          if (!result?.walls?.length) throw new Error("No walls found. Try scanning again.");
+          room = result;
+          wallPicker.replaceChildren(...room.walls.map((_, i) => new Option("Wall " + (i + 1))));
+          byId("inventory").textContent = [
+            ["walls", "Walls"], ["doors", "Doors"], ["windows", "Windows"], ["objects", "Objects"]
+          ].map(([key, label]) => label + " " + room[key].length).join(" · ");
+          render();
+          status("Choose a wall to highlight it on the plan.");
+        });
+        byId("capture").onclick = () => run(async () => {
+          model = await ar.captureObject();
+          clearScanPose();
+          byId("modelInfo").textContent = `${model.photoCount} photos · ${(model.bytes / 1048576).toFixed(1)} MiB USDZ`;
+          status("View the model before leaving this project or scanning another object.");
+        });
+
+        // Positions are bottom centers in meters relative to the placement
+        // tap. A shared edit can be reused on another floor without a room map.
+        function sceneObjects() {
+          const objects = [
+            { id: "Bench", type: "box", size: [1.08, .38, .42], color: "#147967",
+              position: [-.22, 0, -.25], rotation: [0, 10, 0], material: "matte" },
+            { id: "Stool", type: "cylinder", radius: .2, height: .35, color: "#D09349",
+              position: [.55, 0, .12], material: "metal" },
+            { id: "Ball", type: "sphere", radius: .13, color: "#DF5737", position: [-.1, 0, .38] }
+          ];
+          if (model && byId("includeScan").checked) {
+            objects.push({ id: "Scan", type: "model", source: model.source, position: [-.55, 0, .3] });
+          }
+          return objects.map(object => ({
+            ...object, ...arrangement?.objects.find(pose => pose.id === object.id)
+          }));
+        }
+
+        function renderScene() {
+          const [bench, stool] = sceneObjects();
+          const [x, , z] = bench.position;
+          const distance = Math.hypot(stool.position[0] - x, stool.position[2] - z);
+          const selected = arrangement?.objects.find(item => item.id === arrangement.selectedId);
+          const detail = selected
+            ? ` Last selected ${selected.id} at ${Math.round(selected.scale * 100)}% size and ${Math.round(selected.rotation[1])}° turn.`
+            : "";
+          byId("sceneInfo").textContent = `Bench and stool centers are ${length(distance)} apart on the floor.${detail}`;
+          byId("arrange").textContent = arrangement ? "Reopen in AR" : "Place in AR";
+        }
+
+        byId("arrange").onclick = () => run(async () => {
+          arrangement = await ar.scene({ objects: sceneObjects() });
+          renderScene();
+          status("Reopen to keep editing. Each session starts with a new placement tap.");
+        });
+        byId("clearScene").onclick = () => {
+          arrangement = null;
+          byId("includeScan").checked = false;
+          renderScene();
+          updateButtons();
+          status("Restored the starting objects.");
+        };
+
+        function preview(source) {
+          return run(async () => {
+            await ar.show(source);
+            status("Quick Look closed.");
+          });
+        }
+        byId("preview").onclick = () => preview(model.source);
+        byId("show").onclick = () => preview(byId("asset").value.trim());
+        function clearScanPose() {
+          byId("includeScan").checked = false;
+          if (arrangement) {
+            arrangement = { ...arrangement, objects: arrangement.objects.filter(item => item.id !== "Scan") };
+            renderScene();
+          }
+        }
+
+        function forgetCapture() {
+          if (!model) return;
+          model = null;
+          clearScanPose();
+          byId("modelInfo").textContent = "Scan an object to make a new model.";
+          updateButtons();
+        }
+        addEventListener("htmltoapp-suspend", forgetCapture);
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden) forgetCapture();
+        });
+
+        async function detect() {
+          let caps;
+          try { caps = await api?.device?.getCapabilities?.(); } catch { /* Manual mode still works. */ }
+          const measure = caps?.arMeasure && typeof ar?.measure === "function";
+          const scan = caps?.arRoomPlan && typeof ar?.scanRoom === "function";
+          const scene = caps?.arScene && typeof ar?.scene === "function";
+          const show = caps?.arQuickLook && typeof ar?.show === "function";
+          byId("measureWidth").hidden = byId("measureDepth").hidden = !measure;
+          byId("scan").hidden = !scan;
+          byId("scene").hidden = !scene;
+          byId("models").hidden = !(show && caps?.arObjectCapture && typeof ar?.captureObject === "function");
+          byId("bundled").hidden = !show;
+          byId("availability").textContent = scan
+            ? "Adjust the sliders, measure two sides, or scan the actual layout."
+            : measure ? "Measure adjacent sides, or drag the sliders. Room scanning requires a supported LiDAR device."
+            : api ? "Use the sliders here. AR needs a saved project on a supported iPhone or iPad."
+            : "Adjust the sliders to compare rectangular floor areas.";
+        }
+
+        render();
+        detect();
+      })();
+    </script>
+  </body>
+</html>

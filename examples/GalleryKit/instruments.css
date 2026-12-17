@@ -1,0 +1,69 @@
+/* A shared layout for the capture and location instruments. Only the inner page can scroll. */
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    padding: max(var(--page-inset), env(safe-area-inset-top))
+             max(var(--page-inset), env(safe-area-inset-right))
+             max(var(--page-inset), env(safe-area-inset-bottom))
+             max(var(--page-inset), env(safe-area-inset-left));
+    --ink: #eff7fb;
+    --muted: #b3c4cb;
+    --panel: #16232d;
+    --accent: #80e4dc;
+    color: var(--ink);
+    font: 16px/1.4 system-ui, sans-serif;
+    background: #0b141f;
+    color-scheme: dark;
+}
+.camera { --accent: #ffc287; }
+.microphone { --accent: #d5afff; }
+body :not([data-copyable]) { -webkit-user-select: none; user-select: none; }
+main { max-width: 760px; margin: auto; }
+main > * + *, section > * + * { margin-block-start: 14px; }
+header { padding-right: 52px; }
+p, h1, h2, ul { margin: 0; }
+p { color: var(--muted); overflow-wrap: anywhere; }
+small { font-weight: 750; letter-spacing: .14em; color: var(--accent); }
+h1 { font-size: clamp(30px, 5vw, 48px); line-height: 1.2; margin: 4px 0 8px; }
+h2 { font-size: 1.1rem; }
+section { background: var(--panel); padding: 16px; border-radius: 20px; }
+section:focus { outline: none; }
+canvas, video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 2;
+    max-height: 44vh;
+    object-fit: contain;
+    background: #0b141f;
+    border-radius: 12px;
+}
+[hidden] { display: none !important; }
+.actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+button {
+    min-height: 44px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    border: 1px solid #ffffff42;
+    font: 600 15px system-ui;
+    background: #233744;
+    color: inherit;
+    cursor: pointer;
+}
+.actions button:first-child { background: var(--accent); color: #101920; }
+button:disabled { opacity: .55; cursor: default; }
+button:enabled:active { filter: brightness(.8); }
+button:focus-visible { outline: 2px solid white; outline-offset: -2px; }
+.meters { display: grid; gap: 8px; grid-template-columns: repeat(3, 1fr); color: var(--muted); font-size: 13px; }
+.meters strong {
+    display: block;
+    font-size: clamp(16px, 3vw, 26px);
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+}
+#color { border-bottom: 5px solid; }
+#points { white-space: pre-line; }
+#points:empty { display: none; }
+@media (max-width: 420px) {
+    .actions button { flex: auto; padding-inline: 8px; font-size: 14px; }
+    .meters { font-size: 12px; }
+}

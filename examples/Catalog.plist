@@ -7,6 +7,15 @@
 		<string>Aquarium Launchpad</string>
 		<key>file</key>
 		<string>AquariumLaunchpad.html</string>
+		<key>sourceLesson</key>
+		<string>Search for an app and clear the search. In [aquarium.js](AquariumLaunchpad/aquarium.js), follow `matches` from the search field to the current page. Listing apps supplies the fish; opening one is a separate permission and starts with a click.
+
+**Experiment.** In `resize` in [swimming.js](AquariumLaunchpad/swimming.js), lower the maximum capacity from 12 to 6. With more than six apps and a large window, the extras move to another page. The swimming Dock fish in [dock.js](AquariumLaunchpad/dock.js) is a separate drawing.</string>
+		<key>topics</key>
+		<array>
+			<string>dock</string>
+			<string>windows</string>
+		</array>
 		<key>symbol</key>
 		<string>square.grid.2x2</string>
 		<key>category</key>
@@ -35,12 +44,23 @@
 		<string>Audio Player</string>
 		<key>file</key>
 		<string>AudioPlayer.html</string>
+		<key>sourceLesson</key>
+		<string>Choose a local audio file, play it, and drag the playback slider. In [index.html](index.html), follow the slider's `input` listener and the audio element's `timeupdate` listener. One writes the playhead; the other reads it back.
+
+**Experiment.** Change the visualizer loop from 28 bars to 14. Play the same track again. The display changes, but the audio does not. Those bars are a playback animation, not a measurement of the sound.</string>
+		<key>topics</key>
+		<array>
+			<string>media</string>
+			<string>files</string>
+		</array>
 		<key>sharedResources</key>
 		<array>
 			<string>spacing.css</string>
 			<string>interaction.css</string>
 			<string>activity.css</string>
 			<string>activity.js</string>
+			<string>files.js</string>
+			<string>media-source.js</string>
 		</array>
 		<key>symbol</key>
 		<string>music.note.list</string>
@@ -56,20 +76,66 @@
 		<string>Camera Viewer</string>
 		<key>file</key>
 		<string>CameraViewer.html</string>
+		<key>sourceLesson</key>
+		<string>In [index.html](index.html), follow `startCamera`, `captureStill`, and `stopStream`. Starting obtains a video-only stream; capturing draws a frame; stopping releases the camera tracks. Use a supported runtime with camera permission to try the whole sequence.
+
+**Experiment.** In `captureStill`, change the title prefix from `Still` to `Study`. Run the edited project in a camera-enabled app and capture two frames. The strip should show Study 1 and Study 2. The image pixels and camera permission stay the same.</string>
+		<key>topics</key>
+		<array>
+			<string>device</string>
+			<string>camera</string>
+			<string>media</string>
+		</array>
 		<key>symbol</key>
 		<string>camera</string>
 		<key>category</key>
 		<string>Camera access</string>
-		<key>setappInstructions</key>
-		<string>Choose Run, then Start Camera. Allow camera access when WebKit and macOS ask. Connect a camera to capture stills. Export App creates a separate app with its own camera permission.</string>
 		<key>summary</key>
 		<string>A camera viewer with still capture, mirroring, frame guides, and image export.</string>
 		<key>instructions</key>
-		<string>Run to explore the interface without accessing your camera. Choose Export App, keep Camera Access enabled, then export and open the app bundle. Connect a camera and allow access when the exported app asks. The workspace preview explains these steps and does not request camera access.</string>
+		<string>Choose Run, then Start Camera. Allow camera access when WebKit and macOS ask. Connect a camera to capture stills. Export App creates a separate app with its own camera permission.</string>
+	</dict>
+	<dict>
+		<key>file</key>
+		<string>CloudJournal.html</string>
+		<key>sourceLesson</key>
+		<string>`cloud.put` needs the revision returned by the previous read. A competing edit creates a conflict instead of overwriting a note. See [index.html](index.html).
+
+**Experiment.** Edit one note offline on both devices. Reconnect and decide which version to keep.</string>
+		<key>topics</key>
+		<array>
+			<string>cloud</string>
+			<string>storage</string>
+		</array>
+		<key>name</key>
+		<string>Cloud Journal</string>
+		<key>category</key>
+		<string>iCloud</string>
+		<key>summary</key>
+		<string>Keep notes in sync on your own iPhone and iPad.</string>
+		<key>instructions</key>
+		<string>Save a copy, then enable iCloud on both devices with the same Apple Account.</string>
+		<key>symbol</key>
+		<string>icloud</string>
+		<key>sharedResources</key>
+		<array>
+			<string>spacing.css</string>
+			<string>interaction.css</string>
+		</array>
+		<key>mobileLesson</key>
+		<true/>
 	</dict>
 	<dict>
 		<key>file</key>
 		<string>ColorWalk.html</string>
+		<key>sourceLesson</key>
+		<string>Pick a point in the sample sky and compare its swatch with a point on the ridge. In [app.js](ColorWalk/app.js), the cursor position is converted to a source pixel before `getImageData` reads its color.
+
+**Experiment.** Change the first sky color in `sampleCoast` from `#86b8c3` to `#c78ca7`. Reload and sample near the top of the sky. Your palette should now pick up the pink tint.</string>
+		<key>topics</key>
+		<array>
+			<string>media</string>
+		</array>
 		<key>name</key>
 		<string>Color Walk</string>
 		<key>category</key>
@@ -100,6 +166,15 @@
 		<string>Contact Sheet</string>
 		<key>file</key>
 		<string>ContactSheet.html</string>
+		<key>sourceLesson</key>
+		<string>Use the three sample prints. Switch between one and two columns and compare the labels. `thumbnail` in [app.js](ContactSheet/app.js) prepares each image; `paint` arranges them on the sheet.
+
+**Experiment.** Change the paper fill `#f5eee1` in `paint`. Reload and save a PNG. The margins in the saved sheet should have the new color while the pictures themselves remain unchanged.</string>
+		<key>topics</key>
+		<array>
+			<string>media</string>
+			<string>files</string>
+		</array>
 		<key>symbol</key>
 		<string>photo.on.rectangle</string>
 		<key>category</key>
@@ -129,6 +204,14 @@
 		<string>CSV Cleaner</string>
 		<key>file</key>
 		<string>CSVCleaner.html</string>
+		<key>sourceLesson</key>
+		<string>Find `00123` and the quoted, two-line name in [sample.csv](CSVCleaner/sample.csv). In [csv.js](CSVCleaner/csv.js), parsing and cleaning are separate steps. An identifier stays text, and a newline inside quotes stays part of the cell.
+
+**Experiment.** Append a copy of the `00407` row to the sample and reload. Toggle Remove duplicates. The original table should show both rows; the cleaned table should keep one when the option is on.</string>
+		<key>topics</key>
+		<array>
+			<string>files</string>
+		</array>
 		<key>symbol</key>
 		<string>tablecells</string>
 		<key>category</key>
@@ -158,6 +241,15 @@
 		<string>Cue Cards</string>
 		<key>file</key>
 		<string>CueCards.html</string>
+		<key>sourceLesson</key>
+		<string>Advance a card, then use Edit to see the text behind it. The `deck` block in [index.html](index.html) is JSON data. `paint` reads the current card; `portable` prepares a separate file with the deck and its icon.
+
+**Experiment.** Append one quoted sentence to the JSON array, separated by a comma. Reload and advance to the last card. Save a portable deck and check that the new sentence is in that copy too.</string>
+		<key>topics</key>
+		<array>
+			<string>windows</string>
+			<string>files</string>
+		</array>
 		<key>symbol</key>
 		<string>rectangle.stack</string>
 		<key>category</key>
@@ -172,6 +264,16 @@
 		<string>Desk Clock</string>
 		<key>file</key>
 		<string>DeskClock.html</string>
+		<key>sourceLesson</key>
+		<string>Watch the second hand, then find `draw` in [index.html](index.html). The clock reuses a painted dial and adds hands for the current time. A visible Dock icon in an exported app can reuse that same finished picture.
+
+**Experiment.** In the `hand(s / 60, ...)` call, shorten the second hand from 208 to 155. Reload. Only the second hand gets shorter; the hour and minute hands still show the same time.</string>
+		<key>topics</key>
+		<array>
+			<string>time</string>
+			<string>dock</string>
+			<string>windows</string>
+		</array>
 		<key>symbol</key>
 		<string>clock</string>
 		<key>category</key>
@@ -184,12 +286,20 @@
 	<dict>
 		<key>file</key>
 		<string>DeviceStudio.html</string>
+		<key>sourceLesson</key>
+		<string>Rotate the player and find `render` in [index.html](index.html). It displays both the first device snapshot and later `htmltoapp-devicechange` updates. No hinge reading means unknown, not a closed device.
+
+**Experiment.** Change the separator between width and height in `showSize` to the word `by`. Rotate again. Both orientations should use your new format without changing the dimensions themselves.</string>
+		<key>topics</key>
+		<array>
+			<string>device</string>
+		</array>
 		<key>name</key>
 		<string>Device Studio</string>
 		<key>category</key>
 		<string>Device workshop</string>
 		<key>summary</key>
-		<string>See how your project adapts to the display, follows hinge changes, and plays a haptic tap.</string>
+		<string>Check the display and battery.</string>
 		<key>instructions</key>
 		<string>Rotate or resize the player. On iPhone Duo, fold or unfold it and see the layout update. The hinge reading is shown only when iOS provides it.</string>
 		<key>symbol</key>
@@ -200,18 +310,64 @@
 			<string>lesson.css</string>
 			<string>interaction.css</string>
 		</array>
-		<key>mobileLesson</key>
-		<true/>
+	</dict>
+	<dict>
+		<key>name</key>
+		<string>Draft Desk</string>
+		<key>file</key>
+		<string>DraftDesk.html</string>
+		<key>sourceLesson</key>
+		<string>Try the voice controls even if writing tools are unavailable. In [app.js](DraftDesk/app.js), `ai.status` checks availability without sending the draft. Review generated text beside the original.
+
+**Experiment.** Add a task with a deadline. Extract the action items and compare them with the original.</string>
+		<key>topics</key>
+		<array>
+			<string>appleIntelligence</string>
+			<string>speech</string>
+		</array>
+		<key>symbol</key>
+		<string>text.quote</string>
+		<key>category</key>
+		<string>Apple Intelligence</string>
+		<key>summary</key>
+		<string>Summarize notes and read them aloud.</string>
+		<key>instructions</key>
+		<string>Edit the sample and choose a voice.</string>
+		<key>resources</key>
+		<array>
+			<string>app.js</string>
+		</array>
+		<key>sharedResources</key>
+		<array>
+			<string>interaction.css</string>
+			<string>spacing.css</string>
+			<string>studio.css</string>
+			<string>studio.js</string>
+		</array>
 	</dict>
 	<dict>
 		<key>name</key>
 		<string>Edge Shelf</string>
 		<key>file</key>
 		<string>EdgeShelf.html</string>
+		<key>sourceLesson</key>
+		<string>Pin a shelf to a display and look at `reconcile` in [app.js](EdgeShelf/app.js). Selection identifies which displays need panels. `renderFavorites` decides which shortcuts each shelf displays.
+
+**Experiment.** Rename the `Manage Shelves` menu item in [app.js](EdgeShelf/app.js) but keep `manage-shelves` as its ID. Pin the shelf again. The renamed menu action should still take you back to its controls.</string>
+		<key>resources</key>
+		<array>
+			<string>app.js</string>
+			<string>style.css</string>
+		</array>
+		<key>topics</key>
+		<array>
+			<string>windows</string>
+			<string>dock</string>
+		</array>
 		<key>symbol</key>
 		<string>rectangle.righthalf.inset.filled</string>
 		<key>category</key>
-		<string>Desktop widgets</string>
+		<string>Windows and Displays</string>
 		<key>summary</key>
 		<string>Keep your favorite apps in a strip of clickable icons along any display edge.</string>
 		<key>instructions</key>
@@ -222,6 +378,16 @@
 		<string>Field Guide</string>
 		<key>file</key>
 		<string>FieldGuide.html</string>
+		<key>sourceLesson</key>
+		<string>Search for `woodland` and then `blue`. [birds.json](FieldGuide/birds.json) supplies the records; `matches` in [birds.js](FieldGuide/birds.js) tests their names, habitats, and markings.
+
+**Experiment.** Duplicate a bird record, give it a unique name, and reuse its image filename. Reload and search for that name. Exactly one card should match. The Watch notebook has its own short list in [watch.js](watch.js).</string>
+		<key>watch</key>
+		<true/>
+		<key>topics</key>
+		<array>
+			<string>files</string>
+		</array>
 		<key>symbol</key>
 		<string>book</string>
 		<key>category</key>
@@ -251,7 +417,44 @@
 	</dict>
 	<dict>
 		<key>file</key>
+		<string>FieldLedger.html</string>
+		<key>sourceLesson</key>
+		<string>Bound values keep text separate from SQL in `database.execute`. A transaction applies all its changes or rolls them all back. See [index.html](index.html).
+
+**Experiment.** Try a label with an apostrophe. Close and reopen the project to check persistence.</string>
+		<key>topics</key>
+		<array>
+			<string>database</string>
+			<string>storage</string>
+			<string>files</string>
+		</array>
+		<key>name</key>
+		<string>Field Ledger</string>
+		<key>category</key>
+		<string>SQLite</string>
+		<key>summary</key>
+		<string>Track counts in a private SQLite database.</string>
+		<key>instructions</key>
+		<string>Save a copy and record two observations. Change the count or undo a batch.</string>
+		<key>symbol</key>
+		<string>tablecells</string>
+		<key>sharedResources</key>
+		<array>
+			<string>spacing.css</string>
+			<string>interaction.css</string>
+		</array>
+	</dict>
+	<dict>
+		<key>file</key>
 		<string>FlipbookStudio.html</string>
+		<key>sourceLesson</key>
+		<string>Draw a mark, add a frame, and draw the next mark nearby. The faded old mark is a guide, not part of the second frame. Compare `paint` and `strokes` in [app.js](FlipbookStudio/app.js).
+
+**Experiment.** Change the previous-frame opacity from 0.19 to 0.4. The guide should be easier to see while drawing, but it should not appear as a ghost in the exported PNG strip.</string>
+		<key>topics</key>
+		<array>
+			<string>media</string>
+		</array>
 		<key>name</key>
 		<string>Flipbook Studio</string>
 		<key>category</key>
@@ -282,6 +485,15 @@
 		<string>Focus Dial</string>
 		<key>file</key>
 		<string>FocusDial.html</string>
+		<key>sourceLesson</key>
+		<string>Start a timer, pause it, and resume it. In [index.html](index.html), compare `remaining` with `render`. The remaining time comes from the deadline, not from counting how many times a timer callback ran.
+
+**Experiment.** Add a 1-minute option to the duration selector, choose it, and start. Reload the same project before the minute is up. The timer should continue toward its original deadline.</string>
+		<key>topics</key>
+		<array>
+			<string>time</string>
+			<string>dock</string>
+		</array>
 		<key>symbol</key>
 		<string>timer</string>
 		<key>category</key>
@@ -296,6 +508,14 @@
 		<string>Folder Board</string>
 		<key>file</key>
 		<string>FolderBoard.html</string>
+		<key>sourceLesson</key>
+		<string>Drop a folder containing a picture and a text file, then select each. In [index.html](index.html), `gatherEntries` builds the list and `renderPreview` chooses a viewer. Text is displayed as text, even if it looks like HTML.
+
+**Experiment.** Add `ini` to the `TEXT` extension set. Drop a small settings.ini file. Its contents should appear as plain text instead of the unsupported-file message.</string>
+		<key>topics</key>
+		<array>
+			<string>files</string>
+		</array>
 		<key>sharedResources</key>
 		<array>
 			<string>spacing.css</string>
@@ -315,6 +535,17 @@
 	<dict>
 		<key>file</key>
 		<string>FoldoutRecipeStand.html</string>
+		<key>sourceLesson</key>
+		<string>Turn through the recipe and find the three strings for each step in [recipe.js](FoldoutRecipeStand/recipe.js). The page draws its heading and instructions from this data; a timer is separate from the recipe text.
+
+**Experiment.** Change the first step's `Fresh mint tea` title and reload. The first card should show your new title. The compact recipe on the Watch is defined separately in [watch.js](watch.js).</string>
+		<key>watch</key>
+		<true/>
+		<key>topics</key>
+		<array>
+			<string>time</string>
+			<string>device</string>
+		</array>
 		<key>name</key>
 		<string>Foldout Recipe Stand</string>
 		<key>category</key>
@@ -346,6 +577,15 @@
 		<string>Geometry Pad</string>
 		<key>file</key>
 		<string>GeometryPad.html</string>
+		<key>sourceLesson</key>
+		<string>Draw a rectangle, resize the preview, then export a PNG. In [index.html](index.html), follow `pointFromEvent` to `shapeFromPoints`. The shape stores artwork-relative coordinates so resizing does not change the drawing.
+
+**Experiment.** Change the initial `strokeColor` value to `#da634d`. Reload and draw a new rectangle. The stroke and the exported PNG should both use your new color.</string>
+		<key>topics</key>
+		<array>
+			<string>media</string>
+			<string>files</string>
+		</array>
 		<key>sharedResources</key>
 		<array>
 			<string>spacing.css</string>
@@ -364,9 +604,47 @@
 	</dict>
 	<dict>
 		<key>name</key>
+		<string>Grocery Budget</string>
+		<key>file</key>
+		<string>GroceryBudget.html</string>
+		<key>sourceLesson</key>
+		<string>The list comes from a shared file, not from the message. See how [groceries.js](GalleryKit/groceries.js) checks each price before adding it to the total.
+
+**Experiment.** Send a smaller limit and see both meters change color.</string>
+		<key>topics</key>
+		<array>
+			<string>connected</string>
+			<string>files</string>
+		</array>
+		<key>symbol</key>
+		<string>wallet.pass</string>
+		<key>category</key>
+		<string>Connected Projects</string>
+		<key>summary</key>
+		<string>Send a spending limit to Shopping List.</string>
+		<key>instructions</key>
+		<string>Pin both projects. Connect them in split screen or from the Project menu on Mac.</string>
+		<key>sharedResources</key>
+		<array>
+			<string>interaction.css</string>
+			<string>spacing.css</string>
+			<string>groceries.css</string>
+			<string>groceries.js</string>
+		</array>
+	</dict>
+	<dict>
+		<key>name</key>
 		<string>Icon Pairs</string>
 		<key>file</key>
 		<string>IconPairs.html</string>
+		<key>sourceLesson</key>
+		<string>Turn over two cards that do not match, then try two that do. `flip` in [app.js](IconPairs/app.js) decides which pair stays visible. The built-in deck needs no permission to list installed apps.
+
+**Experiment.** Change the color beside `Compass` in the `sample` array. Start a fresh sample game and find both compass cards. Their colors should match even though their positions were shuffled.</string>
+		<key>topics</key>
+		<array>
+			<string>games</string>
+		</array>
 		<key>symbol</key>
 		<string>square.grid.2x2</string>
 		<key>category</key>
@@ -393,6 +671,15 @@
 		<string>Image Viewer</string>
 		<key>file</key>
 		<string>ImageViewer.html</string>
+		<key>sourceLesson</key>
+		<string>Open a wide image in a tall window. Compare Fit, Fill, and 1:1. Find `setMode` in [index.html](index.html) and follow it to the image styles. These are three ways to display the same file, not three edits to it.
+
+**Experiment.** Rename the button caption `Fill` to `Crop to fill`, leaving its `data-mode` unchanged. Reload and choose it. The new label should describe exactly what happens at the edges.</string>
+		<key>topics</key>
+		<array>
+			<string>media</string>
+			<string>files</string>
+		</array>
 		<key>sharedResources</key>
 		<array>
 			<string>spacing.css</string>
@@ -410,8 +697,84 @@
 		<string>Run the project and drop images or an image folder into the preview. Export the app to register the supported image formats with Finder.</string>
 	</dict>
 	<dict>
+		<key>name</key>
+		<string>Light Lab</string>
+		<key>file</key>
+		<string>LightLab.html</string>
+		<key>sourceLesson</key>
+		<string>Read pixels from a tiny canvas in [app.js](LightLab/app.js). Reducing the frame before comparing brightness keeps the analysis affordable.
+
+**Experiment.** Change the motion threshold and move a hand across the frame.</string>
+		<key>topics</key>
+		<array>
+			<string>device</string>
+			<string>camera</string>
+			<string>media</string>
+		</array>
+		<key>mobileTopics</key>
+		<array>
+			<string>microphone</string>
+			<string>videoRecording</string>
+		</array>
+		<key>symbol</key>
+		<string>viewfinder</string>
+		<key>category</key>
+		<string>Device workshop</string>
+		<key>summary</key>
+		<string>Measure light, color and motion in live video without saving a frame.</string>
+		<key>instructions</key>
+		<string>Choose Start Camera and move a colorful object through the frame. Try the sample without a camera.</string>
+		<key>resources</key>
+		<array>
+			<string>app.js</string>
+		</array>
+		<key>sharedResources</key>
+		<array>
+			<string>interaction.css</string>
+			<string>spacing.css</string>
+			<string>instruments.css</string>
+			<string>capture.js</string>
+		</array>
+	</dict>
+	<dict>
+		<key>file</key>
+		<string>LiveWire.html</string>
+		<key>sourceLesson</key>
+		<string>Compare GET with HEAD using `http.fetch`. On mobile, `http.stream` exposes a readable body and `http.webSocket` sends separate messages. See [index.html](index.html).
+
+**Experiment.** Compare the offline traces. Why does only GET include JSON?</string>
+		<key>topics</key>
+		<array>
+			<string>network</string>
+		</array>
+		<key>name</key>
+		<string>Live Wire</string>
+		<key>category</key>
+		<string>Networking</string>
+		<key>summary</key>
+		<string>Try HTTPS requests.</string>
+		<key>instructions</key>
+		<string>Start offline. Use only sample text for live requests to public test services.</string>
+		<key>symbol</key>
+		<string>antenna.radiowaves.left.and.right</string>
+		<key>sharedResources</key>
+		<array>
+			<string>spacing.css</string>
+			<string>interaction.css</string>
+		</array>
+	</dict>
+	<dict>
 		<key>file</key>
 		<string>MarbleMaze.html</string>
+		<key>sourceLesson</key>
+		<string>Use the arrows before trying tilt. Both inputs move the same marble. [levels.js](MarbleMaze/levels.js) contains the maze as text; `blocked` in [app.js](MarbleMaze/app.js) tests the marble against nearby walls.
+
+**Experiment.** In the first level, replace an interior `#` with `.` to open a shortcut. Keep every row the same length and leave S, G, and the outside walls intact. Reload and roll through your new opening.</string>
+		<key>topics</key>
+		<array>
+			<string>device</string>
+			<string>games</string>
+		</array>
 		<key>name</key>
 		<string>Marble Maze</string>
 		<key>category</key>
@@ -435,6 +798,7 @@
 			<string>workshop.css</string>
 			<string>workshop.js</string>
 			<string>motion.js</string>
+			<string>gamepad.js</string>
 		</array>
 		<key>mobileLesson</key>
 		<true/>
@@ -444,6 +808,20 @@
 		<string>Menu Bar Controls</string>
 		<key>file</key>
 		<string>MenuBarControls.html</string>
+		<key>sourceLesson</key>
+		<string>Create a menu bar item and select Show Window. Compare `buildMenuItems` with `handleMenuItemClick` in [app.js](MenuBarControls/app.js). One supplies the user-visible title; the other handles a stable action ID.
+
+**Experiment.** Rename the `show-window` item's title to `Bring Window Forward` without changing its ID. Reopen the menu. The new caption should still perform the same action.</string>
+		<key>resources</key>
+		<array>
+			<string>app.js</string>
+			<string>style.css</string>
+		</array>
+		<key>topics</key>
+		<array>
+			<string>dock</string>
+			<string>windows</string>
+		</array>
 		<key>symbol</key>
 		<string>menubar.rectangle</string>
 		<key>category</key>
@@ -456,6 +834,14 @@
 	<dict>
 		<key>file</key>
 		<string>MotionLab.html</string>
+		<key>sourceLesson</key>
+		<string>Start the gyroscope, turn the device, then hold still. Stop it and compare the accelerometer. In [index.html](index.html), the `htmltoapp-motion` listener displays rotation in rad/s or acceleration in g according to the selected sensor.
+
+**Experiment.** Change the reading formatter from `toFixed(2)` to `toFixed(1)`. Start a sensor on a supported device. Each axis should show one decimal place, with its unit unchanged.</string>
+		<key>topics</key>
+		<array>
+			<string>device</string>
+		</array>
 		<key>name</key>
 		<string>Motion Lab</string>
 		<key>category</key>
@@ -477,9 +863,86 @@
 	</dict>
 	<dict>
 		<key>name</key>
+		<string>Native Integration Demo</string>
+		<key>file</key>
+		<string>HTMLtoAppReviewNativeBridgeDemo.html</string>
+		<key>sourceLesson</key>
+		<string>Use one control at a time. Open [app.js](HTMLtoAppReviewNativeBridgeDemo/app.js), start at `bind`, and follow one button to its handler and log output. Use disposable files for any writing exercise.
+
+**Experiment.** Rename the `Show Window (from JS)` menu title while keeping the `show` ID. Create the demo menu and select the renamed item. A new caption does not require a different native action.</string>
+		<key>resources</key>
+		<array>
+			<string>app.js</string>
+			<string>style.css</string>
+		</array>
+		<key>topics</key>
+		<array>
+			<string>files</string>
+			<string>dock</string>
+			<string>windows</string>
+			<string>notifications</string>
+		</array>
+		<key>sharedResources</key>
+		<array>
+			<string>spacing.css</string>
+			<string>interaction.css</string>
+			<string>activity.css</string>
+			<string>activity.js</string>
+		</array>
+		<key>symbol</key>
+		<string>app.connected.to.app.below.fill</string>
+		<key>category</key>
+		<string>Native integration</string>
+		<key>summary</key>
+		<string>Explore the JavaScript bridge, launch items, file access, menu bar controls, notifications, and Dock badges in one example.</string>
+		<key>instructions</key>
+		<string>Run to try menu bar controls, window titles, and the file bridge with disposable files you drop into the preview. Notifications and Dock badges stay disabled with export instructions. Choose Export App and open the exported app bundle to test permissions, Finder Open With, and standalone app behavior.</string>
+	</dict>
+	<dict>
+		<key>file</key>
+		<string>NearbyLab.html</string>
+		<key>sourceLesson</key>
+		<string>`bluetooth.connect` opens a native picker. Nearby sessions use separate pairing codes and never grant access to Bluetooth devices. See [index.html](index.html).
+
+**Experiment.** Compare the codes for each guest before approving. Choose one guest and send a note, then try `nearby.sendFile`. Check that the other guests receive neither the note nor the file.</string>
+		<key>topics</key>
+		<array>
+			<string>bluetooth</string>
+			<string>nearby</string>
+			<string>device</string>
+		</array>
+		<key>name</key>
+		<string>Nearby Lab</string>
+		<key>category</key>
+		<string>Bluetooth and Nearby</string>
+		<key>summary</key>
+		<string>Inspect a Bluetooth sensor or send messages and files to a nearby project.</string>
+		<key>instructions</key>
+		<string>Host a room for up to four guests. Compare the codes on each device, then pick a guest to send a file or a note.</string>
+		<key>symbol</key>
+		<string>dot.radiowaves.left.and.right</string>
+		<key>sharedResources</key>
+		<array>
+			<string>spacing.css</string>
+			<string>interaction.css</string>
+		</array>
+		<key>mobileLesson</key>
+		<true/>
+	</dict>
+	<dict>
+		<key>name</key>
 		<string>Notifications and Badge</string>
 		<key>file</key>
 		<string>NotificationsBadge.html</string>
+		<key>sourceLesson</key>
+		<string>Find `ensureNotificationPermission`, `showNotification`, and `setBadge` in [index.html](index.html). The project keeps its notification and badge actions out of workspace Preview. An exported app is the place to try them.
+
+**Experiment.** Change the initial value of the `badgeValue` input from `1` to `7`. Reload to see the new field value. In the export, setting the badge is a separate action from showing a notification.</string>
+		<key>topics</key>
+		<array>
+			<string>dock</string>
+			<string>notifications</string>
+		</array>
 		<key>symbol</key>
 		<string>bell.badge</string>
 		<key>category</key>
@@ -491,7 +954,43 @@
 	</dict>
 	<dict>
 		<key>file</key>
+		<string>ParticleLab.html</string>
+		<key>sourceLesson</key>
+		<string>WebGPU support depends on the actual WebKit environment. Keep a fallback when no adapter is available. See [index.html](index.html).
+
+**Experiment.** Try a pulse. On a supported iPhone or iPad, change the steps in `metal.compute` to shape the particles on the GPU.</string>
+		<key>topics</key>
+		<array>
+			<string>graphics</string>
+			<string>media</string>
+		</array>
+		<key>name</key>
+		<string>Particle Lab</string>
+		<key>category</key>
+		<string>Graphics</string>
+		<key>summary</key>
+		<string>Animate particles with WebGPU or Canvas.</string>
+		<key>instructions</key>
+		<string>Touch the display to change the effect. Try Metal ribbon on a supported device and adjust the force.</string>
+		<key>symbol</key>
+		<string>sparkles</string>
+		<key>sharedResources</key>
+		<array>
+			<string>spacing.css</string>
+			<string>interaction.css</string>
+		</array>
+	</dict>
+	<dict>
+		<key>file</key>
 		<string>PocketBeatPads.html</string>
+		<key>sourceLesson</key>
+		<string>Tap Kick, then Hi-hat. [kit.js](PocketBeatPads/kit.js) describes each sound. The kick changes pitch over time, while the hi-hat uses filtered noise. No recorded drum samples are needed.
+
+**Experiment.** Change the hi-hat's `decay` from 0.055 to 0.18. Reload and tap it again. Its tail should be longer without slowing the rhythm of a recorded loop.</string>
+		<key>topics</key>
+		<array>
+			<string>media</string>
+		</array>
 		<key>name</key>
 		<string>Pocket Beat Pads</string>
 		<key>category</key>
@@ -519,8 +1018,57 @@
 		<true/>
 	</dict>
 	<dict>
+		<key>name</key>
+		<string>Pocket Conservatory</string>
+		<key>file</key>
+		<string>PocketConservatory.html</string>
+		<key>control</key>
+		<true/>
+		<key>sourceLesson</key>
+		<string>Water the garden twice. Compare `interact` in [widget.js](widget.js) with `paint` in [garden.js](PocketConservatory/garden.js). Both derive a growth stage from the water count. The app also checks the revision before it writes, so an intervening widget tap is not lost.
+
+**Experiment.** On iOS 18 or later, pin this project. Add Project Action and Project Toggle from HTML to App in Control Center. Choose this garden and a control. Edit [control.js](control.js) to add a watering button. Compare the state with [widget.js](widget.js) and the summary shown in [watch.js](watch.js).</string>
+		<key>watch</key>
+		<true/>
+		<key>topics</key>
+		<array/>
+		<key>symbol</key>
+		<string>leaf.fill</string>
+		<key>category</key>
+		<string>Widgets</string>
+		<key>summary</key>
+		<string>Grow a pocket garden from a widget and see each watering in your garden journal.</string>
+		<key>instructions</key>
+		<string>Create and pin this project. Add Project Widget, edit it, and choose Pocket Conservatory. Water the plant from the widget or change the garden backdrop in the project.</string>
+		<key>resources</key>
+		<array>
+			<string>garden.js</string>
+		</array>
+		<key>widgetFiles</key>
+		<array>
+			<string>widget.js</string>
+			<string>widget-assets.json</string>
+			<string>widget-dawn.png</string>
+			<string>widget-dusk.png</string>
+		</array>
+		<key>sharedResources</key>
+		<array>
+			<string>interaction.css</string>
+			<string>spacing.css</string>
+			<string>lesson.css</string>
+		</array>
+	</dict>
+	<dict>
 		<key>file</key>
 		<string>PocketLevel.html</string>
+		<key>sourceLesson</key>
+		<string>Open Practice without a sensor. Move Across, set that position as zero, then move it back. `render` in [app.js](PocketLevel/app.js) subtracts the saved reference. Zero describes your chosen surface, not necessarily the horizon.
+
+**Experiment.** Compare the two thresholds in the `matches` calculation. Widen the entry threshold from 0.8 to 1.1 degrees, keeping the exit threshold larger. The indicator should report a match a little sooner as the bubble returns to center.</string>
+		<key>topics</key>
+		<array>
+			<string>device</string>
+		</array>
 		<key>name</key>
 		<string>Pocket Level</string>
 		<key>category</key>
@@ -550,6 +1098,14 @@
 	<dict>
 		<key>file</key>
 		<string>PocketLight.html</string>
+		<key>sourceLesson</key>
+		<string>On a device with a rear flashlight, choose a brightness before turning it on. In [index.html](index.html), `light` converts the displayed percentage to the 0-to-1 level used by the bridge. Moving the slider while off should not start the light.
+
+**Experiment.** Change the brightness slider's initial value from `50` to `30`. Reload. The control and its readout should agree on 30% before you tap Turn On.</string>
+		<key>topics</key>
+		<array>
+			<string>device</string>
+		</array>
 		<key>name</key>
 		<string>Pocket Light</string>
 		<key>category</key>
@@ -571,9 +1127,183 @@
 	</dict>
 	<dict>
 		<key>name</key>
+		<string>Pocket Notes</string>
+		<key>file</key>
+		<string>PocketNotes.html</string>
+		<key>sourceLesson</key>
+		<string>Save an editable copy. In [app.js](PocketNotes/app.js), `storage.write` saves text and `storage.read` returns a Blob. Read a TXT file using `archive.open` or, on mobile, `folders.connect`. Saving a draft leaves the original untouched.
+
+**Experiment.** Save a second note. Compare `list` with `usage`, then delete one note and check both again.</string>
+		<key>topics</key>
+		<array>
+			<string>storage</string>
+			<string>files</string>
+			<string>archive</string>
+		</array>
+		<key>mobileTopics</key>
+		<array>
+			<string>folders</string>
+		</array>
+		<key>symbol</key>
+		<string>note.text</string>
+		<key>category</key>
+		<string>Project Storage</string>
+		<key>summary</key>
+		<string>Keep private notes on this device.</string>
+		<key>instructions</key>
+		<string>Save a note, then reopen it.</string>
+		<key>resources</key>
+		<array>
+			<string>app.js</string>
+		</array>
+		<key>sharedResources</key>
+		<array>
+			<string>interaction.css</string>
+			<string>spacing.css</string>
+			<string>studio.css</string>
+			<string>studio.js</string>
+		</array>
+	</dict>
+	<dict>
+		<key>name</key>
+		<string>Print Quote</string>
+		<key>file</key>
+		<string>PrintQuote.html</string>
+		<key>sourceLesson</key>
+		<string>The tiny local model in [app.js](PrintQuote/app.js) predicts a price from a quantity. `loadModel` describes the inputs. `predict` uses those names and `finally` releases the model.
+
+**Experiment.** Predict the quote for ten cards before moving the slider. Which part of the price stays fixed?</string>
+		<key>topics</key>
+		<array>
+			<string>ml</string>
+			<string>device</string>
+		</array>
+		<key>symbol</key>
+		<string>printer</string>
+		<key>category</key>
+		<string>Machine Learning</string>
+		<key>summary</key>
+		<string>Estimate printing costs with Core ML.</string>
+		<key>instructions</key>
+		<string>Get quotes for four and five cards.</string>
+		<key>resources</key>
+		<array>
+			<string>app.js</string>
+		</array>
+		<key>sharedResources</key>
+		<array>
+			<string>interaction.css</string>
+			<string>spacing.css</string>
+			<string>studio.css</string>
+			<string>studio.js</string>
+		</array>
+	</dict>
+	<dict>
+		<key>file</key>
+		<string>QuickCapture.html</string>
+		<key>sourceLesson</key>
+		<string>In [index.html](index.html), `inbox.list` shows pending shares and `inbox.read` opens one without deleting it. Quick Capture calls `inbox.remove` only after confirmation. Notes keep file names, not file contents. Shortcuts use a separate one-time request from `actions.take`.
+
+**Experiment.** Edit the title formatter in [share.js](share.js). Share a Safari page and compare the short inbox title with the full link in the note.</string>
+		<key>topics</key>
+		<array>
+			<string>actions</string>
+			<string>files</string>
+		</array>
+		<key>name</key>
+		<string>Quick Capture</string>
+		<key>category</key>
+		<string>Shortcuts</string>
+		<key>summary</key>
+		<string>Collect text, links, photos and files from the Share Sheet or Shortcuts.</string>
+		<key>instructions</key>
+		<string>Use a saved, unlocked copy, not a temporary preview. In Photos or Safari, tap Share, choose HTML to App, then choose Quick Capture. For Shortcuts, use Run Project.</string>
+		<key>symbol</key>
+		<string>bolt.fill</string>
+		<key>share</key>
+		<true/>
+		<key>sharedResources</key>
+		<array>
+			<string>spacing.css</string>
+			<string>interaction.css</string>
+		</array>
+		<key>mobileLesson</key>
+		<true/>
+	</dict>
+	<dict>
+		<key>file</key>
+		<string>RefreshDesk.html</string>
+		<key>sourceLesson</key>
+		<string>`background.schedule` queues one native download. `background.enqueue` groups downloads and saves progress between runs. iOS controls the timing and no project scripts run while suspended. See [index.html](index.html).
+
+**Experiment.** Queue the weather comparison and read `background.jobStatus` on your next visit. Clear the batch when you are done.</string>
+		<key>topics</key>
+		<array>
+			<string>background</string>
+			<string>network</string>
+		</array>
+		<key>name</key>
+		<string>Refresh Desk</string>
+		<key>category</key>
+		<string>Background Refresh</string>
+		<key>summary</key>
+		<string>Schedule a weather update or queue a comparison of several cities.</string>
+		<key>instructions</key>
+		<string>Tap Check now, choose Always Allow, then queue a batch. Check its status when you return.</string>
+		<key>symbol</key>
+		<string>clock.arrow.circlepath</string>
+		<key>sharedResources</key>
+		<array>
+			<string>spacing.css</string>
+			<string>interaction.css</string>
+		</array>
+		<key>mobileLesson</key>
+		<true/>
+	</dict>
+	<dict>
+		<key>file</key>
+		<string>RoomStudio.html</string>
+		<key>sourceLesson</key>
+		<string>The `ar` bridge starts a native camera session only after a tap. Availability depends on the hardware. See [index.html](index.html).
+
+**Experiment.** Change the colors and positions in `sceneObjects`, then compare the layout returned by `ar.scene` with your starting positions.</string>
+		<key>topics</key>
+		<array>
+			<string>ar</string>
+			<string>camera</string>
+			<string>device</string>
+		</array>
+		<key>name</key>
+		<string>Room Studio</string>
+		<key>category</key>
+		<string>Augmented Reality</string>
+		<key>summary</key>
+		<string>Arrange an AR scene, measure a distance or scan a space.</string>
+		<key>instructions</key>
+		<string>Tap Place in AR on a supported device. Place the objects, move one and confirm your layout. Treat measurements as estimates.</string>
+		<key>symbol</key>
+		<string>arkit</string>
+		<key>sharedResources</key>
+		<array>
+			<string>spacing.css</string>
+			<string>interaction.css</string>
+		</array>
+		<key>mobileLesson</key>
+		<true/>
+	</dict>
+	<dict>
+		<key>name</key>
 		<string>Screen Ruler</string>
 		<key>file</key>
 		<string>ScreenRuler.html</string>
+		<key>sourceLesson</key>
+		<string>Place the ruler, then return with Edit. Compare the two marked arms in [index.html](index.html) with `shape` in [ruler.js](ScreenRuler/ruler.js). The empty center and the arms need different mouse behavior.
+
+**Experiment.** Change the initial `widthPt` value from 360 to 300 and reload. Place the ruler on a display with room for it. The width readout should now show 300 points; the height need not change.</string>
+		<key>topics</key>
+		<array>
+			<string>windows</string>
+		</array>
 		<key>symbol</key>
 		<string>ruler</string>
 		<key>resources</key>
@@ -582,7 +1312,7 @@
 			<string>ruler.js</string>
 		</array>
 		<key>category</key>
-		<string>Desktop widgets</string>
+		<string>Windows and Displays</string>
 		<key>summary</key>
 		<string>Measure a layout with two graduated arms. The clear center lets you work with the window underneath.</string>
 		<key>instructions</key>
@@ -590,9 +1320,158 @@
 	</dict>
 	<dict>
 		<key>name</key>
+		<string>Shopping List</string>
+		<key>file</key>
+		<string>ShoppingList.html</string>
+		<key>sourceLesson</key>
+		<string>Add a price and send your list. In [groceries.js](GalleryKit/groceries.js), follow the basket from an array of items to a shared JSON file and a short message.
+
+**Experiment.** Change a price, send again and compare the two totals.</string>
+		<key>topics</key>
+		<array>
+			<string>connected</string>
+			<string>files</string>
+		</array>
+		<key>symbol</key>
+		<string>cart</string>
+		<key>category</key>
+		<string>Connected Projects</string>
+		<key>summary</key>
+		<string>Share your shopping list with Grocery Budget.</string>
+		<key>instructions</key>
+		<string>Pin both projects. Connect them in split screen or from the Project menu on Mac.</string>
+		<key>sharedResources</key>
+		<array>
+			<string>interaction.css</string>
+			<string>spacing.css</string>
+			<string>groceries.css</string>
+			<string>groceries.js</string>
+		</array>
+	</dict>
+	<dict>
+		<key>name</key>
+		<string>Sound Journal</string>
+		<key>file</key>
+		<string>SoundJournal.html</string>
+		<key>sourceLesson</key>
+		<string>The chime and any audio you choose stay on this device. [app.js](SoundJournal/app.js) asks for two labels per sound window. Transcription is only offered for installed languages. On mobile, compare `capture.record` for a new recording with `audio.pick` for Lock Screen playback.
+
+**Experiment.** Change `limit` to 1 and classify the chime again. Compare the labels with a recording of your own.</string>
+		<key>topics</key>
+		<array>
+			<string>ml</string>
+			<string>speech</string>
+			<string>media</string>
+		</array>
+		<key>mobileTopics</key>
+		<array>
+			<string>device</string>
+			<string>microphone</string>
+			<string>audioRecording</string>
+		</array>
+		<key>symbol</key>
+		<string>waveform</string>
+		<key>category</key>
+		<string>Speech</string>
+		<key>summary</key>
+		<string>Identify sounds or transcribe speech.</string>
+		<key>instructions</key>
+		<string>Try the chime or choose a short clip.</string>
+		<key>resources</key>
+		<array>
+			<string>app.js</string>
+		</array>
+		<key>sharedResources</key>
+		<array>
+			<string>interaction.css</string>
+			<string>spacing.css</string>
+			<string>studio.css</string>
+			<string>studio.js</string>
+		</array>
+	</dict>
+	<dict>
+		<key>name</key>
+		<string>Spectrum</string>
+		<key>file</key>
+		<string>Spectrum.html</string>
+		<key>sourceLesson</key>
+		<string>The analyser in [app.js](Spectrum/app.js) has no connection to the speakers, so there is no feedback loop.
+
+**Experiment.** Double the FFT size and notice the change in frequency resolution.</string>
+		<key>topics</key>
+		<array>
+			<string>device</string>
+			<string>microphone</string>
+			<string>media</string>
+		</array>
+		<key>symbol</key>
+		<string>waveform</string>
+		<key>category</key>
+		<string>Device workshop</string>
+		<key>summary</key>
+		<string>See a live frequency spectrum and find the strongest tone.</string>
+		<key>instructions</key>
+		<string>Choose Start Microphone and hum a note. Compare it with the sample tones. No audio is recorded.</string>
+		<key>resources</key>
+		<array>
+			<string>app.js</string>
+		</array>
+		<key>sharedResources</key>
+		<array>
+			<string>interaction.css</string>
+			<string>spacing.css</string>
+			<string>instruments.css</string>
+			<string>capture.js</string>
+		</array>
+	</dict>
+	<dict>
+		<key>file</key>
+		<string>StageCards.html</string>
+		<key>sourceLesson</key>
+		<string>Use `presentation.start` for slides, `presentation.startInteractive` for a live board or `presentation.startHTML` for a separate page. Compare [the remote](index.html) with [the timer](StageCards/screen.html).
+
+**Experiment.** Try `presentation.input` to change a score. Check which values are returned in the display input event.</string>
+		<key>topics</key>
+		<array>
+			<string>presentation</string>
+			<string>device</string>
+		</array>
+		<key>name</key>
+		<string>Stage Cards</string>
+		<key>category</key>
+		<string>External Displays</string>
+		<key>summary</key>
+		<string>Present slides, a scoreboard or a custom HTML timer on another screen.</string>
+		<key>instructions</key>
+		<string>Connect a display. Choose Slide, Scoreboard or HTML timer, tap Present and approve the presentation.</string>
+		<key>symbol</key>
+		<string>display.2</string>
+		<key>resources</key>
+		<array>
+			<string>screen.html</string>
+		</array>
+		<key>sharedResources</key>
+		<array>
+			<string>spacing.css</string>
+			<string>interaction.css</string>
+		</array>
+		<key>mobileLesson</key>
+		<true/>
+	</dict>
+	<dict>
+		<key>name</key>
 		<string>Subtitle Repair</string>
 		<key>file</key>
 		<string>SubtitleRepair.html</string>
+		<key>sourceLesson</key>
+		<string>Play the bundled colors clip and apply an offset of -1000 ms. `shiftCues` in [captions.js](SubtitleRepair/captions.js) moves integer times and trims a start that would otherwise fall before zero.
+
+**Experiment.** Change the first caption text in [late.srt](SubtitleRepair/late.srt) and reload. The words change, but the timestamp does not. Save a corrected copy and compare its first timestamp with the original.</string>
+		<key>topics</key>
+		<array>
+			<string>media</string>
+			<string>files</string>
+		</array>
 		<key>symbol</key>
 		<string>captions.bubble</string>
 		<key>category</key>
@@ -620,9 +1499,60 @@
 	</dict>
 	<dict>
 		<key>name</key>
+		<string>Tea Timer</string>
+		<key>file</key>
+		<string>TeaTimer.html</string>
+		<key>sourceLesson</key>
+		<string>Save an editable copy for reminders. [app.js](TeaTimer/app.js) saves a deadline instead of counting timer ticks. On supported iPhones and iPads you can show the countdown as a Live Activity.
+
+**Experiment.** Try the 30-second timer. Leave the project, tap the reminder, then check how `takeEvents` finds that tap after a relaunch.</string>
+		<key>topics</key>
+		<array>
+			<string>notifications</string>
+			<string>time</string>
+		</array>
+		<key>mobileTopics</key>
+		<array>
+			<string>liveActivities</string>
+		</array>
+		<key>symbol</key>
+		<string>timer</string>
+		<key>category</key>
+		<string>Notifications</string>
+		<key>summary</key>
+		<string>Time your tea with an optional reminder.</string>
+		<key>instructions</key>
+		<string>Start the timer, then set a reminder.</string>
+		<key>resources</key>
+		<array>
+			<string>app.js</string>
+		</array>
+		<key>sharedResources</key>
+		<array>
+			<string>interaction.css</string>
+			<string>spacing.css</string>
+			<string>studio.css</string>
+			<string>studio.js</string>
+		</array>
+	</dict>
+	<dict>
+		<key>name</key>
 		<string>Text Editor</string>
 		<key>file</key>
 		<string>TextEditor.html</string>
+		<key>sourceLesson</key>
+		<string>Use a disposable text file. In [app.js](TextEditor/app.js), compare `openDocument` with `saveDocument`. Being able to display a file does not automatically grant write access to it. The Save action can change the actual opened file.
+
+**Experiment.** In the `textarea` rule in [style.css](TextEditor/style.css), change `15px/1.65` to `18px/1.65`. Open the same file again. Its letters look larger without changing a byte of the document.</string>
+		<key>resources</key>
+		<array>
+			<string>app.js</string>
+			<string>style.css</string>
+		</array>
+		<key>topics</key>
+		<array>
+			<string>files</string>
+		</array>
 		<key>sharedResources</key>
 		<array>
 			<string>spacing.css</string>
@@ -640,14 +1570,53 @@
 		<string>Run the project and drop a text file or folder into the preview. Work with a disposable copy when testing Save, because it changes the opened file. Export the app to use it with Finder's Open With menu.</string>
 	</dict>
 	<dict>
+		<key>file</key>
+		<string>TouchStudio.html</string>
+		<key>sourceLesson</key>
+		<string>The `ui` bridge waits for a selection or cancellation. Opening a link requires separate approval. See [index.html](index.html).
+
+**Experiment.** Cancel the picker and check that your draft stays unchanged.</string>
+		<key>topics</key>
+		<array>
+			<string>nativeUI</string>
+			<string>device</string>
+		</array>
+		<key>name</key>
+		<string>Touch Studio</string>
+		<key>category</key>
+		<string>Native Controls</string>
+		<key>summary</key>
+		<string>Plan a meeting with a native date picker and haptic feedback.</string>
+		<key>instructions</key>
+		<string>Choose a date, hold the duration and prepare an email.</string>
+		<key>symbol</key>
+		<string>hand.tap</string>
+		<key>sharedResources</key>
+		<array>
+			<string>spacing.css</string>
+			<string>interaction.css</string>
+		</array>
+		<key>mobileLesson</key>
+		<true/>
+	</dict>
+	<dict>
 		<key>name</key>
 		<string>Tracing Paper</string>
 		<key>file</key>
 		<string>TracingPaper.html</string>
+		<key>sourceLesson</key>
+		<string>Float the lighthouse, lock it, and unlock it from the menu bar. In [app.js](TracingPaper/app.js), `floatReference` installs that escape route before making the window ignore clicks.
+
+**Experiment.** Change the `unlockItem` title, keeping the `edit` ID. Lock again. Both the instructions and the real menu should use the new wording, and the action should still restore the controls.</string>
+		<key>topics</key>
+		<array>
+			<string>windows</string>
+			<string>media</string>
+		</array>
 		<key>symbol</key>
 		<string>square.on.square</string>
 		<key>category</key>
-		<string>Desktop widgets</string>
+		<string>Windows and Displays</string>
 		<key>summary</key>
 		<string>Float a reference image over another app for tracing.</string>
 		<key>instructions</key>
@@ -672,12 +1641,23 @@
 		<string>Video Player</string>
 		<key>file</key>
 		<string>VideoPlayer.html</string>
+		<key>sourceLesson</key>
+		<string>Choose a local movie and switch between 1x and 2x. In [index.html](index.html), `loadCurrent` gives the video element a URL instead of reading the movie into JavaScript memory.
+
+**Experiment.** Add a button with `data-rate="0.5"` and the caption `0.5x` inside `speedbar`. Reload and choose it during playback. The existing handler reads its rate and the movie plays at half speed.</string>
+		<key>topics</key>
+		<array>
+			<string>media</string>
+			<string>files</string>
+		</array>
 		<key>sharedResources</key>
 		<array>
 			<string>spacing.css</string>
 			<string>interaction.css</string>
 			<string>activity.css</string>
 			<string>activity.js</string>
+			<string>files.js</string>
+			<string>media-source.js</string>
 		</array>
 		<key>symbol</key>
 		<string>play.rectangle</string>
@@ -687,6 +1667,151 @@
 		<string>Play local movies in a dedicated viewer with support for files and folders opened from Finder.</string>
 		<key>instructions</key>
 		<string>Run the project and drop an MP4, MOV, or M4V file into the preview. Media files are not bundled with this example. Playback depends on the codecs supported by macOS.</string>
+	</dict>
+	<dict>
+		<key>name</key>
+		<string>Vision Desk</string>
+		<key>file</key>
+		<string>VisionDesk.html</string>
+		<key>sourceLesson</key>
+		<string>Follow the original image into `ml.recognizeText` in [app.js](VisionDesk/app.js). Vision returns normalized bounds. A second canvas draws each box without changing the source.
+
+**Experiment.** Change the gate in `ticket`, scan it again, then switch to QR codes. Which result changed?</string>
+		<key>topics</key>
+		<array>
+			<string>vision</string>
+			<string>ml</string>
+			<string>media</string>
+		</array>
+		<key>symbol</key>
+		<string>viewfinder</string>
+		<key>category</key>
+		<string>Vision</string>
+		<key>summary</key>
+		<string>Scan text and codes in a photo.</string>
+		<key>instructions</key>
+		<string>Analyze the ticket or choose a photo.</string>
+		<key>resources</key>
+		<array>
+			<string>app.js</string>
+		</array>
+		<key>sharedResources</key>
+		<array>
+			<string>interaction.css</string>
+			<string>spacing.css</string>
+			<string>studio.css</string>
+			<string>studio.js</string>
+		</array>
+	</dict>
+	<dict>
+		<key>name</key>
+		<string>Waypoints</string>
+		<key>file</key>
+		<string>Waypoints.html</string>
+		<key>sourceLesson</key>
+		<string>Find the great-circle formula in [app.js](Waypoints/app.js). Each tap gets a single fix. Nothing is saved to disk.
+
+**Experiment.** Try coordinates on opposite sides of the date line.</string>
+		<key>topics</key>
+		<array>
+			<string>device</string>
+			<string>location</string>
+		</array>
+		<key>symbol</key>
+		<string>location.circle</string>
+		<key>category</key>
+		<string>Device workshop</string>
+		<key>summary</key>
+		<string>Measure a straight-line distance between two locations.</string>
+		<key>instructions</key>
+		<string>Take a reading, move outdoors and take another. The accuracy ring explains how precise each reading is.</string>
+		<key>resources</key>
+		<array>
+			<string>app.js</string>
+		</array>
+		<key>sharedResources</key>
+		<array>
+			<string>interaction.css</string>
+			<string>spacing.css</string>
+			<string>instruments.css</string>
+		</array>
+	</dict>
+	<dict>
+		<key>name</key>
+		<string>XO Relay</string>
+		<key>file</key>
+		<string>XORelay.html</string>
+		<key>sourceLesson</key>
+		<string>Play X in the center and let O answer in a corner. Open the widget for the same pinned project. The board is a history of moves, not nine saved button titles. Follow `play` and `match` in [widget.js](widget.js) to see how both views decide whose turn comes next.
+
+**Experiment.** In [board.css](XORelay/board.css), change `--cross` in the active color scheme. The project's X marks change color, but the widget keeps its own native styling and the moves still agree.</string>
+		<key>topics</key>
+		<array>
+			<string>games</string>
+		</array>
+		<key>symbol</key>
+		<string>square.grid.3x3</string>
+		<key>category</key>
+		<string>Widgets</string>
+		<key>summary</key>
+		<string>Play tic-tac-toe in the project and its widget on the same device.</string>
+		<key>instructions</key>
+		<string>Pin XO Relay and select it in Project Widget. Take turns in the widget or the project. The project also supports a gamepad.</string>
+		<key>resources</key>
+		<array>
+			<string>app.js</string>
+			<string>board.css</string>
+		</array>
+		<key>widgetFiles</key>
+		<array>
+			<string>widget.js</string>
+		</array>
+		<key>sharedResources</key>
+		<array>
+			<string>gamepad.js</string>
+			<string>interaction.css</string>
+			<string>spacing.css</string>
+		</array>
+	</dict>
+	<dict>
+		<key>name</key>
+		<string>Yearbook</string>
+		<key>file</key>
+		<string>Yearbook.html</string>
+		<key>sourceLesson</key>
+		<string>[app.js](Yearbook/app.js) reads events on demand. [widget.js](widget.js) compares the available width and height before arranging twelve month grids. Tap a month to zoom in. Only totals you choose to share reach the widget. [watch.js](watch.js) works offline.
+
+**Experiment.** Change Next in watch.js to advance three months at a time.</string>
+		<key>watch</key>
+		<true/>
+		<key>topics</key>
+		<array>
+			<string>device</string>
+			<string>calendar</string>
+			<string>time</string>
+		</array>
+		<key>symbol</key>
+		<string>calendar</string>
+		<key>category</key>
+		<string>Device workshop</string>
+		<key>summary</key>
+		<string>Explore a whole year, inspect a day and see year progress on your wrist.</string>
+		<key>instructions</key>
+		<string>Choose a year. Load calendar events or try sample dates. Pin a copy for the widget and Apple Watch.</string>
+		<key>resources</key>
+		<array>
+			<string>app.js</string>
+			<string>calendar.css</string>
+		</array>
+		<key>widgetFiles</key>
+		<array>
+			<string>widget.js</string>
+		</array>
+		<key>sharedResources</key>
+		<array>
+			<string>interaction.css</string>
+			<string>spacing.css</string>
+		</array>
 	</dict>
 </array>
 </plist>

@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="htmltoapp:platforms" content="iphone, ipad">
+    <meta name="htmltoapp:fullscreen" content="true">
+    <title>Refresh Desk</title>
+    <link rel="stylesheet" href="GalleryKit/spacing.css">
+    <link rel="stylesheet" href="GalleryKit/interaction.css">
+    <style>
+        :root { color-scheme: light dark; font: 100%/1.4 system-ui; }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0; background: #102336; color: #f6f8f9;
+            /* Keep the safe area outside the scrolling results on every orientation. */
+            padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+                     env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+        }
+        main {
+            width: min(100%, 38rem);
+            margin: auto;
+            padding: var(--page-inset);
+        }
+        header { padding-right: 52px; }
+        h1, h2, p, ul { margin: 0; }
+        h1 { font-size: clamp(1.5rem, 6vw, 2.5rem); letter-spacing: -.04em; }
+        h2 { font-size: 1.25rem; }
+        small { color: #85ebd1; font-weight: 650; }
+        p { color: #c8d7e5; }
+        section, .buttons { display: grid; gap: 12px; margin-top: var(--section-gap); }
+        section { padding: var(--panel-inset); background: #1c354a; border-radius: 20px; }
+        output { font-size: clamp(2.5rem, 12vw, 4rem); font-weight: 700; line-height: 1.1; }
+        .buttons { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
+        button {
+            padding: 12px; min-height: 46px; font: inherit; font-weight: 650;
+            border-radius: 12px; border: none; color: white; background: #29526b;
+        }
+        #fetch, #enqueue { background: #85ebd1; color: #102336; }
+        button:disabled, select:disabled { opacity: .6; }
+        :focus-visible { outline: 3px solid #85ebd1; outline-offset: 3px; }
+        #browser-guide { padding-top: 12px; }
+        main { overflow-wrap: anywhere; }
+        main :is(h1, h2, p, output, li) { -webkit-user-select: none; user-select: none; }
+        #batch { grid-template-columns: minmax(0, 1fr); }
+        #batch .buttons { margin: 0; }
+        label, #cities li { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+        label.choice { display: grid; }
+        input { margin: 0; width: 1.25rem; height: 1.25rem; accent-color: #85ebd1; flex-shrink: 0; }
+        select {
+            min-width: 0; width: 100%; min-height: 46px; padding: 8px 12px; font: inherit;
+            background: #102336; color: inherit; border: 1px solid #6994ad; border-radius: 12px;
+        }
+        #cities { list-style: none; padding: 0; }
+        #cities li { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid #446279; }
+        #cities strong { color: #85ebd1; text-align: end; font-variant-numeric: tabular-nums; }
+    </style>
+</head>
+<body>
+<main data-gallery-scroll>
+    <header>
+        <small>FIELD REPORT / 01</small>
+        <h1>Refresh Desk</h1>
+        <p>Check San Francisco now, schedule one update or compare three cities in a batch.</p>
+    </header>
+    <p id="browser-guide" hidden>Open in <a href="https://htmltoapp.app/">HTML to App</a> for iPhone or iPad to schedule a refresh.</p>
+    <section>
+        <small id="source">OFFLINE SAMPLE</small>
+        <output id="reading">17 °C</output>
+        <p id="measured">San Francisco</p>
+    </section>
+    <div class="buttons">
+        <button id="fetch">Check now</button>
+        <button id="schedule">In 30 min or later</button>
+        <button id="check">Check status</button>
+        <button id="cancel">Clear refresh</button>
+    </div>
+    <section>
+        <small>BACKGROUND REFRESH</small>
+        <p id="status" role="status">Choose Check now, then Always Allow for api.open-meteo.com.</p>
+        <p>iOS decides when to fetch the next reading. No script runs in the background.</p>
+        <a href="https://open-meteo.com/" style="color: #85ebd1">Weather data by Open-Meteo</a>
+    </section>
+    <section id="batch" aria-labelledby="batch-title">
+        <small>FIELD REPORT / 02</small>
+        <h2 id="batch-title">West Coast comparison</h2>
+        <p>Use Check now above and choose Always Allow for Open-Meteo. Each batch uses three fixed locations. No device location is shared.</p>
+        <label class="choice">Earliest start
+            <select id="delay" disabled>
+                <option value="15">In 15 minutes</option>
+                <option value="30" selected>In 30 minutes</option>
+                <option value="120">In 2 hours</option>
+                <option value="480">In 8 hours</option>
+            </select>
+        </label>
+        <label><input type="checkbox" id="power" disabled>Only when plugged in</label>
+        <label><input type="checkbox" id="notify" disabled>Notify me when the batch finishes</label>
+        <p>iOS needs a connection and decides when to start. Interrupted downloads can resume at the next opportunity.</p>
+        <div class="buttons">
+            <button id="enqueue" disabled>Queue batch</button>
+            <button id="reload" disabled>Check batches</button>
+        </div>
+        <label class="choice">Saved batch
+            <select id="jobs" disabled><option value="">No saved batches</option></select>
+        </label>
+        <p id="progress" role="status" aria-atomic="true">Save a copy on iPhone or iPad to queue a batch.</p>
+        <ul id="cities" aria-label="Latest results for this batch" role="list">
+            <li>San Francisco<strong>Not checked</strong></li>
+            <li>Portland<strong>Not checked</strong></li>
+            <li>Seattle<strong>Not checked</strong></li>
+        </ul>
+        <button id="clear-batch" disabled>Clear batch</button>
+        <p>Keep up to four batches. Clearing a batch stops any remaining downloads and removes its readings.</p>
+    </section>
+</main>
+<script>
+    const api = window.HTMLtoApp;
+    const byId = id => document.getElementById(id);
+    const buttons = Array.from(document.querySelectorAll("main > .buttons button"));
+    const status = byId("status");
+    const url = "https://api.open-meteo.com/v1/forecast?latitude=37.77&longitude=-122.42&current=temperature_2m";
+    byId("browser-guide").hidden = !!api;
+
+    function show(weather, label) {
+        const current = weather.current;
+        if (!Number.isFinite(current?.temperature_2m)) throw Error("No temperature in this response.");
+        byId("reading").textContent = current.temperature_2m + " °C";
+        byId("measured").textContent = "San Francisco / " + current.time.replace("T", " ") + " UTC";
+        byId("source").textContent = label;
+    }
+
+    // The bridge keeps the completed response until we replace or clear it.
+    async function check() {
+        const job = await api.background.status();
+        if (job.state === "completed") {
+            if (job.status !== 200) throw Error("Weather service returned HTTP " + job.status);
+            show(JSON.parse(job.text), "BACKGROUND READING");
+            return "Refresh complete.";
+        }
+        if (job.state === "failed") return job.error;
+        if (job.state === "queued") return "Waiting for iOS. Earliest start " + new Date(job.earliest).toLocaleString();
+        return "No refresh queued. Choose Check now and Always Allow for api.open-meteo.com, then schedule a refresh.";
+    }
+
+    async function run(operation) {
+        for (const button of buttons) button.disabled = true;
+        status.textContent = "Checking...";
+        try { status.textContent = await operation(); }
+        catch (error) { status.textContent = error.message; }
+        finally { for (const button of buttons) button.disabled = false; }
+    }
+
+    if (api?.background && api.http) {
+        byId("fetch").onclick = () => run(async () => {
+            const response = await api.http.fetch(url);
+            if (!response.ok) throw Error("Weather service returned HTTP " + response.status);
+            show(await response.json(), "LATEST READING");
+            return "If you chose Always Allow, you can schedule a refresh or a batch with separate approval.";
+        });
+        byId("schedule").onclick = () => run(async () => {
+            await api.background.schedule(url, 30);
+            return check();
+        });
+        byId("cancel").onclick = () => run(async () => {
+            await api.background.cancel();
+            return "Refresh cleared.";
+        });
+        byId("check").onclick = () => run(check);
+        // A running project can refresh its UI immediately without polling.
+        addEventListener("htmltoapp-refresh", () => run(check));
+        document.addEventListener("visibilitychange", () => {
+            if (!document.hidden && !byId("fetch").disabled) run(check);
+        });
+        run(check);
+    } else {
+        status.textContent = "Save a project copy on iPhone or iPad to try background requests.";
+        for (const button of buttons) button.disabled = true;
+    }
+
+    // The native queue owns both progress and results across launches. Only
+    // parse weather data here in the open project. Never render remote markup.
+    const background = api?.background;
+    const jobs = byId("jobs");
+    const progress = byId("progress");
+    const readings = Array.from(document.querySelectorAll("#cities strong"));
+    const urls = [url, "https://api.open-meteo.com/v1/forecast?latitude=45.52&longitude=-122.68&current=temperature_2m",
+                 "https://api.open-meteo.com/v1/forecast?latitude=47.61&longitude=-122.33&current=temperature_2m"];
+    let busy = false, available = false, reloadPending = false;
+
+    function display(job) {
+        const active = job.state === "queued" || job.state === "running";
+        for (const reading of readings) reading.textContent = active ? "Waiting" : "Not checked";
+        if (job.state === "idle") return "No saved batches.";
+        for (const result of job.results) {
+            const reading = readings[result.index];
+            if (!reading) continue;
+            try {
+                if (result.error) throw Error(result.error);
+                const current = JSON.parse(result.text)?.current;
+                if (!Number.isFinite(current?.temperature_2m)) throw Error("No reading");
+                reading.textContent = current.temperature_2m + " °C";
+            } catch {
+                reading.textContent = result.error || "No reading";
+            }
+        }
+        const label = {queued:"Waiting for iOS", running:"Updating", completed:"Complete", failed:"Finished with errors"};
+        const timing = job.finished ? "Finished " : job.retryAfter ? "Retry no earlier than " : "Earliest start ";
+        const time = new Date(job.finished ?? job.retryAfter ?? job.earliest).toLocaleString();
+        return label[job.state] + ". " + job.processed + " of " + job.total + " checked. " + timing + time +
+            (job.requiresExternalPower ? ". Plugged in only." : ".") + (job.notify ? " Alerts requested." : "");
+    }
+
+    async function loadBatches(preferred) {
+        const list = await background.jobs();
+        jobs.replaceChildren();
+        if (!list.length) jobs.add(new Option("No saved batches", ""));
+        for (const [index, job] of list.entries()) {
+            const time = new Date(job.earliest).toLocaleString();
+            jobs.add(new Option((index + 1) + " / " + time + " / " + job.state, job.id));
+        }
+        if (list.some(job => job.id === preferred)) jobs.value = preferred;
+        else if (list.length) jobs.selectedIndex = list.length - 1;
+        const job = jobs.value ? await background.jobStatus(jobs.value) : {state:"idle"};
+        byId("clear-batch").textContent = ["queued", "running"].includes(job.state) ? "Cancel batch" : "Clear batch";
+        return display(job);
+    }
+
+    function controls() {
+        for (const id of ["enqueue", "power", "notify", "delay"]) byId(id).disabled = busy || !available;
+        byId("reload").disabled = busy;
+        jobs.disabled = busy || !jobs.value;
+        byId("clear-batch").disabled = jobs.disabled;
+    }
+
+    async function update(action) {
+        if (busy) { reloadPending = true; return; }
+        busy = true;
+        controls();
+        progress.textContent = "Checking batches...";
+        try {
+            const preferred = action ? await action() : jobs.value;
+            available = (await api.device.getCapabilities()).backgroundProcessing;
+            const message = await loadBatches(preferred);
+            progress.textContent = available ? message : message + " Enable Background App Refresh to queue a new batch.";
+        } catch (error) {
+            display({state:"idle"});
+            progress.textContent = error.message || "Could not check batches.";
+        } finally {
+            busy = false;
+            controls();
+            if (reloadPending) { reloadPending = false; update(); }
+        }
+    }
+
+    if (background?.enqueue && api.device?.getCapabilities) {
+        // Enqueue directly from the tap, before awaiting any other bridge call.
+        byId("enqueue").onclick = () => update(async () => {
+            const job = await background.enqueue(urls, {
+                minutes: Number(byId("delay").value),
+                requiresExternalPower: byId("power").checked,
+                notify: byId("notify").checked
+            });
+            return job.id;
+        });
+        byId("clear-batch").onclick = () => update(async () => {
+            await background.cancelJob(jobs.value);
+            return "";
+        });
+        byId("reload").onclick = () => update();
+        jobs.onchange = () => update();
+        addEventListener("htmltoapp-processing", event => update(() => event.detail?.id));
+        document.addEventListener("visibilitychange", () => { if (!document.hidden) update(); });
+        update();
+    } else if (background) {
+        progress.textContent = "This version supports single refreshes only. Update HTML to App for batches.";
+    }
+</script>
+</body>
+</html>

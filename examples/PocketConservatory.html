@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en" data-theme="leaf">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="htmltoapp:platforms" content="iphone, ipad, macos">
+    <meta name="htmltoapp:fullscreen" content="true">
+    <title>Pocket Conservatory</title>
+    <link rel="stylesheet" href="GalleryKit/spacing.css">
+    <link rel="stylesheet" href="GalleryKit/interaction.css">
+    <link rel="stylesheet" href="GalleryKit/lesson.css">
+    <style>
+        html { overscroll-behavior: none; }
+        body, body * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+        body [data-copyable] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+        main { max-width: 48rem; }
+        .glass { background: #143e39 url(widget-dawn.png) center/cover; color: #fffce9; padding: var(--panel-inset); border-radius: 1rem; }
+        .glass[data-light="dusk"] { background-image: url(widget-dusk.png); }
+        .glass h1 { font: 600 clamp(1.9rem,6vw,3.4rem)/1.05 Georgia,serif; margin: .4rem 0; }
+        .glass p { color: inherit; max-width: 26rem; }
+        .kicker { letter-spacing: .16em; font-weight: 700; font-size: .73rem; }
+        .controls { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; }
+        button, select { min-height: 2.75rem; } :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+        #journal { scroll-margin-block: 1rem; }
+        #journal p, li { overflow-wrap: anywhere; }
+        [hidden] { display: none !important; }
+    </style>
+    <script defer src="PocketConservatory/garden.js"></script>
+</head>
+<body>
+<main data-gallery-scroll>
+    <header id="garden" class="glass panel">
+        <div class="kicker">BOTANICAL STUDY / 01</div>
+        <h1>Pocket Conservatory</h1>
+        <p>Grow a fern one watering at a time, here or from your widget.</p>
+        <strong id="stage">Seed · 0 waterings</strong>
+    </header>
+    <section class="panel stack" aria-labelledby="care">
+        <h2 id="care">Tend your garden</h2>
+        <div class="controls">
+            <button id="water" type="button">Water the fern</button>
+            <label for="light">Backdrop</label>
+            <select id="light"><option value="dawn">Morning glass</option><option value="dusk">Evening glass</option><option value="system">Use each widget's background</option></select>
+        </div>
+        <p id="status" role="status" aria-live="polite">Opening your garden…</p>
+    </section>
+    <section id="journal" class="panel stack" tabindex="-1" aria-labelledby="journal-title">
+        <h2 id="journal-title">Garden journal</h2>
+        <p id="last" data-copyable>The first watering is yours.</p>
+        <p id="arrival" role="status"></p>
+    </section>
+    <details id="control-guide" class="panel" hidden>
+        <summary>Water from Control Center</summary>
+        <p>Pin this garden. Open Control Center, tap Add a Control and find HTML to App. Add Project Action, choose Pocket Conservatory and select Water plant or Double watering. Add Project Toggle for Evening glass.</p>
+        <p id="control-status" role="status"></p>
+    </details>
+    <details class="panel">
+        <summary>Put the garden on your screen</summary>
+        <p>Create this gallery project and pin it. Add HTML to App's Project Widget to your Home Screen or Mac desktop. Edit the widget and choose Pocket Conservatory. Each size has its own layout.</p>
+        <p>Water works without opening the project. Tap the background to open the garden in full screen, or tap Journal on a wider widget to go straight to your notes. Choose morning or evening glass here, or let each widget use the background you picked in Edit Widget.</p>
+    </details>
+    <p id="browser-guide" hidden>This garden also works on its own. To add a system widget, open the project in <a href="https://htmltoapp.app/">HTML to App</a>.</p>
+</main>
+</body>
+</html>

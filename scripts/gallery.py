@@ -17,13 +17,16 @@ RAW = "https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages"
 
 # A release can contain internal examples. Adding a public project is an explicit choice.
 MAC_GALLERY = set("""
-    AquariumLaunchpad AudioPlayer CSVCleaner CameraViewer ContactSheet CueCards DeskClock EdgeShelf FieldGuide
-    FocusDial FolderBoard GeometryPad IconPairs ImageViewer MenuBarControls NotificationsBadge
-    ScreenRuler SubtitleRepair TextEditor TracingPaper VideoPlayer
+    AquariumLaunchpad AudioPlayer CSVCleaner CameraViewer ContactSheet CueCards DeskClock
+    DeviceStudio DraftDesk EdgeShelf FieldGuide FieldLedger FocusDial FolderBoard GeometryPad
+    GroceryBudget HTMLtoAppReviewNativeBridgeDemo IconPairs ImageViewer LightLab LiveWire
+    MenuBarControls NotificationsBadge ParticleLab PocketConservatory PocketNotes PrintQuote
+    ScreenRuler ShoppingList SoundJournal Spectrum SubtitleRepair TeaTimer TextEditor
+    TracingPaper VideoPlayer VisionDesk Waypoints XORelay Yearbook
 """.split())
 MOBILE_LESSONS = set("""
-    ColorWalk DeviceStudio FlipbookStudio FoldoutRecipeStand MarbleMaze MotionLab
-    PocketBeatPads PocketLevel PocketLight
+    CloudJournal ColorWalk FlipbookStudio FoldoutRecipeStand MarbleMaze MotionLab NearbyLab
+    PocketBeatPads PocketLevel PocketLight QuickCapture RefreshDesk RoomStudio StageCards TouchStudio
 """.split())
 PUBLIC = MAC_GALLERY | MOBILE_LESSONS
 
@@ -88,13 +91,32 @@ def project_files(row):
     files = {"index.html": row["file"], "ProjectIcon.png": f"{stem}/ProjectIcon.png"}
     for group, key in [(stem, "resources"), ("GalleryKit", "sharedResources")]:
         for name in row.get(key, []):
-            if name != "LICENSE.txt" and not re.fullmatch(r"[\w-]+\.(?:css|js|json|csv|svg|srt|mp4|png)", name, re.ASCII):
+            if name != "LICENSE.txt" and not re.fullmatch(r"[\w-]+\.(?:html|css|js|json|csv|svg|srt|mp4|png)", name, re.ASCII):
                 raise ValueError(f"Unexpected gallery resource {name!r}")
             path = f"{group}/{name}"
             if path in files:
                 raise ValueError(f"Duplicate resource {path}")
             files[path] = path
+    # The native gallery stores companions with the artwork but installs them beside index.html.
+    for name in row.get("widgetFiles", []):
+        if name not in {"widget.js", "widget-assets.json"} and not re.fullmatch(
+                r"widget-[\w-]+\.(?:png|jpe?g)", name, re.ASCII):
+            raise ValueError(f"Unexpected widget file {name!r}")
+        if name in files:
+            raise ValueError(f"Duplicate widget file {name}")
+        files[name] = f"{stem}/{name}"
+    for kind in ("watch", "control", "share"):
+        if row.get(kind) is True:
+            files[f"{kind}.js"] = f"{stem}/{kind}.js"
     return files
+
+
+def mobile_record(row):
+    """Match the extra platform-specific topics added during iOS gallery assembly."""
+    record = row.copy()
+    if "mobileTopics" in record:
+        record["topics"] = record["topics"] + record.pop("mobileTopics")
+    return record
 
 
 def readme(row, platforms):
@@ -103,15 +125,14 @@ def readme(row, platforms):
         tips = f"**Mac App Store edition**\n\n{tips}\n\n**Setapp edition**\n\n{row['setappInstructions']}"
     editing = []
     if platforms & {"iphone", "ipad"}:
-        editing.append("On iPhone or iPad, open the .htmltoapp file from Files or choose **Projects > Import Project**. "
-                       "Open the local copy in Projects to edit it. Choose **Run** to try a change, "
-                       "**Pin Project** for a shortcut, or **Export** to share the saved source.")
+        editing.append("On iPhone or iPad, open your copy in **Projects**. Save your edits and choose **Run**. "
+                       "Pin the project for quick access or use **Export** to share the editable source.")
     if "macos" in platforms:
-        editing.append("On Mac, use **File > Import Project** for the .htmltoapp download, or **Add Project Folder** "
-                       "for the extracted source. Edit, save, and choose **Run**. "
+        editing.append("On Mac, edit your copy in **Projects**, save and choose **Run**. "
                        "Choose **Export App** to review access and create a standalone Mac app.")
     steps = "\n\n".join(editing)
     return (f"# {row['name']}\n\n{row['summary']}\n\n## Try it\n\n{tips}\n\n"
+            f"## Explore the source\n\n{row['sourceLesson']}\n\n"
             f"## Make it yours\n\n{steps}\n\n"
             "The project icon is `ProjectIcon.png` beside `index.html`. "
             "[Project authoring guide](https://htmltoapp.app/documentation/authoring/).\n").encode()
@@ -123,7 +144,8 @@ def gallery_readme(row):
             "Open this folder in HTML to App. Edit index.html in Source, save your changes, and choose Run. "
             "Use Export App to create a standalone app bundle. Open With and permission recommendations "
             "come from the example's HTML metadata.\n\n"
-            "This is your own copy. Changes here do not modify the bundled example.\n").encode()
+            "This is your own copy. Changes here do not modify the bundled example.\n\n"
+            f"{row['sourceLesson']}\n").encode()
 
 
 def archive(members):
@@ -163,28 +185,42 @@ def gallery_download(filename, members):
 
 def project_table(rows):
     entries = ["| Example source | What you can try | Project |", "| --- | --- | --- |"]
-    entries.extend(f"| [{r['name']}]({r['file']}) | {r['summary']} | "
-                   f"[Download]({RAW}/{Path(r['file']).stem}.htmltoapp) |" for r in rows)
+    for row in rows:
+        stem = Path(row["file"]).stem
+        source = f"[{row['name']}]({row['file']})"
+        companions = []
+        if "widget.js" in row.get("widgetFiles", []):
+            companions.append(f"[Widget]({stem}/widget.js)")
+        for key, label in (("watch", "Watch"), ("control", "Control Center"), ("share", "Share Sheet")):
+            if row.get(key):
+                companions.append(f"[{label}]({stem}/{key}.js)")
+        if companions:
+            source += "<br>" + " · ".join(companions)
+        entries.append(f"| {source} | {row['summary']} | [Download]({RAW}/{stem}.htmltoapp) |")
     return "\n".join(entries)
 
 
 def index(rows, platforms):
     intro = """# Example gallery
 
-Download the complete `.htmltoapp` project for [HTML to App 1.2.1](https://htmltoapp.app/changelog/#version-1-2-1), or follow an example's name to read its HTML. The platform groups come from the entry pages included in the downloads.
+Choose **Download** for a complete [HTML to App 1.6.0](https://htmltoapp.app/changelog/#version-1-6-0) project. Select a name to read its HTML or a companion link to see how it works outside the player. Every package includes a lesson in `README.md` with an edit you can try.
+
+[iPhone and iPad](#iphone-and-ipad) | [Mac, iPhone and iPad](#mac-iphone-and-ipad) | [Mac](#mac)
+
+Open the downloaded file in HTML to App. Review **Set Up Project**, agree to copy the files to Projects and choose whether to pin or run your copy. Check the access each feature requests. Your edits stay in your copy.
 
 ## iPhone and iPad
 
-Save a download to Files, then choose **Projects > Import Project** in HTML to App. A compatible project opens in the player. You can also tap a lesson in **Gallery** to make an editable copy and choose **Run**. Try Marble Maze with the arrows first. You do not need motion permission to play that way.
+Save a download to Files, then tap it or choose **Projects > Import Project**. In the built-in **Gallery**, **Try Example** uses a temporary copy. Choose **Add to Projects** or **Add & Pin** for features that need a saved project. For example, save Quick Capture, then share a link from Safari to HTML to App and select Quick Capture. Open it later to see the link.
 
 """
     shared_intro = """## Mac, iPhone and iPad
 
-Use the same download on any of these devices. Field Guide is a good first project. Search for `blue` to find two birds. Changes on one device do not sync to another. Export or share the project to transfer the source.
+Use the same download on all three devices. Some features depend on the player or hardware. To try a widget, pin Pocket Conservatory, add **Project Widget** from HTML to App and select your saved project. Water the plant from the widget and check its journal in the project. See the [companion guide](https://htmltoapp.app/documentation/widgets-watch/) for setup.
 """
     mac_intro = """## Mac
 
-Double-click a download in Finder to open the Mac converter, or use **File > Import Project** to edit it in the workspace. In the Mac gallery, **Try Example** opens a preview and **Create Project** gives you a copy to edit.
+Double-click a download in Finder and finish setup. Choose **Run** to preview your copy or **Export App** to make a standalone Mac app. The built-in **Example Gallery** also offers **Try Example** and **Create Editable Copy**.
 
 In [Aquarium Launchpad](AquariumLaunchpad.html), enable **List Installed Apps** to see your own apps and **Open Installed Apps** to launch one. A regular browser shows sample fish instead. Read [aquarium.js](AquariumLaunchpad/aquarium.js) for search and launching, [swimming.js](AquariumLaunchpad/swimming.js) for the school, and [dock.js](AquariumLaunchpad/dock.js) for the animated Dock icon.
 """
@@ -192,7 +228,7 @@ In [Aquarium Launchpad](AquariumLaunchpad.html), enable **List Installed Apps** 
 
 ## How the source is organized
 
-The examples keep their original gallery filenames here. Their ZIP downloads contain an `index.html`, a `ProjectIcon.png` and the resources each example needs. Some import modules, load local JSON or use the shared [GalleryKit](GalleryKit/) styles and file helpers. Download the complete package, not just the HTML source or the entire repository ZIP.
+Each download is a ZIP containing the example's HTML as `index.html`, its `ProjectIcon.png`, lesson, license and required assets. The companion scripts and widget artwork move from the example's folder to the package root. Other resources keep their relative paths, including shared [GalleryKit](GalleryKit/) styles and scripts. Download a single project, not the entire repository ZIP.
 
 You can read the [public catalog](Catalog.plist) to see the built-in examples' titles, instructions and resource lists. The [vibe coding guide](https://htmltoapp.app/vibe-coding/) shows how to ask a browser chat for a new project or an updated copy.
 """
@@ -260,7 +296,7 @@ def main():
         devices = platforms[row["file"]] = target_platforms(stem, sources["index.html"][1])
         if args.mobile_upstream and stem in MAC_GALLERY and devices & {"iphone", "ipad"} and (not args.example or args.example == stem):
             mobile_row, = read_catalog(args.mobile_upstream, True, {stem})
-            if row != mobile_row or any(read_file(args.mobile_upstream, src) != data for src, data in sources.values()):
+            if mobile_record(row) != mobile_row or any(read_file(args.mobile_upstream, src) != data for src, data in sources.values()):
                 raise ValueError(f"Mac and mobile releases disagree on the shared example {stem}")
         # The Aquarium download is also distributed directly from the gallery. Keep the
         # gallery README and its declared license so both channels deliver the same files.

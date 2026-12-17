@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="htmltoapp:platforms" content="iphone, ipad, macos">
+    <meta name="htmltoapp:fullscreen" content="true">
+    <meta name="htmltoapp:open-with" content="role=viewer; files=txt,md">
+    <title>Pocket Notes</title>
+    <link rel="stylesheet" href="GalleryKit/spacing.css">
+    <link rel="stylesheet" href="GalleryKit/interaction.css">
+    <link rel="stylesheet" href="GalleryKit/studio.css">
+    <script defer src="GalleryKit/studio.js"></script>
+    <script defer src="PocketNotes/app.js"></script>
+</head>
+<body data-tool="notes">
+<main data-gallery-scroll>
+    <header>
+        <small>PRIVATE STORAGE / FILES</small>
+        <h1>Pocket Notes</h1>
+        <p>Save a note, reopen this project and read it back. Each installed copy has its own files.</p>
+    </header>
+    <p id="browser-guide">Open in <a href="https://htmltoapp.app/">HTML to App</a> to use the native features.</p>
+    <p id="status" role="status">Checking private storage...</p>
+    <div class="work">
+        <fieldset class="panel" aria-label="Note editor">
+            <label>Note
+                <textarea id="text" rows="6" maxlength="4096">Ideas for Saturday
+Print the ferry timetable and pack a sketchbook.</textarea>
+            </label>
+            <div class="actions">
+                <button class="primary" id="save" disabled>Save note</button>
+                <button id="new" disabled>New note</button>
+                <button id="discard" hidden>Discard edits</button>
+            </div>
+            <p id="path">Sample draft. Nothing saved yet.</p>
+        </fieldset>
+        <fieldset class="panel" aria-label="Saved notes">
+            <label>Saved on this device
+                <select id="files" disabled><option value="">No notes yet</option></select>
+            </label>
+            <div class="actions">
+                <button id="open" disabled>Open</button>
+                <button id="delete" disabled>Delete</button>
+            </div>
+            <div id="confirm" hidden>
+                <p>Delete this note permanently?</p>
+                <div class="actions">
+                    <button id="cancel">Cancel</button>
+                    <button id="remove">Delete note</button>
+                </div>
+            </div>
+            <p id="usage"></p>
+            <p id="version"></p>
+        </fieldset>
+    </div>
+    <fieldset class="panel" id="sources" hidden>
+        <h2>Import a draft</h2>
+        <p>Read a short TXT or Markdown file. Saving creates a private copy and leaves the original alone.</p>
+        <div class="actions">
+            <button id="incoming" hidden>Use opened file</button>
+            <button id="zip" hidden>Choose ZIP</button>
+            <button id="folder" hidden>Connect folder</button>
+            <button id="disconnect" hidden>Disconnect folder</button>
+        </div>
+        <label id="source-row" hidden>Choose a document
+            <select id="documents"></select>
+        </label>
+        <div class="actions" id="import-row" hidden>
+            <button id="import">Read as new note</button>
+            <button id="close-source">Close list</button>
+        </div>
+    </fieldset>
+</main>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="htmltoapp:platforms" content="iphone, ipad, macos">
+    <meta name="htmltoapp:fullscreen" content="true">
+    <title>Print Quote</title>
+    <link rel="stylesheet" href="GalleryKit/spacing.css">
+    <link rel="stylesheet" href="GalleryKit/interaction.css">
+    <link rel="stylesheet" href="GalleryKit/studio.css">
+    <script defer src="GalleryKit/studio.js"></script>
+    <script defer src="PrintQuote/app.js"></script>
+</head>
+<body data-tool="model">
+<main data-gallery-scroll>
+    <header>
+        <small>CORE ML / PREDICTION</small>
+        <h1>Print Quote</h1>
+        <p>Estimate a postcard order with a tiny, bundled model.</p>
+    </header>
+    <p id="browser-guide">Open in <a href="https://htmltoapp.app/">HTML to App</a> to use the native features.</p>
+    <p id="status" role="status">Checking Core ML...</p>
+    <div class="work">
+        <fieldset class="panel" aria-label="Order">
+            <label>Postcards
+                <input id="count" type="range" min="1" max="30" value="4">
+            </label>
+            <output class="metric" id="quantity" for="count"></output>
+            <canvas id="prints" width="720" height="300" aria-label="Postcard quantity"></canvas>
+            <button class="primary" id="quote" disabled>Get quote</button>
+        </fieldset>
+        <section class="panel">
+            <h2>Estimated cost</h2>
+            <output id="price" class="metric" aria-live="polite">-</output>
+            <p id="result">Move the slider, then compare two orders. What does one extra postcard cost?</p>
+            <p id="hardware"></p>
+        </section>
+    </div>
+</main>
+</body>
+</html>

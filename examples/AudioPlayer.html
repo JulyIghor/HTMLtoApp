@@ -134,6 +134,14 @@
       .controls {
         flex-wrap: wrap;
       }
+      .queue-head { background: var(--bg); }
+      #openFile {
+        margin-top: 8px;
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #142027;
+        font-weight: 600;
+      }
       button {
         border: 1px solid var(--line);
         background: rgba(255, 255, 255, 0.06);
@@ -273,14 +281,13 @@
     <link rel="stylesheet" href="GalleryKit/activity.css">
   </head>
   <body>
-    <div class="app">
+    <div class="app" data-gallery-scroll>
       <section class="hero">
         <div class="player-card">
           <header>
             <div class="eyebrow">HTML to App Demo</div>
             <h1 id="title">Audio Player</h1>
-            <p class="subtitle" id="subtitle">Open local tracks or folders through Finder, or drag
-              them into the window to build a queue.</p>
+            <p class="subtitle" id="subtitle">Choose local tracks or drop a music folder to build a queue.</p>
             <p id="browser-guide" hidden>Open tracks from Finder with <a href="https://htmltoapp.app/">HTML to App</a>.</p>
             <script>
               document.getElementById("browser-guide").hidden =
@@ -315,6 +322,8 @@
           <div class="eyebrow">Queue</div>
           <h2 style="margin:8px 0 6px; font-size:28px; letter-spacing:-0.04em;">Local tracks</h2>
           <p id="count">0 items loaded</p>
+          <button id="openFile" type="button" aria-controls="files">Choose tracks...</button>
+          <input id="files" type="file" accept=".mp3,.wav,.aac,.m4a,.aif,.aiff" multiple hidden>
         </div>
         <div class="list" id="list"></div>
       </aside>
@@ -330,11 +339,13 @@
     <audio id="audio"></audio>
 
     <script src="GalleryKit/activity.js"></script>
+    <script src="GalleryKit/media-source.js"></script>
     <script>
       const AUDIO_EXTENSIONS = new Set(["mp3", "wav", "aac", "m4a", "aif", "aiff"]);
       const state = { tracks: [], index: 0 };
 
       const audio = document.getElementById("audio");
+      const selectTrack = galleryMediaSource(audio);
       GalleryActivity.media(audio, () => state.tracks[state.index]?.name || "audio");
       const list = document.getElementById("list");
       const count = document.getElementById("count");
@@ -380,7 +391,7 @@
         return {
           name: file.name,
           path: rawPath.replace(/^\/+/, "") || file.name,
-          url: URL.createObjectURL(file),
+          file,
           isDirectory: false
         };
       }
@@ -410,7 +421,7 @@
         for (const item of items) {
           if (!item) continue;
           if (isAudio(item)) {
-            tracks.push({ name: item.name, path: item.path, url: item.url });
+            tracks.push(item);
             continue;
           }
           if (item.isDirectory && (item.listingURL || item.baseURL)) {
@@ -489,14 +500,10 @@
         if (!track) {
           title.textContent = "Audio Player";
           subtitle.textContent =
-            "Drop audio files or a music folder into this preview. No tracks are bundled and microphone access is not needed.";
+            "Choose tracks or drop a music folder. No tracks are bundled and microphone access is not needed.";
           pathLabel.textContent =
             "Choose Export App to use Finder Open With. Supported formats include MP3, WAV, AAC, M4A, AIF, and AIFF.";
-          if (audio.hasAttribute("src")) {
-            audio.pause();
-            audio.removeAttribute("src");
-            audio.load();
-          }
+          selectTrack(null);
           scrubber.value = "0";
           timeNow.textContent = timeTotal.textContent = "0:00";
           return;
@@ -505,7 +512,7 @@
         subtitle.textContent = "Selected from your local queue.";
         pathLabel.textContent = track.path;
         // Let the audio element read the URL. The queue holds track information, not decoded samples.
-        audio.src = track.url;
+        selectTrack(track);
         if (autoplay) audio.play().catch(() => {});
       }
 
@@ -609,6 +616,14 @@
       });
 
       handleLaunchItems((window.HTMLtoApp && window.HTMLtoApp.launchItems) || [], true);
+    </script>
+    <script type="module">
+      import { bindFilePicker } from "./GalleryKit/files.js";
+      bindFilePicker(document.querySelector("#openFile"), document.querySelector("#files"), files => {
+        const items = files.filter(file => isAudio(file)).map(file => makeDroppedItem(file));
+        if (items.length) handleLaunchItems(items, true);
+        else document.querySelector("#subtitle").textContent = "Choose an MP3, WAV, AAC, M4A, AIF, or AIFF file.";
+      });
     </script>
   </body>
 </html>

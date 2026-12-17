@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="htmltoapp:platforms" content="iphone, ipad, macos">
+    <meta name="htmltoapp:fullscreen" content="true">
+    <title>Particle Lab</title>
+    <link rel="stylesheet" href="GalleryKit/spacing.css">
+    <link rel="stylesheet" href="GalleryKit/interaction.css">
+    <style>
+        :root {
+            color-scheme: dark;
+            --pad: var(--page-inset);
+            --mint: #89fae5;
+            font: 100%/1.4 system-ui, sans-serif;
+            color: #f5f4ff;
+            background: #0f1022;
+            -webkit-text-size-adjust: 100%;
+            touch-action: pan-x pan-y;
+        }
+        * {
+            box-sizing: border-box;
+            min-width: 0;
+            -webkit-user-select: none; user-select: none;
+            -webkit-touch-callout: none;
+        }
+        body {
+            margin: 0;
+            padding: calc(var(--pad) + env(safe-area-inset-top)) calc(var(--pad) + env(safe-area-inset-right))
+                     calc(var(--pad) + env(safe-area-inset-bottom)) calc(var(--pad) + env(safe-area-inset-left));
+            overflow-wrap: anywhere;
+        }
+        main, section, .row { display: grid; gap: 12px; align-content: start; }
+        main { margin: auto; max-width: 65rem; gap: 16px; }
+        header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+        h1, p { margin: 0; }
+        h1 { font-size: 1.85rem; letter-spacing: -.04em; }
+        p { color: #c7c7df; font-size: .94rem; }
+        a, #engine, output { color: var(--mint); }
+        #engine, output { font: .875rem ui-monospace, monospace; }
+        #field {
+            width: 100%; height: clamp(14rem, min(82vw, 48svh), 34rem);
+            border-radius: 20px; overflow: hidden;
+            background: radial-gradient(ellipse at center, #201541, #060619 75%);
+            box-shadow: inset 0 0 0 1px #39345d;
+            position: relative;
+            touch-action: none; cursor: crosshair;
+        }
+        canvas { display: block; width: 100%; height: 100%; }
+        section { padding: var(--pad); border-radius: 20px; background: #1b1c33; }
+        .row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+        button {
+            min-height: 46px; padding: 8px 4px; font: inherit; font-weight: 600;
+            background: #333550; color: inherit; border: 1px solid transparent;
+            border-radius: 12px; cursor: pointer;
+        }
+        button[aria-pressed="true"] { color: var(--mint); border-color: currentColor; background: #193644; }
+        #metal { grid-column: 1 / -1; }
+        #metal:disabled { color: #c7c7df; cursor: default; }
+        #pulse { color: #08262a; background: var(--mint); }
+        :focus-visible { outline: 3px solid #ffd783; outline-offset: 2px; }
+        label { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+        input { flex: 1 1 7rem; width: 100%; min-height: 44px; margin: 0; accent-color: var(--mint); }
+        @media (min-width: 47rem) {
+            main { grid-template-columns: 1.45fr 1fr; }
+            header { grid-column: 1 / -1; }
+            #field { height: auto; min-height: clamp(20rem, 52vw, 36rem); }
+            canvas { position: absolute; inset: 0; }
+        }
+        @media (max-height: 29rem) and (orientation: landscape) {
+            main { grid-template-columns: 1fr 1fr; }
+            header { grid-column: 1 / -1; }
+            #field { height: auto; min-height: 14rem; }
+            canvas { position: absolute; inset: 0; }
+        }
+    </style>
+</head>
+<body>
+<main data-gallery-scroll>
+    <header>
+        <h1>Particle Lab</h1>
+        <span id="engine" role="status">Preparing particles...</span>
+    </header>
+    <div id="field" role="button" tabindex="0" aria-label="Particle field. Tap or drag to scatter particles. Press space to pulse.">
+        <canvas aria-hidden="true"></canvas>
+    </div>
+    <section aria-label="Particle controls">
+        <div class="row" role="group" aria-label="Formation">
+            <button aria-pressed="true">Spiral</button>
+            <button aria-pressed="false">Bloom</button>
+            <button aria-pressed="false">Knot</button>
+            <button id="metal" aria-pressed="false" aria-describedby="metal-note" disabled>Metal ribbon</button>
+        </div>
+        <label>Force
+            <input id="force" type="range" min="1" max="10" value="6">
+            <output for="force">6</output>
+        </label>
+        <div class="row">
+            <button id="pulse">Pulse</button>
+            <button id="freeze">Freeze</button>
+            <button id="reset">Reset</button>
+        </div>
+        <p id="metal-note" role="status">Save Particle Lab in HTML to App on iPhone or iPad to try native Metal.</p>
+        <p>Drag through the field to scatter dots. Each dot has a spring pulling it back to its place in the pattern.</p>
+        <p id="lesson"></p>
+        <p id="browser-guide" hidden>Open in <a href="https://htmltoapp.app/">HTML to App</a> on iPhone, iPad or Mac to check the player capabilities.</p>
+    </section>
+</main>
+<script>
+(() => {
+    const api = window.HTMLtoApp;
+    const field = document.querySelector("#field");
+    const engine = document.querySelector("#engine");
+    const lesson = document.querySelector("#lesson");
+    const force = document.querySelector("#force");
+    const freeze = document.querySelector("#freeze");
+    const shapes = [...document.querySelectorAll("[aria-pressed]")];
+    const metal = document.querySelector("#metal");
+    const metalNote = document.querySelector("#metal-note");
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    document.querySelector("#browser-guide").hidden = typeof api?.device?.getInfo === "function" ||
+        typeof api?.consumeLaunchItems === "function";
+    let canvas = field.querySelector("canvas");
+    let simulation, shape = 0, frozen = false, suspended = false, pointer;
+    let ribbon, metalRequest, metalAvailable = false;
+
+    // Each point has a home (x, y), a color and a size. Stable seeds let the
+    // same points travel between shapes instead of shuffling on every change.
+    function formation(count) {
+        const home = new Float32Array(count * 4);
+        for (let i = 0; i < count; i++) {
+            const u = (i + .5) / count, t = 2 * Math.PI * u;
+            const a = i * 2.399963, b = (i * .75487766) % 1;
+            let x, y, spread;
+            if (shape === 0) {
+                const r = .86 * Math.sqrt(u);
+                const angle = r * 6.4 + (i % 3) * Math.PI * 2 / 3;
+                x = r * Math.cos(angle);
+                y = r * Math.sin(angle);
+                spread = .16 * (1.1 - r * .65);
+            } else if (shape === 1) {
+                const r = .53 + .29 * Math.cos(7 * t + .4 * Math.sin(14 * t));
+                x = r * Math.cos(t);
+                y = r * Math.sin(t);
+                spread = .095;
+            } else if (shape === 2) {
+                x = .28 * (Math.sin(t) + 2 * Math.sin(2 * t));
+                y = .28 * (Math.cos(t) - 2 * Math.cos(2 * t));
+                spread = .085;
+            } else {
+                // Reuse the same Metal samples if device loss switches to a
+                // smaller Canvas field. No second native request is needed.
+                const j = 2 * Math.floor(u * (ribbon.length / 2));
+                x = ribbon[j];
+                y = ribbon[j + 1];
+                spread = .075;
+            }
+            home.set([x + spread * b * Math.sin(a), y + spread * b * Math.cos(a),
+                      .5 + .5 * Math.cos(3 * t + b), .5 + b], i * 4);
+        }
+        return home;
+    }
+
+    // One invocation per particle. State stays on the GPU between the compute
+    // pass and the instanced draw. The CPU uploads only two vec4s per frame.
+    const wgsl = `
+        struct Frame {
+            touch: vec4f,
+            view: vec4f,
+        }
+        @group(0) @binding(0) var<uniform> frame: Frame;
+        @group(0) @binding(1) var<storage, read> home: array<vec4f>;
+        @group(0) @binding(2) var<storage, read_write> state: array<vec4f>;
+
+        @compute @workgroup_size(64)
+        fn advance(@builtin(global_invocation_id) gid: vec3u) {
+            let i = gid.x;
+            if (i >= arrayLength(&state)) { return; }
+            if (frame.view.w > 0.0) {
+                state[i] = vec4f(home[i].xy, 0.0, 0.0);
+                return;
+            }
+            let p = state[i].xy;
+            let dt = frame.touch.w;
+            let d = p - frame.touch.xy;
+            let kick = d * (frame.touch.z / (0.08 + dot(d, d)));
+            let spring = (home[i].xy - p) * (32.0 * dt);
+            let v = (state[i].zw + spring + kick) * exp(-5.0 * dt);
+            state[i] = vec4f(p + dt * v, v);
+        }
+
+        struct Dot {
+            @builtin(position) position: vec4f,
+            @location(0) offset: vec2f,
+            @location(1) color: vec3f,
+        }
+        @vertex
+        fn vertexMain(@builtin(vertex_index) index: u32,
+                      @location(0) particle: vec4f, @location(1) seed: vec4f) -> Dot {
+            let corner = vec2f(f32(index & 1u), f32(index >> 1u)) * 2.0 - 1.0;
+            let point = particle.xy + corner * frame.view.z * seed.w;
+            let color = mix(vec3f(0.95, 0.27, 0.52), vec3f(0.16, 0.85, 1.0), seed.z);
+            return Dot(vec4f(point * frame.view.xy, 0.0, 1.0), corner, color);
+        }
+        @fragment
+        fn fragmentMain(dotIn: Dot) -> @location(0) vec4f {
+            let r2 = dot(dotIn.offset, dotIn.offset);
+            let glow = 0.14 * exp(-4.0 * r2) + 0.7 * exp(-28.0 * r2);
+            return vec4f(dotIn.color * glow, glow);
+        }
+    `;
+
+    async function webGPU(device) {
+        const count = 8192;
+        const format = navigator.gpu.getPreferredCanvasFormat();
+        const module = device.createShaderModule({code: wgsl});
+        const compute = await device.createComputePipelineAsync({
+            layout: "auto", compute: {module, entryPoint: "advance"}
+        });
+        const render = await device.createRenderPipelineAsync({
+            layout: "auto",
+            vertex: {
+                module, entryPoint: "vertexMain",
+                buffers: [0, 1].map(shaderLocation => ({
+                    arrayStride: 16, stepMode: "instance",
+                    attributes: [{format: "float32x4", offset: 0, shaderLocation}]
+                }))
+            },
+            fragment: {
+                module, entryPoint: "fragmentMain",
+                targets: [{format, blend: {
+                    color: {srcFactor: "one", dstFactor: "one"},
+                    alpha: {srcFactor: "one", dstFactor: "one-minus-src-alpha"}
+                }}]
+            },
+            primitive: {topology: "triangle-strip"}
+        });
+        const context = canvas.getContext("webgpu");
+        if (!context) throw Error("No WebGPU canvas");
+        context.configure({device, format, alphaMode: "premultiplied"});
+        const usage = GPUBufferUsage.STORAGE | GPUBufferUsage.VERTEX;
+        const state = device.createBuffer({size: count * 16, usage});
+        const home = device.createBuffer({size: count * 16, usage: usage | GPUBufferUsage.COPY_DST});
+        const frame = device.createBuffer({size: 32, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST});
+        function group(pipeline, buffers) {
+            return device.createBindGroup({
+                layout: pipeline.getBindGroupLayout(0),
+                entries: buffers.map((buffer, binding) => ({binding, resource: {buffer}}))
+            });
+        }
+        const stepGroup = group(compute, [frame, home, state]);
+        const drawGroup = group(render, [frame]);
+        return {
+            count,
+            targets() { device.queue.writeBuffer(home, 0, formation(count)); },
+            draw(params) {
+                device.queue.writeBuffer(frame, 0, params);
+                const commands = device.createCommandEncoder();
+                const step = commands.beginComputePass();
+                step.setPipeline(compute);
+                step.setBindGroup(0, stepGroup);
+                step.dispatchWorkgroups(Math.ceil(count / 64));
+                step.end();
+                const pass = commands.beginRenderPass({colorAttachments: [{
+                    view: context.getCurrentTexture().createView(),
+                    loadOp: "clear", clearValue: [0, 0, 0, 0], storeOp: "store"
+                }]});
+                pass.setPipeline(render);
+                pass.setBindGroup(0, drawGroup);
+                pass.setVertexBuffer(0, state);
+                pass.setVertexBuffer(1, home);
+                pass.draw(4, count);
+                pass.end();
+                device.queue.submit([commands.finish()]);
+            }
+        };
+    }
+
+    // Same spring and impulse on a smaller set of points. The fallback uses a
+    // fresh canvas because a WebGPU context cannot be changed to 2D in place.
+    function canvas2D() {
+        const count = 1536;
+        const ctx = canvas.getContext("2d");
+        const state = new Float32Array(count * 4);
+        let home;
+        const colors = Array.from({length: 16}, (_, i) =>
+            "rgb(" + (242 - 13*i) + "," + (69 + 10*i) + "," + (133 + 8*i) + ")");
+        return {
+            count,
+            targets() { home = formation(count); },
+            draw([x, y, impulse, dt, sx, sy, radius, reset]) {
+                const {width, height} = canvas;
+                ctx.clearRect(0, 0, width, height);
+                ctx.globalCompositeOperation = "lighter";
+                const damping = Math.exp(-5 * dt);
+                for (let i = 0; i < state.length; i += 4) {
+                    if (reset) {
+                        state[i] = home[i];
+                        state[i + 1] = home[i + 1];
+                        state[i + 2] = state[i + 3] = 0;
+                    } else {
+                        const dx = state[i] - x, dy = state[i + 1] - y;
+                        const kick = impulse / (.08 + dx*dx + dy*dy);
+                        state[i + 2] = (state[i + 2] + 32 * dt * (home[i] - state[i]) + dx * kick) * damping;
+                        state[i + 3] = (state[i + 3] + 32 * dt * (home[i + 1] - state[i + 1]) + dy * kick) * damping;
+                        state[i] += dt * state[i + 2];
+                        state[i + 1] += dt * state[i + 3];
+                    }
+                    const px = (1 + state[i] * sx) * width / 2;
+                    const py = (1 + state[i + 1] * sy) * height / 2;
+                    const size = radius * home[i + 3] * width * sx;
+                    ctx.fillStyle = colors[Math.round(home[i + 2] * 15)];
+                    ctx.globalAlpha = .09;
+                    ctx.fillRect(px - size/2, py - size/2, size, size);
+                    ctx.globalAlpha = .86;
+                    ctx.fillRect(px - size/6, py - size/6, size/3, size/3);
+                }
+            }
+        };
+    }
+
+    const frame = new Float32Array(8);
+    let queued = 0, previous = 0, remaining = 0, reset = true, device;
+    function visible() { return !suspended && !document.hidden; }
+    function schedule() {
+        if (simulation && !queued && visible()) queued = requestAnimationFrame(draw);
+    }
+    function draw(now) {
+        queued = 0;
+        if (!visible()) return;
+        const moving = !frozen && remaining > 0;
+        const dt = moving ? Math.min(.033, previous ? (now - previous) / 1000 : 1/60) : 0;
+        previous = now;
+        remaining = Math.max(0, remaining - dt);
+        frame[3] = dt;
+        frame[7] = reset || !remaining ? 1 : 0;
+        try { simulation.draw(frame); }
+        catch (error) {
+            if (device) fallback();
+            else engine.textContent = "Drawing unavailable";
+            return;
+        }
+        frame[2] = 0;
+        reset = false;
+        freeze.disabled = !remaining;
+        if (remaining && !frozen) schedule();
+    }
+    // Reduce the backing surface without changing the layout or input coordinates.
+    let pixelLimit = 2;
+    window.addEventListener("htmltoapp-memorywarning", () => {
+        if (pixelLimit === 1) return;
+        pixelLimit = 1;
+        resize();
+    });
+    function resize() {
+        const {clientWidth: w, clientHeight: h} = field;
+        if (!w || !h) return;
+        const scale = Math.min(devicePixelRatio || 1, pixelLimit, 2048 / Math.max(w, h));
+        canvas.width = Math.round(w * scale);
+        canvas.height = Math.round(h * scale);
+        const side = Math.min(w, h);
+        frame[4] = side / w;
+        frame[5] = -side / h;
+        frame[6] = Math.max(.009, 6 / side);
+        schedule();
+    }
+    function play(x = 0, y = 0, impulse = 0) {
+        frozen = false;
+        freeze.textContent = "Freeze";
+        frame[0] = x;
+        frame[1] = y;
+        frame[2] = impulse * (reduced.matches ? .22 : 1);
+        remaining = reduced.matches ? .45 : 2.8;
+        schedule();
+    }
+    const ribbonHint = "Set Force, then tap Metal ribbon to calculate a curve with the native GPU.";
+    function updateMetalButton() {
+        metal.disabled = !metalAvailable || !simulation || !visible() || !!metalRequest;
+    }
+    async function checkMetal() {
+        if (typeof api?.metal?.compute !== "function") return;
+        try { metalAvailable = (await api.device.getCapabilities()).metal === true; } catch {}
+        metalNote.textContent = metalAvailable ? ribbonHint : "Native Metal is unavailable on this device.";
+        updateMetalButton();
+    }
+    function choose(index) {
+        if (shapes[index] !== metal) {
+            ribbon = undefined;
+            if (metalRequest) metalRequest.cancelled = true;
+            if (metalAvailable) metalNote.textContent = ribbonHint;
+        }
+        shape = index;
+        shapes.forEach((button, i) => button.setAttribute("aria-pressed", String(shape === i)));
+        simulation?.targets();
+        play();
+        if (reduced.matches) remaining = 0;
+    }
+    async function makeRibbon(index) {
+        if (metal.disabled || metalRequest) return;
+        const request = metalRequest = {cancelled: false};
+        updateMetalButton();
+        metalNote.textContent = "Waiting for approval and the native Metal calculation...";
+        const count = simulation.count, strength = Number(force.value);
+        try {
+            // Interleave the two phases of a 3:2 Lissajous curve. One native
+            // dispatch calculates both coordinates for every particle.
+            const values = new Float32Array(count * 2);
+            for (let i = 0; i < count; i++) {
+                const t = (i + .5) * 2 * Math.PI / count;
+                values[i * 2] = 3 * t;
+                values[i * 2 + 1] = 2 * t;
+            }
+            const points = await api.metal.compute({values, steps: [
+                {op: "affine", scale: 1, bias: strength * .13},
+                {op: "sin"},
+                {op: "affine", scale: .78, bias: 0}
+            ]});
+            if (request.cancelled || !visible()) return;
+            if (!Array.isArray(points) || points.length !== values.length || !points.every(Number.isFinite))
+                throw Error("Invalid Metal result");
+            ribbon = points;
+            choose(index);
+            metalNote.textContent = "Native Metal calculated " + count.toLocaleString() +
+                " positions at Force " + strength + ". Change Force and tap again to reshape the ribbon.";
+        } catch {
+            if (!request.cancelled) metalNote.textContent = "Metal ribbon was cancelled or unavailable. Tap to try again.";
+        } finally {
+            metalRequest = undefined;
+            updateMetalButton();
+        }
+    }
+    shapes.forEach((button, index) => {
+        button.onclick = button === metal ? () => makeRibbon(index) : () => choose(index);
+    });
+    force.oninput = () => { document.querySelector("output").value = force.value; };
+    function pulse() { play(0, 0, Number(force.value) * .22); }
+    document.querySelector("#pulse").onclick = pulse;
+    document.querySelector("#reset").onclick = () => {
+        force.value = "6";
+        force.oninput();
+        choose(0);
+        remaining = 0;
+    };
+    freeze.onclick = () => {
+        frozen = !frozen;
+        freeze.textContent = frozen ? "Resume" : "Freeze";
+        previous = 0;
+        schedule();
+    };
+    field.onkeydown = event => {
+        if (event.key === " " || event.key === "Enter") {
+            event.preventDefault();
+            if (!event.repeat) pulse();
+        }
+    };
+    field.onpointerdown = event => {
+        if (!event.isPrimary || event.button !== 0) return;
+        field.setPointerCapture(event.pointerId);
+        pointer = event.pointerId;
+        scatter(event, .22);
+    };
+    field.onpointermove = event => {
+        if (pointer === event.pointerId) scatter(event, .035);
+    };
+    field.onlostpointercapture = () => { pointer = undefined; };
+    function scatter(event, power) {
+        const rect = field.getBoundingClientRect();
+        const side = Math.min(rect.width, rect.height);
+        play((2 * (event.clientX - rect.left) - rect.width) / side,
+             (2 * (event.clientY - rect.top) - rect.height) / side, Number(force.value) * power);
+    }
+
+    function visibility() {
+        if (queued) cancelAnimationFrame(queued);
+        queued = previous = 0;
+        pointer = undefined;
+        if (!visible() && metalRequest) {
+            metalRequest.cancelled = true;
+            metalNote.textContent = ribbonHint;
+        }
+        updateMetalButton();
+        if (visible()) resize();
+    }
+    function suspend() { suspended = true; visibility(); }
+    function resume() { suspended = false; visibility(); }
+    window.addEventListener("htmltoapp-suspend", suspend);
+    window.addEventListener("htmltoapp-resume", resume);
+    window.addEventListener("pagehide", suspend);
+    window.addEventListener("pageshow", resume);
+    document.addEventListener("visibilitychange", visibility);
+    new ResizeObserver(resize).observe(field);
+
+    function install(next) {
+        simulation = next;
+        simulation.targets();
+        updateMetalButton();
+        reset = true;
+        engine.textContent = (device ? "WebGPU" : "Canvas 2D") + " / " + next.count.toLocaleString() + " dots";
+        lesson.textContent = device ?
+            "A compute shader moves every dot. The next pass draws them directly from the same GPU buffer." :
+            "WebGPU is unavailable here. JavaScript moves a smaller set of dots and Canvas draws them.";
+        resize();
+    }
+    function fallback() {
+        const old = device;
+        device = null;
+        old?.destroy();
+        const replacement = canvas.cloneNode(false);
+        canvas.replaceWith(replacement);
+        canvas = replacement;
+        install(canvas2D());
+    }
+    async function start() {
+        // A capability report is a hint. Even with WebGPU present, obtaining a
+        // device, compiling the shaders or creating the context can still fail.
+        const graphics = api?.graphics;
+        let capabilities;
+        if (typeof graphics?.getCapabilities === "function") {
+            try { capabilities = await graphics.getCapabilities(); } catch {}
+        }
+        if (capabilities?.webGPU === false || !navigator.gpu) return fallback();
+        try {
+            const adapter = await navigator.gpu.requestAdapter({powerPreference: "low-power"});
+            if (!adapter) return fallback();
+            const current = device = await adapter.requestDevice();
+            function lost() { if (device === current) fallback(); }
+            current.lost.then(lost);
+            current.addEventListener("uncapturederror", lost, {once: true});
+            const next = await webGPU(current);
+            if (device === current) install(next);
+        } catch {
+            if (!simulation) fallback();
+        }
+    }
+    checkMetal();
+    start();
+})();
+</script>
+</body>
+</html>

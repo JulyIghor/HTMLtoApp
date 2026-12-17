@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="htmltoapp:platforms" content="iphone, ipad, macos">
+    <meta name="htmltoapp:fullscreen" content="true">
+    <meta name="htmltoapp:open-with" content="permissions=microphone">
+    <title>Spectrum</title>
+    <link rel="stylesheet" href="GalleryKit/spacing.css">
+    <link rel="stylesheet" href="GalleryKit/interaction.css">
+    <link rel="stylesheet" href="GalleryKit/instruments.css">
+    <script defer src="GalleryKit/capture.js"></script>
+    <script defer src="Spectrum/app.js"></script>
+</head>
+<body class="microphone">
+<main data-gallery-scroll>
+    <header>
+        <small>FIELD NOTES / MICROPHONE</small>
+        <h1>Spectrum</h1>
+        <p>See a live frequency spectrum and find the strongest tone.</p>
+    </header>
+    <p id="browser-guide">Open this project in <a href="https://htmltoapp.app/">HTML to App</a> for native features.</p>
+    <section>
+        <canvas id="spectrum" width="960" height="400" aria-label="Signal level by frequency"></canvas>
+        <div class="meters">
+            <div>Peak tone<strong id="pitch">-</strong></div>
+            <div>Level<strong id="level">-</strong></div>
+            <div>Resolution<strong id="bin">-</strong></div>
+        </div>
+    </section>
+    <div class="actions">
+        <button id="start">Start Microphone</button>
+        <button id="demo">Try sample</button>
+        <button id="stop" disabled>Stop</button>
+    </div>
+    <p id="status" role="status">Sample preview. Start for live analysis or animate the sample.</p>
+</main>
+</body>
+</html>

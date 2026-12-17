@@ -1,0 +1,238 @@
+:root {
+  color-scheme: light dark;
+  --bg: #f5f5f7;
+  --card: #ffffff;
+  --soft: #f0f0f4;
+  --text: #1d1d1f;
+  --muted: #6e6e73;
+  --line: #d2d2d7;
+  --blue: #007aff;
+  --green: #248a3d;
+  --red: #c92828;
+  --orange: #9a6700;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111113;
+    --card: #1c1c1e;
+    --soft: #2c2c2e;
+    --text: #f5f5f7;
+    --muted: #a1a1a6;
+    --line: #3a3a3c;
+    --blue: #0a84ff;
+    --green: #32d74b;
+    --red: #ff453a;
+    --orange: #ffd60a;
+  }
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font:
+    14px/1.45 -apple-system,
+    BlinkMacSystemFont,
+    "SF Pro Text",
+    "Segoe UI",
+    sans-serif;
+}
+header {
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(180deg, var(--card), var(--bg));
+}
+.header-copy,
+main {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: var(--page-inset);
+}
+.header-copy {
+  display: grid;
+  gap: var(--copy-gap);
+  /* Keep the full-width header aligned with the cards even on a wide display. */
+  padding-inline: calc(var(--page-inset) + var(--panel-inset) + 1px);
+}
+.header-copy > * {
+  margin: 0;
+}
+h1 {
+  margin: 0 0 8px;
+  font-size: 28px;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+h2 {
+  margin: 0 0 10px;
+  font-size: 18px;
+}
+h3 {
+  margin: 18px 0 8px;
+  font-size: 14px;
+}
+p {
+  margin: 0 0 10px;
+}
+code,
+pre {
+  font-family: "SF Mono", Menlo, Consolas, monospace;
+}
+pre {
+  margin: 10px 0 0;
+  padding: 12px;
+  overflow: auto;
+  max-height: 280px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  white-space: pre-wrap;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: var(--section-gap);
+}
+.card {
+  grid-column: span 6;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: var(--panel-inset);
+}
+.card.wide {
+  grid-column: span 12;
+}
+.card.third {
+  grid-column: span 4;
+}
+.hidden {
+  display: none !important;
+}
+.muted {
+  color: var(--muted);
+}
+.warning {
+  border-color: color-mix(in srgb, var(--red) 50%, var(--line));
+}
+.ok {
+  border-color: color-mix(in srgb, var(--green) 50%, var(--line));
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  padding: 4px 9px;
+  font-size: 12px;
+  background: var(--soft);
+}
+.badge.good {
+  color: var(--green);
+}
+.badge.bad {
+  color: var(--red);
+}
+.badge.warn {
+  color: var(--orange);
+}
+.row {
+  display: grid;
+  grid-template-columns: 230px 1fr;
+  gap: 8px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+}
+.row:last-child {
+  border-bottom: 0;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+button,
+input,
+textarea {
+  font: inherit;
+}
+button {
+  appearance: none;
+  border: 1px solid var(--muted);
+  border-radius: 10px;
+  background: var(--soft);
+  color: var(--text);
+  padding: 8px 11px;
+  cursor: pointer;
+}
+button.primary {
+  background: #075eb8;
+  border-color: var(--muted);
+  color: white;
+}
+button:enabled:hover { box-shadow: inset 0 0 0 1px currentColor; }
+button:enabled:active { box-shadow: inset 0 0 0 2px currentColor; }
+button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+input,
+textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--soft);
+  color: var(--text);
+  padding: 9px 10px;
+}
+textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+ol {
+  margin: 0;
+  padding-left: 20px;
+}
+li {
+  margin: 6px 0;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th,
+td {
+  text-align: left;
+  vertical-align: top;
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--line);
+}
+th {
+  color: var(--muted);
+  background: var(--soft);
+}
+#itemsBody td { vertical-align: middle; overflow-wrap: anywhere; }
+.file-row { cursor: pointer; }
+#itemsBody button { max-width: 100%; text-align: start; overflow-wrap: anywhere; }
+#itemsBody button[aria-pressed="true"] { background: #075eb8; color: white; }
+tr:last-child td {
+  border-bottom: 0;
+}
+.callout {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--soft);
+  padding: 12px;
+}
+@media (max-width: 900px) {
+  .card,
+  .card.third {
+    grid-column: span 12;
+  }
+  .row {
+    grid-template-columns: 1fr;
+  }
+}

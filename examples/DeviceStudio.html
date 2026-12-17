@@ -2,15 +2,31 @@
 <html lang="en" data-theme="play">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="htmltoapp:platforms" content="iphone, ipad" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="htmltoapp:platforms" content="iphone, ipad, macos" />
+    <meta name="htmltoapp:fullscreen" content="true" />
     <title>Device Studio</title>
     <link rel="stylesheet" href="GalleryKit/spacing.css" />
     <link rel="stylesheet" href="GalleryKit/lesson.css" />
     <link rel="stylesheet" href="GalleryKit/interaction.css" />
     <style>
+      body * { -webkit-user-select: none; user-select: none; }
       button {
         min-height: 44px;
+        white-space: normal;
+      }
+      .panel {
+        grid-auto-rows: max-content;
+      }
+      /* Keep the readings usable in a narrow split pane. */
+      @media (max-width: 16rem), (max-width: 34rem) and (max-height: 26rem) {
+        .instrument main {
+          grid-template-columns: minmax(0, 1fr);
+          grid-template-rows: auto minmax(0, 1fr);
+        }
+        header p { display: none; }
+        h1 { font-size: 1.3rem; }
+        .panel { overflow-wrap: anywhere; }
       }
       #size,
       #hinge {
@@ -27,7 +43,7 @@
       }
     </style>
   </head>
-  <body>
+  <body class="instrument">
     <main>
       <header>
         <p class="kicker">Device workshop</p>
@@ -37,24 +53,31 @@
           tap.
         </p>
       </header>
-      <section class="panel stack" aria-label="Controls">
+      <section class="panel stack" aria-label="Controls" data-gallery-scroll>
         <dl>
           <dt>Device</dt>
           <dd id="platform">Waiting</dd>
+          <dt id="focus-title" hidden>Input focus</dt>
+          <dd id="focus" hidden></dd>
           <dt>Player size</dt>
           <dd id="size">Waiting</dd>
           <dt>Hinge</dt>
           <dd id="hinge">Waiting</dd>
           <dt>Reserved areas</dt>
           <dd id="regions">Waiting</dd>
+          <dt id="power-title" hidden>Power and Focus</dt>
+          <dd id="power" hidden>Checking...</dd>
         </dl>
         <button id="tap" disabled>Try a Haptic Tap</button>
+        <button id="listen" hidden>Test a Controller</button>
+        <p id="pad" hidden></p>
+        <button id="pulse" hidden>Try Rumble</button>
         <button id="fullscreen" hidden>Enter Full Screen</button>
         <p id="status" role="status">Checking this device...</p>
-        <p id="browser" hidden>
+        <p id="browser-guide" hidden>
           Open this project in
           <a href="https://htmltoapp.app">HTML to App</a>
-          on iPhone or iPad to use device features.
+          on iPhone, iPad or Mac to use device features.
         </p>
       </section>
     </main>
@@ -67,26 +90,101 @@
         // A regular browser can render this page but cannot supply native device readings.
         const inPlayer = typeof api?.device?.getInfo === "function";
         const inHost = inPlayer || typeof api?.consumeLaunchItems === "function";
-        document.querySelector("#browser").hidden = inHost;
+        document.querySelector("#browser-guide").hidden = inHost;
         if (!inPlayer) {
           for (const value of document.querySelectorAll("dd"))
             value.textContent = "Unavailable";
           say(
             inHost
-              ? "Device readings need the iPhone or iPad player."
+              ? "Update HTML to App to see device readings."
               : "Native device features are not available in this browser."
           );
           return;
         }
         const tap = document.querySelector("#tap");
         const size = document.querySelector("#size");
+        // Listen for changes instead of waking the page on a timer. The
+        // Focus filter describes your preference for this project only.
+        if (api.device.isFocused) {
+          const focus = document.querySelector("#focus");
+          const showFocus = active => {
+            document.querySelector("#focus-title").hidden = focus.hidden = false;
+            focus.textContent = active ? "Focused" : "Not focused";
+          };
+          window.addEventListener("htmltoapp-focuschange", e => showFocus(e.detail.focused));
+          api.device.isFocused().then(showFocus).catch(() => {});
+        }
+        if (api.system) {
+          const power = document.querySelector("#power");
+          document.querySelector("#power-title").hidden = power.hidden = false;
+          function showPower(state) {
+            const readings = [state.batteryState];
+            if (state.batteryLevel !== null) readings.unshift(Math.round(state.batteryLevel * 100) + "%");
+            if (state.lowPowerMode) readings.push("Low Power Mode");
+            if (state.focusFilter) readings.push("Project mode " + state.focusFilter);
+            power.textContent = readings.join(" / ");
+          }
+          const monitor = () => api.system.start().then(showPower).catch(() => {
+            power.textContent = "Reading unavailable";
+          });
+          window.addEventListener("htmltoapp-systemchange", e => showPower(e.detail));
+          window.addEventListener("htmltoapp-focuschange", e => { if (e.detail.focused) monitor(); });
+          window.addEventListener("htmltoapp-resume", monitor);
+          monitor();
+        }
+
+        if (api.gamepad) {
+          const listen = document.querySelector("#listen");
+          const pulse = document.querySelector("#pulse");
+          const pad = document.querySelector("#pad");
+          listen.hidden = false;
+          let listening = false, controller = null;
+          function showPad(state) {
+            controller = state.controllers[0];
+            pulse.hidden = !controller?.rumble;
+            pad.hidden = false;
+            if (!controller) {
+              pad.textContent = "Pair a controller in Settings and press a button.";
+              return;
+            }
+            const held = Object.keys(controller.buttons).filter(key => controller.buttons[key]);
+            const axis = [controller.leftX, controller.leftY].map(n => n.toFixed(2));
+            pad.textContent = "Left stick " + axis.join(", ") + " / " + (held.join(" + ") || "No buttons held");
+          }
+          function reset() {
+            listening = false;
+            controller = null;
+            listen.textContent = "Test a Controller";
+            pulse.hidden = pad.hidden = true;
+          }
+          listen.onclick = async () => {
+            try {
+              if (listening) {
+                await api.gamepad.stop();
+                reset();
+              } else {
+                const state = await api.gamepad.start({ deadzone: 0.15 });
+                listening = true;
+                listen.textContent = "Stop Controller Test";
+                showPad(state);
+              }
+            } catch (error) { reset(); say(String(error)); }
+          };
+          // One short pulse directly from a tap needs no session-wide grant.
+          pulse.onclick = () => {
+            if (controller) api.gamepad.rumble(controller.id, { durationMs: 120 }).catch(e => say(String(e)));
+          };
+          window.addEventListener("htmltoapp-gamepad", e => { if (listening) showPad(e.detail); });
+          window.addEventListener("htmltoapp-focuschange", e => { if (!e.detail.focused) reset(); });
+          window.addEventListener("htmltoapp-suspend", reset);
+        }
         const screenButton = document.querySelector("#fullscreen");
         const screen = api.fullscreen;
-        if (
+        const hasScreenControls =
           typeof screen?.enter === "function" &&
           typeof screen.exit === "function" &&
-          typeof screen.getState === "function"
-        ) {
+          typeof screen.getState === "function";
+        if (hasScreenControls) {
           let active = false;
           function showFullscreen(value) {
             active = value;
@@ -98,10 +196,7 @@
           );
           screen
             .getState()
-            .then(value => {
-              showFullscreen(value);
-              screenButton.hidden = false;
-            })
+            .then(showFullscreen)
             .catch(error => say(error.message || String(error)));
           screenButton.onclick = async () => {
             screenButton.disabled = true;
@@ -124,6 +219,8 @@
             (sizeClass ? " · " + sizeClass : "");
         }
         function render(info) {
+          // In split screen the divider controls both panes together.
+          screenButton.hidden = !hasScreenControls || info.capabilities?.fullscreen === false;
           document.querySelector("#platform").textContent =
             info.platform + " · " + info.osVersion + (info.isSimulator ? " · Simulator" : "");
           useViewport = !Number.isFinite(info.width) || !Number.isFinite(info.height);

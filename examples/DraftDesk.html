@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="htmltoapp:platforms" content="iphone, ipad, macos">
+    <meta name="htmltoapp:fullscreen" content="true">
+    <title>Draft Desk</title>
+    <link rel="stylesheet" href="GalleryKit/spacing.css">
+    <link rel="stylesheet" href="GalleryKit/interaction.css">
+    <link rel="stylesheet" href="GalleryKit/studio.css">
+    <script defer src="GalleryKit/studio.js"></script>
+    <script defer src="DraftDesk/app.js"></script>
+</head>
+<body data-tool="draft">
+<main data-gallery-scroll>
+    <header>
+        <small>APPLE INTELLIGENCE / SPEECH</small>
+        <h1>Draft Desk</h1>
+        <p>Turn rough notes into a brief, then hear how it sounds.</p>
+    </header>
+    <p id="browser-guide">Open in <a href="https://htmltoapp.app/">HTML to App</a> to use the native features.</p>
+    <p id="status" role="status">Checking device capabilities...</p>
+    <div class="work">
+        <fieldset class="panel" aria-label="Notes">
+            <label>Original
+                <textarea id="draft" rows="6">The neighborhood print fair is on Saturday at noon. We have two tables by the entrance. Maya will bring the postcards. Alex needs to print new price tags by Friday and pick up tape on the way.</textarea>
+            </label>
+            <p id="count"></p>
+            <label>Writing task
+                <select id="task">
+                    <option value="summarize">Summarize</option>
+                    <option value="extract">Extract action items</option>
+                    <option value="concise">Make shorter</option>
+                    <option value="friendly">Make friendlier</option>
+                    <option value="professional">Make professional</option>
+                </select>
+            </label>
+            <button class="primary" id="generate" disabled>Generate on device</button>
+            <p id="availability"></p>
+        </fieldset>
+        <fieldset class="panel" aria-label="Proofreading">
+            <h2>Read aloud</h2>
+            <pre id="review" data-copyable></pre>
+            <label>Voice
+                <select id="voice"><option value="">System voice</option></select>
+            </label>
+            <label>Speed
+                <input id="speed" type="range" min="0.2" max="0.8" value="0.5" step="0.05">
+            </label>
+            <div class="actions">
+                <button id="read" class="primary" disabled>Read original</button>
+                <button id="pause" disabled>Pause</button>
+                <button id="stop" disabled>Stop</button>
+            </div>
+            <p id="playback">Checking voices...</p>
+        </fieldset>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,106 @@
+:root {
+    color-scheme: light dark;
+    --page: #f2ecdf; --paper: #fffaf0; --ink: #282a2b; --mute: #595e60;
+    --line: #d8d0bd; --cross: #a33e25; --ring: #096962; --win: #ede2a8;
+    font: 100%/1.45 system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        --page: #202927; --paper: #283331; --ink: #fff5dc; --mute: #ced2c4;
+        --line: #5c6a5f; --cross: #ffa285; --ring: #8edace; --win: #525337;
+    }
+}
+* { box-sizing: border-box; }
+body {
+    margin: 0; background: var(--page); color: var(--ink);
+    height: 100%; overflow: hidden; overflow: clip; overscroll-behavior: none;
+    container-type: size;
+    padding: max(var(--page-inset), env(safe-area-inset-top)) max(var(--page-inset), env(safe-area-inset-right))
+             max(var(--page-inset), env(safe-area-inset-bottom)) max(var(--page-inset), env(safe-area-inset-left));
+}
+body, body * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+/* Center in the visible player, inside its safe area. Only the help sheet scrolls. */
+main {
+    width: 100%; height: 100%; min-height: 0; text-align: center;
+    display: grid; justify-items: center; align-items: center; gap: var(--group-gap);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    --rails: 0;
+}
+main > header, .guide { min-width: 0; width: 100%; max-width: 48ch; }
+main > header { align-self: end; }
+.guide { align-self: start; overflow-y: auto; overscroll-behavior: contain; max-height: 36vh; }
+p { margin: .35rem 0; }
+.eyebrow, #round { font-size: .76rem; font-weight: 700; text-transform: uppercase; letter-spacing: .10em; }
+h1 { margin: 0; font: 700 clamp(2.4rem, 8vw, 3.6rem)/1.04 Georgia, serif; letter-spacing: -.045em; }
+header p, #notice, #last, #round { color: var(--mute); }
+.play-area { width: 100%; height: 100%; min-width: 0; min-height: 0; display: grid; place-items: center; container-type: size; }
+.scorecard {
+    width: min(100%, var(--fallback-side, 55vmin)); width: min(100cqw, 100cqh);
+    aspect-ratio: 1; min-width: 0;
+    background: var(--paper); border: 1px solid var(--line); border-radius: 1rem; padding: clamp(6px, 1vw, 14px);
+}
+.score, .kicker { display: flex; align-items: center; justify-content: center; gap: .65rem; flex-wrap: wrap; }
+.score { margin-top: .4rem; }
+#turn { font: 700 1.4rem Georgia, serif; }
+.board { position: relative; width: 100%; aspect-ratio: 1; }
+/* Grid sizes the board. The Retina bitmap must never set the layout it measures. */
+canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+#squares { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3,1fr); grid-template-rows: repeat(3,1fr); }
+.board, .square { touch-action: none; }
+.square { cursor: pointer; border: 0; margin: 3px; border-radius: .5rem; background: transparent; }
+.square[aria-disabled="true"] { cursor: default; }
+button:focus-visible, summary:focus-visible, .square.pad-focus { outline: 3px solid var(--ring); outline-offset: -3px; }
+.kicker { font-size: .92rem; }
+#next { min-height: 2.5rem; border: 0; border-radius: .6rem; padding: .4rem .9rem; font: inherit; font-weight: 650; background: var(--ink); color: var(--paper); cursor: pointer; }
+#notice, #browser-guide, #help { font-size: .9rem; }
+#notice:empty { display: none; }
+#help, dialog button { font: inherit; color: var(--ring); background: var(--paper); border: 1px solid var(--line);
+    border-radius: .55rem; padding: .35rem .7rem; cursor: pointer; }
+#help { margin-top: .35rem; }
+dialog { width: min(30rem, 88%); max-height: 80%; padding: 1rem; color: var(--ink); background: var(--paper);
+    border: 1px solid var(--line); border-radius: 1rem; text-align: start; }
+dialog[open] { display: flex; flex-direction: column; gap: .6rem; }
+dialog:not([open]) { display: none; }
+dialog.fallback[open] { position: fixed; inset: 0; height: max-content; margin: auto; z-index: 3; }
+dialog::backdrop { background: rgb(0 0 0 / .45); }
+dialog header { display: flex; gap: .6rem; align-items: center; justify-content: space-between; }
+dialog h2 { margin: 0; font-size: 1.1rem; }
+.instructions-copy { overflow-y: auto; overscroll-behavior: contain; }
+.instructions-copy p { margin: 0 0 .6rem; }
+[hidden] { display: none !important; }
+/* In landscape the notes move into equal side rails. The board stays centered
+   on the screen and can now occupy its full usable height. */
+@media (min-width: 30rem) and (min-aspect-ratio: 6/5) {
+    main { --rails: 1; --rail: clamp(100px, 12vw, 128px);
+        grid-template-columns: minmax(0,1fr) minmax(0, 3fr) minmax(0,1fr);
+        grid-template-columns: minmax(0,1fr) min(100cqh, calc(100% - 2 * (var(--rail) + var(--group-gap)))) minmax(0,1fr);
+        grid-template-rows: minmax(0,1fr); }
+    main > header, .guide { align-self: center; }
+    main > header { container-type: inline-size; }
+    h1 { font-size: 2rem; font-size: clamp(1.6rem, 17cqi, 3.6rem); }
+    .score { flex-direction: column; }
+    .guide { max-height: 100%; overflow-wrap: anywhere; }
+}
+/* The normal iPhone player keeps its navigation and tab bars in landscape.
+   On that shorter surface keep the round and all nine squares above the tab bar. */
+@media (min-width: 30rem) and (min-aspect-ratio: 6/5) and (max-height: 24rem) {
+    header > .eyebrow { display: none; }
+    .score { gap: .2rem; }
+}
+@media (min-width: 30rem) and (min-aspect-ratio: 6/5) and (max-height: 18rem) {
+    header > p { display: none; }
+}
+/* On a compact phone the game matters more than its decorative strapline. */
+@media (max-width: 38rem) and (max-height: 43rem) {
+    .eyebrow, header > p { display: none; }
+    h1 { font-size: 2.1rem; }
+    #help { margin-top: .25rem; }
+}
+/* A square tablet window has room for the score beside the title, not the board. */
+@media (min-width: 38rem) and (min-aspect-ratio: 4/5) and (max-aspect-ratio: 119/100) {
+    main > header { max-width: 100%; display: flex; flex-wrap: wrap; gap: var(--group-gap); justify-content: center; align-items: baseline; }
+    header > p { display: none; }
+    h1 { font-size: 2.45rem; }
+    .score { margin: 0; }
+    .guide { max-width: 62ch; }
+}

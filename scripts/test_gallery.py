@@ -1,5 +1,6 @@
 """Offline regression checks for the public documentation and project downloads."""
 
+import json
 import re
 import unittest
 from pathlib import PurePosixPath
@@ -43,12 +44,36 @@ class PublicGalleryTests(unittest.TestCase):
                 self.assertIsNone(package.testzip())
                 self.assertEqual(len(package.namelist()), len(set(package.namelist())))
                 self.assertTrue(package.read("ProjectIcon.png").startswith(b"\x89PNG\r\n\x1a\n"))
+                self.assertIn(row["sourceLesson"], package.read("README.md").decode("utf-8"))
+                self.assertTrue({"LICENSE", f"{stem}/LICENSE.txt"}.intersection(package.namelist()))
                 for member, source in gallery.project_files(row).items():
                     self.assertEqual(package.read(member), gallery.read_file(gallery.EXAMPLES, source), member)
                 for name in package.namelist():
                     self.assertFalse(PurePosixPath(name).is_absolute())
                     self.assertNotIn("..", PurePosixPath(name).parts)
                     self.assertNotIn("\\", name)
+
+    def test_companions_are_installed_beside_the_entry_page(self):
+        for row in gallery.read_catalog(gallery.EXAMPLES, False):
+            stem = PurePosixPath(row["file"]).stem
+            companions = list(row.get("widgetFiles", []))
+            companions.extend(f"{kind}.js" for kind in ("watch", "control", "share") if row.get(kind))
+            if not companions:
+                continue
+            with self.subTest(project=stem), ZipFile(gallery.DOWNLOADS / (stem + ".htmltoapp")) as package:
+                for name in companions:
+                    source = f"{stem}/{name}"
+                    self.assertNotIn(source, package.namelist())
+                    self.assertEqual(package.read(name), gallery.read_file(gallery.EXAMPLES, source))
+                if "widget-assets.json" in companions:
+                    for image in json.loads(package.read("widget-assets.json")):
+                        self.assertIn(image, companions)
+                        self.assertTrue(package.read(image))
+
+    def test_widget_files_cannot_escape_or_replace_other_members(self):
+        for names in (["../widget.js"], ["index.html"], ["widget.js", "widget.js"]):
+            with self.subTest(names=names), self.assertRaises(ValueError):
+                gallery.project_files({"file": "Example.html", "widgetFiles": names})
 
     def test_platform_groups_ignore_comments_and_body_text(self):
         mobile_tag = b'<meta name="htmltoapp:platforms" content="iphone, ipad">'

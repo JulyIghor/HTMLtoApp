@@ -1,6 +1,6 @@
 # Maintaining the gallery
 
-The public examples mirror selected projects from the released Mac and mobile galleries. Keep native app code, internal demos, personal files and build artifacts out of this repository. `MAC_GALLERY` and `MOBILE_LESSONS` in `scripts/gallery.py` are explicit publication lists. A project that ships on both platforms has one public source and one download.
+The public examples mirror both released galleries. Keep native app code, internal demos, personal files and build artifacts out of this repository. Before publishing a release, compare both catalogs with the explicit publication lists in `scripts/gallery.py`. Put every Mac example in `MAC_GALLERY` and only mobile exclusives in `MOBILE_LESSONS`. A project that ships on both platforms has one public source and one download.
 
 To verify a checkout, run the following from its root. No network or third-party Python packages are needed.
 
@@ -16,7 +16,9 @@ python3 scripts/gallery.py --upstream "/Applications/HTML to App.app/Contents/Re
 python3 scripts/gallery.py --upstream "/Applications/HTML to App.app/Contents/Resources/Examples" --mobile-upstream "/path/to/iOS/HTML to App.app/Examples"
 ```
 
-The second command is read-only. It compares entry pages, icons and declared resources against the releases, checks the downloads, and confirms that shared examples agree byte for byte across both products. The index groups projects by the `htmltoapp:platforms` declaration in the actual HTML head. Unlisted resources are not copied. Unexpected files are reported, not deleted.
+The second command is read-only. It compares entry pages, icons and declared resources against the releases, checks the downloads, and confirms that shared files agree byte for byte across both products. The iOS build adds `mobileTopics` to the shared catalog entries' `topics`. The verifier accounts for that difference. The index groups projects by the `htmltoapp:platforms` declaration in the HTML head.
+
+Keep companion scripts and widget artwork in the example's source folder. The generator installs the declared `widgetFiles`, `watch.js`, `control.js` and `share.js` beside `index.html` in the download. Other resources retain their relative paths. Unlisted resources are not copied. Unexpected files are reported, not deleted.
 
 To sync one example from a tested gallery without picking up unrelated work, use its filename without the extension.
 

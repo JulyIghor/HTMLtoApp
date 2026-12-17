@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="htmltoapp:platforms" content="iphone, ipad, macos">
+    <meta name="htmltoapp:fullscreen" content="true">
+    <meta name="htmltoapp:open-with" content="permissions=camera">
+    <title>Light Lab</title>
+    <link rel="stylesheet" href="GalleryKit/spacing.css">
+    <link rel="stylesheet" href="GalleryKit/interaction.css">
+    <link rel="stylesheet" href="GalleryKit/instruments.css">
+    <script defer src="GalleryKit/capture.js"></script>
+    <script defer src="LightLab/app.js"></script>
+</head>
+<body class="camera">
+<main data-gallery-scroll>
+    <header>
+        <small>FIELD NOTES / CAMERA</small>
+        <h1>Light Lab</h1>
+        <p>Measure light, color and motion in live video without saving a frame.</p>
+    </header>
+    <p id="browser-guide">Open this project in <a href="https://htmltoapp.app/">HTML to App</a> for native features.</p>
+    <section>
+        <video id="live" muted playsinline hidden></video>
+        <canvas id="sample" width="640" height="320" aria-label="Sample light and motion"></canvas>
+        <div class="meters">
+            <div>Brightness<strong id="light">-</strong></div>
+            <div>Motion<strong id="motion">-</strong></div>
+            <div>Mean color<strong id="color">-</strong></div>
+        </div>
+    </section>
+    <div class="actions">
+        <button id="start">Start Camera</button>
+        <button id="demo">Try sample</button>
+        <button id="stop" disabled>Stop</button>
+        <button id="record" hidden>Record video with sound</button>
+    </div>
+    <p id="status" role="status">Sample preview. Start for live analysis or animate the sample.</p>
+</main>
+</body>
+</html>

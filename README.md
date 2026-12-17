@@ -1,88 +1,92 @@
 # HTML to App examples
 
-[HTML to App](https://htmltoapp.app/) lets you open, edit and run local HTML projects on Mac, iPhone and iPad. On Mac you can also export a project as a standalone sandboxed app. This repository contains the editable web source and ready-to-import downloads for public examples from **HTML to App 1.2.1**. It does not contain the native apps or launcher source.
+Build a tool or game in HTML, CSS and JavaScript. Run it inside [HTML to App](https://htmltoapp.app/) on iPhone, iPad or Mac. On Mac you can also export a standalone sandboxed app. The native JavaScript bridge lets your project do things that opening `index.html` in a browser can't, like add a Control Center button or put a live countdown in the Dock.
 
-[Mobile gallery](examples/README.md#iphone-and-ipad) | [Cross-platform gallery](examples/README.md#mac-iphone-and-ipad) | [Mac gallery](examples/README.md#mac)
+**[Browse all 55 projects from HTML to App 1.6.0](examples/README.md)**
 
-One App Store purchase includes [iPhone and iPad](https://apps.apple.com/app/apple-store/id6796812125?pt=127627850&ct=github&mt=8&platform=ios) and [Mac](https://apps.apple.com/app/apple-store/id6796812125?pt=127627850&ct=github&mt=8&platform=mac). The mobile player requires iOS or iPadOS 17 or later. The Mac app requires macOS 12 or later. [Setapp](https://setapp.com/apps/html-to-app) provides a separate Mac edition.
+[15 for iPhone and iPad](examples/README.md#iphone-and-ipad) | [21 for all three platforms](examples/README.md#mac-iphone-and-ipad) | [19 for Mac](examples/README.md#mac)
 
-## Play Marble Maze on iPhone or iPad
+This repository contains the editable examples, not the native app or launcher. One App Store purchase includes [iPhone and iPad](https://apps.apple.com/app/apple-store/id6796812125?pt=127627850&ct=github&mt=8&platform=ios) and [Mac](https://apps.apple.com/app/apple-store/id6796812125?pt=127627850&ct=github&mt=8&platform=mac). The apps require iOS or iPadOS 17 or later, or macOS 12 or later. [Setapp](https://setapp.com/apps/html-to-app) offers a separate Mac edition.
 
-1. [Download Marble Maze](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/MarbleMaze.htmltoapp) to Files. In HTML to App, open **Projects > Import Project** and pick the download. The game opens in the player.
-2. Hold the arrows to roll the marble to the green flag. On a device with an accelerometer, choose **Use tilt** to steer by moving the device instead. The arrows still work if you decline motion access.
-3. To change a level, open your copy in **Projects**, edit [MarbleMaze/levels.js](examples/MarbleMaze/levels.js), save, and choose **Run**. **Pin Project** adds a shortcut inside HTML to App. **Export** saves the editable source as a new `.htmltoapp` package, not as a separately installed iOS app.
+## Try a project in a minute
 
-Prefer to start inside the app? Open **Gallery**, tap **Marble Maze**, then **Run**. This creates a local copy and leaves the gallery original unchanged. The [iPhone and iPad guide](https://htmltoapp.app/documentation/iphone-ipad/) walks through editing, pinning and sharing.
+1. [Download Vision Desk](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/VisionDesk.htmltoapp). Open the `.htmltoapp` file from Files or Finder. You can also choose **Import Project** in HTML to App.
+2. In **Set Up Project**, agree to copy the project to **Projects**. You can pin it or run it after setup. The downloaded file stays unchanged.
+3. Run your copy. Select **Read text** and choose **Analyze** to scan the sample ferry ticket on your device. Switch to **Read QR codes and barcodes** and analyze the same ticket again.
+4. In [VisionDesk/app.js](examples/VisionDesk/app.js), change the gate letter in `ticket`. Save, run and scan again. Did the QR code change too?
 
-## Try Field Guide on your Mac
+Every download includes a lesson in `README.md`. To start with a game instead, [download Marble Maze](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/MarbleMaze.htmltoapp) on iPhone or iPad. Try the arrows, tilt or a controller, then edit [levels.js](examples/MarbleMaze/levels.js).
 
-1. With HTML to App installed, [download Field Guide](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/FieldGuide.htmltoapp) and double-click the file in Finder. This opens the converter. It does not run the project or add it to your library.
-2. Choose **Export with Defaults**, or **Customize** to review the name, icon and permissions first. Field Guide needs no optional permissions. Save the app and open it.
-3. Search for `blue`. You should see the Great Blue Heron and Belted Kingfisher. The search runs against the included JSON and SVG files, without an HTTP server or an internet connection.
+## Pick a feature to explore
 
-To edit the download, use **File > Import Project**. Change a field mark in [FieldGuide/birds.json](examples/FieldGuide/birds.json), save and choose **Run**. In the Mac gallery, **Try Example** previews the original without creating a project and **Create Project** gives you your own editable copy. The same Field Guide download also runs on iPhone and iPad.
+The links below open source files. Use the [gallery index](examples/README.md) to download the whole project, including the icon, shared helpers and sample data.
 
-## Start with an idea instead of a project
+### Mac, iPhone and iPad
 
-The [vibe coding guide](https://htmltoapp.app/vibe-coding/) shows how to make a tool in an ordinary AI chat, including free Claude without Claude Code. Tell the chat which devices to target. You can import a compatible project on your phone or send it to your Mac. No Xcode, Terminal or local coding agent is required.
-
-Give the chat the [complete project-authoring guide](https://htmltoapp.app/documentation/agents.md) and ask for an editable `.htmltoapp` file, not an executable. For example, ask for an offline sketchbook for iPhone and iPad that can save a drawing as a PNG. Use sample data in prompts because anything you send to the chat is shared with that provider.
-
-For a Mac example, [download Aquarium Launchpad](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/AquariumLaunchpad.htmltoapp). Search for an installed app by name and click its fish to launch it. Enable **List Installed Apps** and **Open Installed Apps** to use your own apps. The [HTML](examples/AquariumLaunchpad.html) and [commented scripts and artwork](examples/AquariumLaunchpad/) show how it works, including the swimming fish in the Dock.
-
-## Pick an example by what you want to learn
-
-| If you want to | Start here | Try this |
-| --- | --- | --- |
-| Draw with touch | [Flipbook Studio](examples/FlipbookStudio.html) on iPhone or iPad | Draw two frames, play them, and save a PNG strip. |
-| Use motion or the flashlight | [Pocket Level](examples/PocketLevel.html) or [Pocket Light](examples/PocketLight.html) on iPhone or iPad | Set a reference angle, or adjust the rear LED on supported hardware. Pocket Level also has practice sliders. |
-| Adapt to a changing screen | [Device Studio](examples/DeviceStudio.html) or [Foldout Recipe Stand](examples/FoldoutRecipeStand.html) on iPhone or iPad | Rotate or resize the player. A supported folding screen can also report a hinge or reserved regions. |
-| Work with your own files | [CSV Cleaner](examples/CSVCleaner.html) or [Contact Sheet](examples/ContactSheet.html) | Clean a sample CSV without changing the original, or turn pictures into a labeled PNG. |
-| Build a document editor | [Text Editor](examples/TextEditor.html) | Drop a disposable text file and use Save to write back to that specific file. |
-| Put a tool in the menu bar | [Menu Bar Controls](examples/MenuBarControls.html) | Export it, choose **Show Dock icon**, then click the icon to see a reopen event in the log. Hide the icon again without hiding the window. |
-| Draw in the Dock | [Desk Clock](examples/DeskClock.html) or [Focus Dial](examples/FocusDial.html) | Export with a visible Dock icon to see the clock face or remaining minutes and seconds update there. |
-| Work across displays | [Edge Shelf](examples/EdgeShelf.html) or [Screen Ruler](examples/ScreenRuler.html) | Pin a shelf to a display edge or position a shaped ruler without covering the area you want to measure. |
-| Use local media or the camera | [Video Player](examples/VideoPlayer.html) or [Camera Viewer](examples/CameraViewer.html) | Open a movie from Finder or capture a still after granting camera access. |
-
-The links in this table show the HTML source. Use the [gallery download index](examples/README.md) for complete projects with their icons, stylesheets, scripts and sample files.
-
-## Bring your own project
-
-A `.htmltoapp` file can be a self-contained UTF-8 HTML document or a ZIP with `index.html` and its local assets. The downloads here use ZIP so the source, icon, and sample files travel together. They contain no native executable.
-
-- **Convert without a project.** Use **Convert HTML to App** in the main window, or select a file or folder in Finder and choose **Services > Convert HTML to App**. Choose the whole folder if the entry page uses neighboring files.
-- **Edit and preview.** On Mac, add a folder containing `index.html` or import a package. On iPhone and iPad, import an editable copy from Files. Both editors highlight HTML, CSS and JavaScript and offer **Format Code**. Both let you change the project icon and pin frequently used projects. Relative ES module imports and local JSON fetches work without a development server.
-- **Check or debug on Mac.** **Checks** shows project diagnostics and **Run Log** shows console messages. Review included files and requested permissions before export. Select **Enable Developer Mode** during export for a searchable JavaScript console and failed resource loads in the standalone app. On macOS 13.3 or later you can also attach Safari Web Inspector from Safari's **Develop** menu.
-- **Embed or link.** Embed a snapshot to keep web files inside the exported app. Link a source folder to load its current contents after a reload or relaunch. A portable `.htmltoapp` document always exports with embedded files.
-- **Share and update.** Use **Project > Share Project** on Mac or **Export** in a mobile project's file list. Share the resulting file through AirDrop or Files. A package carries source and artwork, not saved records, pins or permission grants. There is no automatic sync. On mobile, reimporting makes an independent copy with its own saved data. On Mac, Preview and exports have separate stores. When replacing a recognized export you can keep its data, create a fresh copy, or confirm a reset.
-
-## Which features work where?
-
-Projects declare their targets with `htmltoapp:platforms` in the head of `index.html`. See [Field Guide](examples/FieldGuide.html) for a project targeting `macos, iphone, ipad`. A declaration does not grant permission or make a missing device feature available.
-
-The iPhone and iPad player loads local assets in system WebKit. It supports file picking, project fullscreen, device and layout information, and, on supported hardware, the flashlight, motion sensors and haptics. Listen for layout changes and check device capabilities before offering a hardware action. Remote page navigation and resources, live camera or microphone capture, installed-app launching, the macOS Dock and independent desktop windows are not available there. See the [mobile bridge and its limits](https://htmltoapp.app/documentation/iphone-ipad/).
-
-On Mac, these examples demonstrate the desktop bridge.
-
-| Capability | What to expect |
+| Try this | Read the source |
 | --- | --- |
-| Windows and displays | Preview and exports can open independent windows and floating panels on selected displays. Each can load its own local page and exchange messages with the others. Edge Shelf demonstrates independently clickable panels. Projects can also query the Dock's display and edge. |
-| Dock and menu bar | Try menu bar controls in Preview. Set `htmltoapp:dock-visible` to `false` to start without flashing a Dock icon. An export can change its Dock visibility while the window stays open. Hiding its only window does not quit it. Reopen it from Finder or its visible Dock icon. Test live artwork and reopen events in an export. |
-| Finder and files | An exported viewer or editor can receive compatible files and folders from Finder or its Dock icon. The bridge uses scoped opened items. Writing back requires Editor access to the item, while saving a new copy can use an ordinary download and save panel. |
-| Installed apps | Listing apps and opening them are separate permissions. An allowed project can request icons for its list. Launching an app needs a user action and is subject to the user's confirmation choice. |
-| Camera, microphone and location | Mac App Store Preview does not request these. Enable what you need on export and ask on a user action. Setapp Preview can request capabilities it advertises. Neither project metadata nor export settings grant macOS consent. |
-| Notifications and badges | The gallery example leaves the builder's notification settings and Dock badge alone in Preview. Try notifications and badges in the exported app under its own identity. |
+| Search for `blue` to find two birds in a local JSON file. | [Field Guide](examples/FieldGuide/app.js) and [birds.json](examples/FieldGuide/birds.json) |
+| Record sightings in SQLite or save private notes and read text from ZIP archives. | [Field Ledger](examples/FieldLedger.html) and [Pocket Notes](examples/PocketNotes/app.js) |
+| Compare an offline sample with an approved HTTPS request. Streaming and WebSocket examples need the mobile player. | [Live Wire](examples/LiveWire.html) |
+| Analyze camera frames, graph microphone input or measure the distance between two locations. | [Light Lab](examples/LightLab/app.js), [Spectrum](examples/Spectrum/app.js) and [Waypoints](examples/Waypoints/app.js) |
+| Run a bundled Core ML model, transcribe a clip or read a draft aloud. On supported devices, summarize it with Apple Intelligence. | [Print Quote](examples/PrintQuote/app.js), [Sound Journal](examples/SoundJournal/app.js) and [Draft Desk](examples/DraftDesk/app.js) |
+| Read a calendar with sample dates or approved events. Take turns at tic-tac-toe from a widget. | [Yearbook](examples/Yearbook/app.js) and [XO Relay](examples/XORelay/widget.js) |
+| See how a Canvas fallback works when WebGPU is unavailable. | [Particle Lab](examples/ParticleLab.html) |
 
-The [JavaScript bridge reference](https://htmltoapp.app/documentation/bridge/) gives the method signatures, events, permission checks and Preview differences. The [package guide](https://htmltoapp.app/documentation/authoring/) covers metadata, icons and file layout. Returning to an old export? Re-export from the current builder to get its newer launcher.
+**Connect two projects.** Pin [Shopping List](examples/ShoppingList.html) and [Grocery Budget](examples/GroceryBudget.html). On iPhone or iPad, open the pair in split screen and choose **Connect Projects** from the divider. On Mac, use **Project > Connect Projects** to open two previews. Send the list one way and a spending limit back. The [shared code](examples/GalleryKit/groceries.js) shows how each side handles messages. A temporary gallery trial or a standalone Mac export cannot connect to your project library.
 
-## What runs on your Mac
+### iPhone and iPad
 
-The builder and its exported launcher run in Apple's App Sandbox on macOS 12 or later. Export copies a fixed, precompiled launcher. Both the mobile player and Mac exports use Apple's system WebKit, not Electron or a bundled Chromium engine. Available web APIs depend on the installed WebKit version. Packaging does not run project build scripts or start a local server. There is no shell bridge or bundled Node.js, Python or PHP backend.
+- [Quick Capture](examples/QuickCapture.html) receives Safari links, text, photos and files. With an unlocked copy saved, choose **Share > HTML to App > Quick Capture** in Safari, then **Save**. Open the project's inbox to review the link. The [Share Sheet script](examples/QuickCapture/share.js) runs without opening the player. Use [Shortcuts](https://htmltoapp.app/documentation/iphone-ipad/#shortcuts-siri-and-immediate-launches) to launch the project immediately instead.
+- [Nearby Lab](examples/NearbyLab.html) connects to a Bluetooth LE sensor or exchanges messages and files with a second device. For a nearby session, compare the pairing codes on both devices before approving.
+- [Room Studio](examples/RoomStudio.html) places objects in augmented reality and measures distances. Room and object scanning require compatible hardware.
+- [Stage Cards](examples/StageCards.html) turns another display into a presentation, an interactive scoreboard or a [separate HTML page](examples/StageCards/screen.html).
+- [Touch Studio](examples/TouchStudio.html) uses native menus, a date picker and haptics. [Tea Timer](examples/TeaTimer/app.js) shows how to pair a local reminder with a Live Activity.
 
-Your project is not uploaded to package it. Project code can still make network requests. Exports have read-only access to Downloads by default, plus access to locations and capabilities authorized for them. [Review the security boundaries](https://htmltoapp.app/security/#permissions).
+To give a pin its own [Home Screen icon](https://htmltoapp.app/documentation/authoring/#give-each-project-its-own-home-screen-icon), touch and hold the project in **Projects**, choose **Add to Home Screen** and follow the Shortcuts steps. The icon opens the installed project inside the player. **Export** on iPhone and iPad shares the editable project, not a standalone iOS app.
 
-Mac exports are ad hoc signed for local use by default. This is a signing configuration, not a license restriction. To distribute a Mac app under your own identity, you can sign it with a Developer ID certificate and notarize it through the Apple Developer Program. To share editable source instead, send the `.htmltoapp` package. If macOS asks about your own trusted export, the Mac App Store edition offers manual approval or an optional bundled open-source script. Setapp uses a bundled service instead. Those helpers run outside the sandbox and do not grant privacy permissions. [Read the first-launch guide](https://htmltoapp.app/security/#first-launch).
+### Widgets, Control Center and Apple Watch
 
-[Documentation](https://htmltoapp.app/documentation/) | [Release notes](https://htmltoapp.app/changelog/) | [FAQ](https://htmltoapp.app/faq/) | [Support](https://htmltoapp.app/support/)
+[Download Pocket Conservatory](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/PocketConservatory.htmltoapp) and pin it. The [garden](examples/PocketConservatory/garden.js) uses several companion scripts. Try one at a time.
 
-The examples are available under the [MIT License](LICENSE). This does not license the native builder or its launcher.
+| Where | What to do | Script |
+| --- | --- | --- |
+| Home Screen or Mac desktop | Add **Project Widget** from HTML to App, select the garden and water it. Open the journal on the same device. Mac widgets require macOS 14 or later. | [widget.js](examples/PocketConservatory/widget.js) |
+| Control Center on iOS or iPadOS 18 or later | Keep the project unlocked. Add **HTML to App > Project Action**, select the garden and choose **Water plant**. Try **Project Toggle** for evening lighting. | [control.js](examples/PocketConservatory/control.js) |
+| Paired Apple Watch with watchOS 10 or later | Pin the garden on iPhone and open HTML to App on the Watch. With just one compatible pin it opens directly. | [watch.js](examples/PocketConservatory/watch.js) |
+
+These [companions](https://htmltoapp.app/documentation/widgets-watch/) use the host app, not a standalone Mac export. They describe native views and actions without loading a web page.
+
+### Mac
+
+- [Download Aquarium Launchpad](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/AquariumLaunchpad.htmltoapp). Enable **List Installed Apps** and **Open Installed Apps**, search for an app and click its fish. Export with a visible Dock icon to see the [Dock animation](examples/AquariumLaunchpad/dock.js).
+- [Edge Shelf](examples/EdgeShelf/app.js) opens independently clickable panels on selected displays. [Menu Bar Controls](examples/MenuBarControls.html) manages a native menu and the exported app's Dock visibility.
+- [Text Editor](examples/TextEditor.html) demonstrates writing back to a document with Editor access. Try it with a disposable copy. [Contact Sheet](examples/ContactSheet.html) saves a new PNG without modifying the source images.
+
+Choose **Run** to preview an editable copy. **Export App** creates a standalone Mac app with its own storage and permissions. Embed a snapshot or link a source folder to load your edits on the next launch. Test Finder file associations and Dock artwork in the export. Re-export from the latest builder to get a newer [Mac bridge](https://htmltoapp.app/documentation/bridge/).
+
+By default, Mac exports use ad hoc signing for local use. That's a signing choice, not a license restriction. To distribute your app, you can sign it with your own Developer ID and notarize it through the Apple Developer Program. See the [first-launch guide](https://htmltoapp.app/security/#first-launch).
+
+## Make your own version
+
+**Start from an example or an idea.** In the gallery, use **Try Example** for a temporary preview. Choose **Add to Projects** on mobile or **Create Editable Copy** on Mac to save your own version. You can also describe an idea in **Create with AI**. It builds a prompt locally for you to paste into a separate AI chat. No coding experience, Xcode or command line is required.
+
+> Make a birdwatching notebook for iPhone, iPad and Mac. Save sightings in SQLite and add a widget showing today's count. Follow https://htmltoapp.app/documentation/agents.md and give me a ready-to-import .htmltoapp file.
+
+Ask for changes in the same chat. For an update, give the chat the original source, ask it to keep the project GUID and increase the version. Review the changes before replacing your copy. See the [vibe coding walkthrough](https://htmltoapp.app/vibe-coding/).
+
+**Edit and debug.** Both editors check HTML, CSS and JavaScript as you type. Open the built-in **JS Bridge Guide** for examples. On iPhone or iPad, use **Console** to try JavaScript, adjust CSS variables, inspect native HTTPS requests and check performance. On Mac, enable **Developer Mode** during export for a console inside the standalone app. On macOS 13.3 or later, inspect that export in Safari's **Develop** menu.
+
+**Share source or keep editing across devices.** Use **Share Project** on Mac or **Export** on mobile. A package carries the source, artwork and companions, not saved records or permission grants. These gallery downloads have no project GUID, so each import creates a separate copy. If you share a project with a GUID and later open a trusted update with the same GUID, you can review file changes and keep the existing data. Replacing the source overwrites your local edits.
+
+To work on the same files across devices, [follow a project folder and enable two-way editing in iCloud Drive](https://htmltoapp.app/documentation/authoring/#work-on-mac-and-run-on-iphone-or-ipad). This syncs source files, not the project's private database. [Cloud Journal](examples/CloudJournal.html) demonstrates a different feature, opt-in syncing of selected records between iPhone and iPad.
+
+## How the projects run
+
+Each download is a ZIP with `index.html` at the root, not a native executable. All three platforms use Apple's system WebKit. Relative files and modules work without a web server. A browser can run ordinary web code but doesn't provide `window.HTMLtoApp`. Check individual bridge methods and capabilities before using them. Hardware, OS versions and permissions vary, and a capability flag is not consent.
+
+Review the source before running unfamiliar projects. Approve only the files, network destinations and device access you intend to use. See the [package format](https://htmltoapp.app/documentation/authoring/), [iPhone and iPad bridge](https://htmltoapp.app/documentation/iphone-ipad/) and [security guide](https://htmltoapp.app/security/).
+
+[Documentation](https://htmltoapp.app/documentation/) | [Release notes](https://htmltoapp.app/changelog/) | [FAQ](https://htmltoapp.app/faq/) | [Support](https://htmltoapp.app/support/) | [Maintaining the gallery](CONTRIBUTING.md)
+
+The [MIT License](LICENSE) covers these examples, not the native builder, player or launcher.

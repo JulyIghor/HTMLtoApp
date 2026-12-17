@@ -1,0 +1,777 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="htmltoapp:platforms" content="iphone, ipad" />
+    <meta name="htmltoapp:fullscreen" content="true" />
+    <title>Nearby Lab</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        font: 16px/1.4 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+        --paper: #eef3f2;
+        --panel: #fff;
+        --ink: #142b32;
+        --dim: #49626b;
+        --edge: #bfced1;
+        --accent: #006955;
+        --wash: #e4f3ed;
+        --inset: clamp(16px, 4vw, 24px);
+      }
+      #ble { --accent: #3d50a2; --wash: #ebeffe; }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --paper: #101d20;
+          --panel: #1c2c30;
+          --ink: #f1f7f8;
+          --dim: #bcced1;
+          --edge: #4e6369;
+          --accent: #75e3bd;
+          --wash: #193f39;
+        }
+        #ble { --accent: #bdc8ff; --wash: #283555; }
+      }
+      * {
+        box-sizing: border-box;
+        touch-action: pan-x pan-y;
+        -webkit-user-select: none;
+        user-select: none;
+        min-width: 0;
+      }
+      [hidden] { display: none !important; }
+      html, body { height: 100%; max-height: 100dvh; overflow: hidden; overscroll-behavior: none; }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        padding: env(safe-area-inset-top) env(safe-area-inset-right)
+                 env(safe-area-inset-bottom) env(safe-area-inset-left);
+      }
+      main {
+        max-width: 62rem;
+        height: 100%;
+        margin: auto;
+        padding: var(--inset);
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+        gap: 16px;
+        overflow-wrap: anywhere;
+      }
+      header { padding-inline-end: 44px; min-height: 44px; }
+      h1, h2, h3, p, pre { margin: 0; }
+      h1 { font-size: clamp(1.65rem, 5vw, 2.4rem); letter-spacing: -.045em; line-height: 1.15; }
+      h2 { font-size: 1.25rem; letter-spacing: -.025em; }
+      p { font-size: .94rem; color: var(--dim); }
+      .eyebrow { font-size: .75rem; text-transform: uppercase; letter-spacing: .12em; font-weight: 700; }
+      .panels, .stack, section { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 12px; }
+      .panels { gap: 16px; overflow: auto; overscroll-behavior: contain; }
+      @media (min-width: 46rem) {
+        .panels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        #browser { grid-column: 1 / -1; }
+      }
+      @media (max-height: 26rem) {
+        header p { display: none; }
+        header { min-height: 36px; }
+        main { gap: 8px; padding-block: 12px; }
+      }
+      section {
+        border: 1px solid var(--edge);
+        border-radius: 18px;
+        padding: 16px;
+        background: var(--panel);
+      }
+      .row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      @media (max-width: 18rem) { .row { grid-template-columns: 1fr; } }
+      button, input, select {
+        font: inherit;
+        color: inherit;
+        border: 1px solid var(--edge);
+        background: var(--panel);
+        border-radius: 10px;
+        width: 100%;
+        min-height: 44px;
+        padding: 8px;
+      }
+      button { color: var(--accent); font-weight: 650; cursor: pointer; }
+      .primary { background: var(--accent); color: var(--panel); border-color: transparent; }
+      button:disabled { opacity: .52; cursor: default; }
+      button:enabled:active { box-shadow: inset 0 0 0 2px currentColor; }
+      :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+      label { display: grid; gap: 6px; font-weight: 600; }
+      input, select { font-weight: 400; font-size: 1rem; }
+      input[type="text"] { -webkit-user-select: text; user-select: text; }
+      input[type="file"] { overflow: hidden; text-overflow: ellipsis; }
+      .well { display: grid; align-content: start; gap: 6px; padding: 12px; border-radius: 10px; background: var(--wash); }
+      .eyebrow, h2, h3, a { color: var(--accent); }
+      output, #hex { font-family: ui-monospace, monospace; }
+      output { white-space: pre-wrap; unicode-bidi: plaintext; }
+      #inbox, #reading { max-height: 9rem; overflow: auto; }
+      [role="status"] { color: var(--ink); font-weight: 550; }
+      #files { border-top: 1px solid var(--edge); padding-top: 12px; }
+      #fileProgress { width: 100%; accent-color: var(--accent); }
+      #fileBytes { font-variant-numeric: tabular-nums; }
+      #filePreview {
+        max-height: min(12rem, 35dvh);
+        overflow: auto;
+        white-space: pre-wrap;
+        unicode-bidi: plaintext;
+        font: .9rem/1.5 ui-monospace, monospace;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="eyebrow">Device workshop</p>
+        <h1>Nearby Lab</h1>
+      </header>
+      <div class="panels" data-gallery-scroll>
+        <p id="browser" hidden>
+          Try converting text and hex offline. For live connections, save this project in
+          <a href="https://htmltoapp.app">HTML to App</a> on iPhone or iPad.
+        </p>
+        <section aria-labelledby="peerHeading">
+          <h2 id="peerHeading">Nearby projects</h2>
+          <p>Host on one device and join from another. Compare the native codes for each pairing. Accept only if they match.</p>
+          <div class="row" id="roomActions">
+            <button class="primary" id="host" disabled>Host room</button>
+            <button id="join" disabled>Join room</button>
+          </div>
+          <button id="group" hidden>Host up to 4 guests</button>
+          <button id="leave" hidden>Leave room</button>
+          <p id="status" role="status">Checking Nearby...</p>
+          <label id="recipientLabel" hidden>Peer for messages and files
+            <select id="recipient"></select>
+          </label>
+          <label>Message
+            <input id="text" type="text" value="Hello!" maxlength="64" autocomplete="off" />
+          </label>
+          <div class="well">
+            <span class="eyebrow" id="size">UTF-8 bytes</span>
+            <output id="encoded" for="text"></output>
+          </div>
+          <button id="send" class="primary" disabled>Send message</button>
+          <div class="well" id="received" hidden>
+            <span class="eyebrow">Last received</span>
+            <output id="inbox" aria-live="polite"></output>
+          </div>
+          <p>Try an emoji. One symbol can take several bytes. Change the message to see the hex values.</p>
+          <div class="stack" id="files" role="group" aria-labelledby="fileHeading">
+            <h3 id="fileHeading">Nearby files</h3>
+            <p>Send a file up to 128 MiB or try a sample text note. Both devices ask for approval.</p>
+            <label>File to send
+              <input id="fileInput" type="file" disabled />
+            </label>
+            <div class="row">
+              <button class="primary" id="sendFile" disabled>Send file</button>
+              <button id="sampleFile" disabled>Send sample note</button>
+            </div>
+            <p id="fileStatus" role="status">Checking file transfers...</p>
+            <div class="well" id="transfer" hidden>
+              <bdi id="transferName"></bdi>
+              <progress id="fileProgress" aria-labelledby="fileStatus transferName" value="0" max="100"></progress>
+              <p id="fileBytes"></p>
+              <button id="cancelFile" hidden>Cancel transfer</button>
+            </div>
+            <div class="well" id="lastFile" hidden>
+              <span class="eyebrow">Latest file received</span>
+              <bdi id="receivedName"></bdi>
+              <p>Save it before another file arrives or you leave the room.</p>
+              <button class="primary" id="saveFile">Save to Files</button>
+              <button id="previewFile" aria-controls="filePreview" aria-expanded="false" hidden>Preview text</button>
+              <p id="fileResult" role="status"></p>
+              <pre id="filePreview" tabindex="0" role="region" aria-label="Plain text preview" hidden></pre>
+            </div>
+          </div>
+        </section>
+        <section id="ble" aria-labelledby="deviceHeading">
+          <h2 id="deviceHeading">Bluetooth LE</h2>
+          <p>Choose a trusted accessory. Its services group values called characteristics. Each supports different actions.</p>
+          <button class="primary" id="connect" disabled>Choose device</button>
+          <button id="disconnect" hidden>Disconnect</button>
+          <p id="deviceStatus" role="status">Checking Bluetooth...</p>
+          <div id="gatt" class="stack" hidden>
+            <label>Characteristic
+              <select id="characteristic"></select>
+            </label>
+            <p id="properties"></p>
+            <div class="row">
+              <button id="read" disabled>Read</button>
+              <button id="listen" disabled>Listen</button>
+            </div>
+            <div class="well">
+              <span class="eyebrow">Latest value</span>
+              <output id="reading">No data yet</output>
+            </div>
+          </div>
+          <label>Hex bytes
+            <input id="hex" type="text" value="48 69" placeholder="48 69" maxlength="191"
+                   spellcheck="false" autocapitalize="characters" autocomplete="off" autocorrect="off" />
+          </label>
+          <div class="well">
+            <span class="eyebrow">Decoded as UTF-8</span>
+            <output id="decoded" for="hex"></output>
+          </div>
+          <button id="copy">Use message bytes</button>
+          <p id="writeHint">Try 48 69 for "Hi". Only write commands documented for your accessory.</p>
+          <button class="primary" id="write" disabled>Review write</button>
+        </section>
+      </div>
+    </main>
+    <script>
+      (() => {
+        const api = window.HTMLtoApp;
+        const nearby = api?.nearby;
+        const ble = api?.bluetooth;
+        const el = id => document.getElementById(id);
+        const show = (id, value) => { el(id).textContent = value; };
+        const problem = error => error?.message || String(error);
+        const encoder = new TextEncoder();
+        const decoder = new TextDecoder("utf-8", { fatal: true });
+        const hex = values => Array.from(values, n => n.toString(16).padStart(2, "0")).join(" ").toUpperCase();
+        let hasPeer = false, hasFiles = false, hasGroup = false, hasBLE = false;
+        let room, device, paired = false, listening = false;
+        let joining = false, sending = false, connecting = false, busy = false;
+        let generation = 0;
+
+        // Converting text never sends it. This part also works in a browser.
+        function messageBytes() {
+          const bytes = encoder.encode(el("text").value);
+          show("size", "UTF-8 bytes (" + bytes.length + ")");
+          show("encoded", hex(bytes) || "Enter a message");
+          el("copy").disabled = !bytes.length || bytes.length > 64 || busy;
+          el("send").disabled = !paired || sending || !bytes.length;
+        }
+        function parseBytes() {
+          const input = el("hex").value.trim();
+          if (!/^[\da-f]{2}(\s+[\da-f]{2}){0,63}$/i.test(input)) return [];
+          return input.split(/\s+/).map(pair => parseInt(pair, 16));
+        }
+        function preview() {
+          const bytes = parseBytes();
+          try {
+            show("decoded", bytes.length ? decoder.decode(Uint8Array.from(bytes)) : "Use pairs like 48 69");
+          } catch {
+            show("decoded", "Binary data, not UTF-8 text");
+          }
+          const limit = selected()?.maxWriteBytes || 0;
+          el("write").disabled = busy || !bytes.length || bytes.length > limit;
+          show("writeHint", limit
+            ? "Up to " + limit + " bytes. Only write documented commands. Review the exact bytes before confirming."
+            : 'Try 48 69 for "Hi". Writing needs a writable characteristic.');
+        }
+        el("text").oninput = messageBytes;
+        el("hex").oninput = preview;
+        el("copy").onclick = () => {
+          el("hex").value = hex(encoder.encode(el("text").value));
+          preview();
+        };
+
+        // The room name is for discovery. Wait for the native pairing event
+        // before sending, and ignore events belonging to an earlier session.
+        const peers = new Map(), recipient = el("recipient");
+        let target;
+        const source = detail => room && room.session === detail?.session && peers.get(detail.peerId);
+        function peerControls() {
+          el("roomActions").hidden = !!room;
+          el("group").hidden = !hasGroup || !!room;
+          el("host").disabled = el("join").disabled = el("group").disabled = !hasPeer || joining;
+          el("recipientLabel").hidden = !room?.group;
+          el("leave").hidden = !room;
+          el("received").hidden = !paired;
+          fileControls();
+          messageBytes();
+        }
+        function left(message) {
+          if (room?.group) el("text").value = "Hello!";
+          room = null;
+          target = null;
+          peers.clear();
+          recipient.replaceChildren();
+          paired = joining = sending = false;
+          resetFiles();
+          show("inbox", "");
+          show("status", message);
+          peerControls();
+        }
+        async function enter(hosting, group = false) {
+          const current = generation;
+          joining = true;
+          peerControls();
+          show("status", hosting ? "Creating a room..." : "Looking for rooms...");
+          try {
+            const result = await (group ? nearby.host({ maxPeers: 4 }) : hosting ? nearby.host() : nearby.join());
+            if (current !== generation) return nearby.disconnect(result.session).catch(() => {});
+            room = { ...result, group };
+            if (group) recipient.add(new Option("Choose a paired peer", ""));
+            joining = false;
+            show("status", result.room + (hosting ? " is open for 90 seconds." : " is waiting for approval."));
+            peerControls();
+          } catch (error) {
+            if (current === generation) left(problem(error));
+          }
+        }
+        el("host").onclick = () => enter(true);
+        el("group").onclick = () => enter(true, true);
+        el("join").onclick = () => enter(false);
+        el("leave").onclick = () => {
+          nearby.disconnect(room.session).catch(() => {});
+          left("Left the room.");
+        };
+        function selectPeer(peer) {
+          if (room.group) {
+            if (target) target.draft = el("text").value;
+            el("text").value = peer?.draft ?? "Hello!";
+            if (peer) peer.option.text = peer.label;
+          }
+          target = peer;
+          paired = !!target;
+          sending = false;
+          resetFiles();
+          show("inbox", peer?.text ?? "Waiting for a message");
+          if (peer) {
+            if (hasFiles) show("fileStatus", "Ready to send or receive.");
+            if (peer.file) displayFile(peer.file);
+            if (peer.progress) displayProgress(peer.progress);
+          }
+          peerControls();
+        }
+        recipient.onchange = () => selectPeer(peers.get(recipient.value));
+        function groupStatus() {
+          show("status", room.room + " / " + peers.size + " paired. Select the peer shown during pairing.");
+        }
+        function markUnread(peer) {
+          if (peer.option) peer.option.text = peer.label + " (new)";
+        }
+        window.addEventListener("htmltoapp-nearbypaired", ({ detail }) => {
+          if (!room || room.session !== detail?.session || source(detail)) return;
+          const peer = { id: detail.peerId };
+          if (room.group) {
+            if (typeof peer.id !== "string" || !peer.id || peers.size >= 4) return;
+            peer.label = "Peer " + peer.id.slice(0, 8);
+            peer.option = new Option(peer.label, peer.id);
+            recipient.add(peer.option);
+            peers.set(peer.id, peer);
+            groupStatus();
+            peerControls();
+          } else if (!target) {
+            peers.set(peer.id, peer);
+            selectPeer(peer);
+            show("status", "Paired in " + room.room);
+          }
+        });
+        window.addEventListener("htmltoapp-nearbymessage", ({ detail }) => {
+          const peer = source(detail);
+          if (!peer) return;
+          peer.text = detail.text;
+          if (peer === target) show("inbox", peer.text);
+          else markUnread(peer);
+        });
+        window.addEventListener("htmltoapp-nearbypeerdisconnect", ({ detail }) => {
+          const peer = source(detail);
+          if (!room?.group || !peer) return;
+          peers.delete(peer.id);
+          peer.option.remove();
+          if (peer === target) {
+            recipient.value = "";
+            selectPeer(null);
+          }
+          groupStatus();
+          peerControls();
+        });
+        window.addEventListener("htmltoapp-nearbydisconnect", ({ detail }) => {
+          if (room && room.session === detail?.session) left(detail.message);
+        });
+        el("send").onclick = async () => {
+          const current = target;
+          if (!current) return;
+          sending = true;
+          peerControls();
+          try {
+            const text = el("text").value;
+            if (room.group) await nearby.send(room.session, text, current.id);
+            else await nearby.send(room.session, text);
+            if (target === current) show("status", "Sent to " + (current.label ? current.label + " in " : "") + room.room);
+          } catch (error) {
+            if (target === current) show("status", problem(error));
+          } finally {
+            if (target === current) {
+              sending = false;
+              peerControls();
+            }
+          }
+        };
+
+        const fileInput = el("fileInput");
+        const maxFileSize = 128 * 1024 * 1024;
+        const previewLimit = 4 * 1024;
+        let transfer, finishedID, receivedFile;
+
+        function fileControls() {
+          recipient.disabled = !peers.size || sending || !!transfer || !!receivedFile?.busy;
+          const ready = hasFiles && paired && !transfer && !receivedFile?.busy;
+          fileInput.disabled = el("sampleFile").disabled = !ready;
+          el("sendFile").disabled = !ready || !fileInput.files.length;
+          el("cancelFile").hidden = !transfer || !!transfer.finalizing;
+          el("cancelFile").disabled = !!transfer?.cancelling;
+          el("saveFile").disabled = el("previewFile").disabled = !ready || !receivedFile;
+          if (!hasFiles) show("fileStatus", "File transfers need a supported saved project on iPhone or iPad.");
+          else if (!paired) show("fileStatus", room?.group ? "Choose a paired peer first." : "Pair the two projects to transfer files.");
+        }
+        function resetFiles() {
+          fileInput.value = "";
+          transfer = finishedID = null;
+          el("transfer").hidden = true;
+          show("transferName", "");
+          show("fileBytes", "");
+          el("fileProgress").value = 0;
+          clearReceivedFile();
+        }
+        function clearReceivedFile() {
+          receivedFile = null;
+          el("lastFile").hidden = el("previewFile").hidden = true;
+          show("receivedName", "");
+          show("fileResult", "");
+          setPreview("");
+        }
+        function fileSize(bytes) {
+          if (bytes < 1024) return bytes + " B";
+          if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KiB";
+          return (bytes / (1024 * 1024)).toFixed(1) + " MiB";
+        }
+        fileInput.onchange = () => {
+          if (!paired || !hasFiles || transfer) {
+            fileInput.value = "";
+            return;
+          }
+          const file = fileInput.files[0];
+          el("transfer").hidden = true;
+          if (file && file.size > maxFileSize) {
+            fileInput.value = "";
+            show("fileStatus", "Choose a file no larger than 128 MiB.");
+          } else {
+            show("fileStatus", file ? "Selected " + fileSize(file.size) + "." : "Ready to send or receive.");
+          }
+          fileControls();
+        };
+
+        // The bridge streams the file. Keep only the current transfer and
+        // announce phase changes, not a live region update for every chunk.
+        function progress(message, bytes, complete = false) {
+          if (el("fileStatus").textContent !== message) show("fileStatus", message);
+          if (bytes === undefined) return;
+          const size = transfer.size;
+          const percent = complete ? 100 : size ? Math.floor(100 * bytes / size) : 0;
+          el("fileProgress").value = percent;
+          show("fileBytes", fileSize(bytes) + " of " + fileSize(size) + " (" + percent + "%)");
+        }
+        function startTransfer(direction, name, size, id) {
+          transfer = { direction, size, id };
+          el("transfer").hidden = false;
+          show("transferName", name);
+          fileControls();
+          return transfer;
+        }
+        function finishTransfer(message, complete = false) {
+          progress(message, complete ? transfer.size : undefined, complete);
+          if (complete && transfer.direction === "receive") clearReceivedFile();
+          finishedID = transfer.id;
+          transfer = null;
+          fileControls();
+        }
+        async function offer(file, name = file?.name) {
+          if (!hasFiles || !paired || transfer || receivedFile?.busy || !file || file.size > maxFileSize) return;
+          const current = startTransfer("send", name, file.size);
+          progress("Offering file...", 0);
+          try {
+            const delivered = await nearby.sendFile(room.session, file, name, target.id);
+            if (transfer !== current) return;
+            if (delivered === true) {
+              if (file === fileInput.files[0]) fileInput.value = "";
+              finishTransfer("File delivered.", true);
+            } else finishTransfer("File not delivered.");
+          } catch (error) {
+            if (transfer === current) finishTransfer(problem(error));
+          }
+        }
+        el("sendFile").onclick = () => offer(fileInput.files[0]);
+        el("sampleFile").onclick = () => {
+          const note = new Blob(["Hello from Nearby Lab!\nThis note traveled between paired projects.\n"],
+                                { type: "text/plain" });
+          return offer(note, "Nearby note.txt");
+        };
+        el("cancelFile").onclick = async () => {
+          const current = transfer;
+          if (!current || current.cancelling || current.finalizing) return;
+          current.cancelling = true;
+          fileControls();
+          show("fileStatus", "Cancelling transfer...");
+          try {
+            await nearby.cancelFile(room.session, target.id);
+          } catch (error) {
+            if (transfer !== current || current.finalizing) return;
+            current.cancelling = false;
+            show("fileStatus", problem(error));
+            fileControls();
+          }
+        };
+        window.addEventListener("htmltoapp-nearbyprogress", ({ detail }) => {
+          const peer = source(detail);
+          if (!hasFiles || !peer || detail.id == null) return;
+          if (peer !== target) {
+            if (detail.direction !== "receive") return;
+            peer.progress = ["offered", "transferring"].includes(detail.state) ? detail : null;
+            if (detail.state === "complete") peer.file = null;
+            if (peer.progress) markUnread(peer);
+            return;
+          }
+          displayProgress(detail);
+        });
+        function displayProgress(detail) {
+          if (detail.id === finishedID) return;
+          target.progress = null;
+          const { id, name, size, direction, transferred, state } = detail;
+          const outgoing = direction === "send";
+          if (!outgoing && direction !== "receive") return;
+          if (!Number.isSafeInteger(size) || size < 0 || size > maxFileSize ||
+              !Number.isSafeInteger(transferred) || transferred < 0 || transferred > size) return;
+          // A receiver may first see "transferring" after native approval.
+          if (!outgoing && !transfer && id !== receivedFile?.id && (state === "offered" || state === "transferring"))
+            startTransfer(direction, name, size, id);
+          if (transfer?.direction !== direction || transfer.size !== size || transfer.finalizing) return;
+          if (transfer.id == null) transfer.id = id;
+          if (transfer.id !== id) return;
+
+          if (state === "offered") {
+            if (!transfer.cancelling)
+              progress(outgoing ? "File offered. Waiting for approval." : "Incoming offer. Check the file before accepting.", 0);
+          } else if (state === "transferring") {
+            const phase = outgoing ? "Sending file..." : "Receiving file...";
+            progress(transfer.cancelling ? "Cancelling transfer..." : phase, transferred);
+          } else if (state === "cancelled") {
+            finishTransfer("Transfer cancelled.");
+          } else if (state === "complete") {
+            // Only the send promise confirms final delivery to the sender.
+            if (outgoing) {
+              transfer.finalizing = true;
+              progress("Waiting for delivery confirmation...", size, true);
+              fileControls();
+            } else {
+              target.file = null;
+              finishTransfer("File received.", true);
+            }
+          }
+        }
+
+        // A received handle expires on replacement or disconnect. Never open
+        // a file on arrival, and ignore late reads or saves of an old handle.
+        function setPreview(text) {
+          show("filePreview", text);
+          el("filePreview").hidden = !text;
+          el("previewFile").setAttribute("aria-expanded", String(!!text));
+          show("previewFile", text ? "Hide preview" : "Preview text");
+        }
+        function setFileBusy(busy) {
+          receivedFile.busy = busy;
+          fileControls();
+        }
+        window.addEventListener("htmltoapp-nearbyfile", ({ detail }) => {
+          const peer = source(detail);
+          if (!hasFiles || !peer || detail.id == null || peer.file?.id === detail.id) return;
+          const { file } = detail;
+          if (!file || !Number.isSafeInteger(file.size) || file.size < 0 || file.size > maxFileSize) return;
+          if (peer === target && transfer?.direction === "receive" && transfer.id !== detail.id) return;
+          peer.progress = null;
+          peer.file = detail;
+          if (peer === target) displayFile(detail);
+          else markUnread(peer);
+        });
+        function displayFile({ id, file }) {
+          if (transfer?.direction === "receive") {
+            finishTransfer("File received.", true);
+          }
+          receivedFile = { id, file, busy: false };
+          setPreview("");
+          fileControls();
+          show("receivedName", file.name + " (" + fileSize(file.size) + ")");
+          const type = file.type.split(";")[0].trim().toLowerCase();
+          const plain = type === "text/plain" ||
+            ((!type || type === "application/octet-stream") && /\.txt$/i.test(file.name));
+          const canPreview = plain && file.size > 0 && file.size <= previewLimit;
+          el("previewFile").hidden = !canPreview;
+          show("fileResult", canPreview ? "" : "Preview is for short plain text files up to 4 KiB.");
+          el("lastFile").hidden = false;
+        }
+        el("saveFile").onclick = async () => {
+          const current = receivedFile;
+          if (!current || el("saveFile").disabled) return;
+          setFileBusy(true);
+          show("fileResult", "Choose where to save the file.");
+          try {
+            // Call save directly from this tap, including for large files.
+            const saved = await current.file.save();
+            if (receivedFile === current) show("fileResult", saved ? "Saved to Files." : "Save cancelled.");
+          } catch (error) {
+            if (receivedFile === current) show("fileResult", problem(error));
+          } finally {
+            if (receivedFile === current) setFileBusy(false);
+          }
+        };
+        el("previewFile").onclick = async () => {
+          const current = receivedFile;
+          if (!current || el("previewFile").disabled || el("previewFile").hidden) return;
+          if (!el("filePreview").hidden) return setPreview("");
+          setFileBusy(true);
+          show("fileResult", "Reading text...");
+          try {
+            const bytes = await current.file.read(0, current.file.size);
+            if (receivedFile !== current) return;
+            const text = decoder.decode(bytes);
+            setPreview(text);
+            show("fileResult", text ? "" : "No text to display.");
+          } catch {
+            if (receivedFile === current) show("fileResult", "Could not preview as UTF-8 text.");
+          } finally {
+            if (receivedFile === current) setFileBusy(false);
+          }
+        };
+
+        // A device may repeat a UUID. Use the handle from this connection,
+        // not the printed UUID, when addressing an individual characteristic.
+        const picker = el("characteristic");
+        let rows = [];
+        const selected = () => rows.find(item => item.id === picker.value);
+        function deviceControls() {
+          const item = selected();
+          el("connect").disabled = connecting || !hasBLE;
+          el("connect").hidden = !!device;
+          el("disconnect").hidden = !device;
+          el("gatt").hidden = !item;
+          picker.disabled = busy || listening;
+          el("read").disabled = busy || !item?.read || listening;
+          el("listen").disabled = busy || !item?.notify;
+          show("listen", listening ? "Stop listening" : "Listen");
+          el("hex").disabled = busy;
+          if (item) {
+            const actions = [item.read && "Read", item.notify && "Listen", item.write && "Write"].filter(Boolean);
+            show("properties", "Service " + item.service + " / " + (actions.join(", ") || "No supported actions"));
+          }
+          messageBytes();
+          preview();
+        }
+        function disconnected(message) {
+          device = null;
+          connecting = busy = listening = false;
+          rows = [];
+          picker.replaceChildren();
+          show("deviceStatus", message);
+          show("reading", "No data yet");
+          deviceControls();
+        }
+        el("connect").onclick = async () => {
+          const current = generation;
+          connecting = true;
+          deviceControls();
+          show("deviceStatus", "Choose a device and wait for its services.");
+          try {
+            const result = await ble.connect();
+            if (current !== generation) return ble.disconnect(result.session).catch(() => {});
+            device = result;
+            for (const service of result.services) {
+              for (const item of service.characteristics) {
+                rows.push({ ...item, service: service.uuid });
+                picker.add(new Option(item.id + " / " + item.uuid, item.id));
+              }
+            }
+            connecting = false;
+            show("deviceStatus", device.name + " / " + rows.length + " characteristics");
+            deviceControls();
+          } catch (error) {
+            if (current === generation) disconnected(problem(error));
+          }
+        };
+        picker.onchange = () => {
+          show("reading", "No data yet");
+          deviceControls();
+        };
+        el("disconnect").onclick = () => {
+          ble.disconnect(device.session).catch(() => {});
+          disconnected("Disconnected.");
+        };
+        window.addEventListener("htmltoapp-bluetoothdisconnect", ({ detail }) => {
+          if (device && device.session === detail?.session) disconnected(detail.message);
+        });
+
+        function reading(bytes) {
+          show("reading", bytes.length ? hex(bytes) : "Empty value");
+        }
+        window.addEventListener("htmltoapp-bluetoothvalue", ({ detail }) => {
+          if (listening && device.session === detail?.session && picker.value === detail.characteristic)
+            reading(detail.bytes);
+        });
+        async function perform(action) {
+          const current = device;
+          const item = selected();
+          busy = true;
+          deviceControls();
+          try {
+            // Core Bluetooth shares one callback for reads and updates, so
+            // stop listening before requesting another single reading.
+            if (action === "read") {
+              const bytes = await ble.read(current.session, item.id);
+              if (device === current) reading(bytes);
+            } else if (action === "listen") {
+              await ble.notifications(current.session, item.id, !listening);
+              if (device === current) listening = !listening;
+            } else {
+              await ble.write(current.session, item.id, parseBytes());
+            }
+            if (device !== current) return;
+            const status = action === "write"
+              ? (item.withResponse ? "Write acknowledged" : "Write queued without a response")
+              : (listening ? "Listening for updates" : "Connected");
+            show("deviceStatus", device.name + " / " + status);
+          } catch (error) {
+            if (device === current) show("deviceStatus", problem(error));
+          } finally {
+            if (device === current) {
+              busy = false;
+              deviceControls();
+            }
+          }
+        }
+        for (const action of ["read", "listen", "write"]) el(action).onclick = () => perform(action);
+
+        function suspend() {
+          generation++;
+          if (room) nearby.disconnect(room.session).catch(() => {});
+          if (device) ble.disconnect(device.session).catch(() => {});
+          if (room || joining) left("Room closed. Start again when ready.");
+          if (device || connecting) disconnected("Bluetooth stopped. Choose a device again.");
+        }
+        window.addEventListener("htmltoapp-suspend", suspend);
+        window.addEventListener("pagehide", suspend);
+        document.addEventListener("visibilitychange", () => { if (document.hidden) suspend(); });
+
+        const supports = (tool, methods) => methods.every(method => typeof tool?.[method] === "function");
+        async function ready() {
+          el("browser").hidden = !!api;
+          peerControls();
+          deviceControls();
+          const flags = await api?.device?.getCapabilities?.();
+          hasPeer = flags?.nearby && supports(nearby, ["host", "join", "send", "disconnect"]);
+          hasGroup = hasPeer && flags?.nearbyMultiPeer && supports(nearby, ["peers"]);
+          hasFiles = hasPeer && flags?.nearbyFiles && supports(nearby, ["sendFile", "cancelFile"]);
+          hasBLE = flags?.bluetooth && supports(ble, ["connect", "read", "notifications", "write", "disconnect"]);
+          left(hasPeer ? "Ready to host or join." : "Nearby needs a saved project in the iPhone or iPad player.");
+          disconnected(hasBLE ? "Ready to connect." : "Bluetooth needs a saved project on a supported device.");
+        }
+        ready().catch(error => {
+          left(problem(error));
+          disconnected("Try the hex decoder below.");
+        });
+      })();
+    </script>
+  </body>
+</html>

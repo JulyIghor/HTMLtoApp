@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="htmltoapp:platforms" content="iphone, ipad, macos">
+    <meta name="htmltoapp:fullscreen" content="true">
+    <title>XO Relay</title>
+    <link rel="stylesheet" href="GalleryKit/spacing.css">
+    <link rel="stylesheet" href="GalleryKit/interaction.css">
+    <link rel="stylesheet" href="XORelay/board.css">
+    <!-- The gallery copies widget.js beside index.html so both runtimes use one rulebook. -->
+    <script defer src="widget.js"></script>
+    <script defer src="GalleryKit/gamepad.js"></script>
+    <script defer src="XORelay/app.js"></script>
+</head>
+<body>
+<main>
+    <header>
+        <p class="eyebrow">Two-player pencil games</p>
+        <h1>XO Relay</h1>
+        <p>Pass the board back and forth. Three in a row wins.</p>
+        <div class="score">
+            <strong id="turn" role="status">Opening match...</strong>
+            <span id="round">Round 1</span>
+        </div>
+    </header>
+    <div class="play-area"><section class="scorecard" aria-label="Match">
+        <div class="board">
+            <canvas id="paper" width="600" height="600" aria-hidden="true"></canvas>
+            <!-- Real buttons provide keyboard and VoiceOver access to the canvas. -->
+            <div id="squares" role="group" aria-label="Board. Squares 1 through 9, read from top left."></div>
+        </div>
+    </section></div>
+    <aside class="guide" aria-label="Match details">
+        <div class="kicker">
+            <span id="last">Choose an empty square.</span>
+            <button id="next" type="button" hidden>Next round</button>
+        </div>
+        <p id="notice" role="status"></p>
+        <button id="retry" type="button" hidden>Reload match</button>
+        <button id="help" type="button" aria-haspopup="dialog" aria-controls="instructions">How to play</button>
+        <dialog id="instructions" aria-labelledby="instructions-title">
+            <header><h2 id="instructions-title">Play with a widget or controller</h2>
+                <form method="dialog"><button type="submit" autofocus>Close</button></form></header>
+            <div class="instructions-copy" tabindex="0" role="region" aria-label="Instructions">
+                <p>Create and pin XO Relay. Add HTML to App's <strong>Project Widget</strong>, edit it, and select XO Relay. Tap a numbered square on a Home Screen or desktop widget. Open the project to play the next turn. Both use the same match on this device.</p>
+                <p>Lock Screen sizes show whose turn it is or who won. Tap to open the board. Your widget's Background setting stays yours.</p>
+                <p>Tap a square or use the arrow keys and Return or Space. With a paired standard gamepad, press a button to connect, move with the D-pad or left stick, and use the bottom face button to play. When a round ends, that button starts the next one. Controllers work in the open project, not on the widget.</p>
+                <p>Look inside <code>widget.js</code> for the rules and layouts, and <code>XORelay/app.js</code> for shared saves and input. Each round alternates who goes first.</p>
+            </div>
+        </dialog>
+        <p id="browser-guide">Open in <a href="https://htmltoapp.app/">HTML to App</a> to play from a widget.</p>
+        <script>document.getElementById("browser-guide").hidden = !!window.HTMLtoApp;</script>
+    </aside>
+</main>
+</body>
+</html>

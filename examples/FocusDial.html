@@ -7,8 +7,10 @@
     <title>Focus Dial</title>
     <!-- Follow remaining() through render() and paintDock() to see one timer drive two views. -->
     <style>
-      /* Let the page scroll without double-tap or pinch zoom changing the layout. */
-      html { touch-action: pan-x pan-y; }
+      /* The window stays still. Only designated content scrolls when it outgrows its space. */
+      html { height: 100%; max-height: 100dvh; overflow: hidden; overscroll-behavior: none; touch-action: pan-x pan-y; }
+      :where(body) { box-sizing: border-box; height: 100%; overflow: hidden; overflow: clip; overscroll-behavior: none; }
+      :where([data-gallery-scroll]) { min-width: 0; max-height: 100%; overflow: auto; overscroll-behavior: contain; }
       #browser-guide a { color: inherit; text-decoration: underline; }
 
       /* Controls and artwork are not documents. Keep the actual text available to copy. */
@@ -194,11 +196,24 @@
           max-width: 170px;
         }
       }
+      /* Keep the timer and its controls together in small windows. The settings
+         panel is still scrollable at unusually large text sizes. */
+      @media (max-height: 40rem) {
+        main { padding: 10px; gap: 8px; }
+        .timer { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 8px; padding-block: 6px; }
+        .face { max-width: min(30vh, 190px); }
+        header .eyebrow, .controls > .muted { display: none; }
+      }
+      @media (orientation: landscape) and (max-height: 25rem) {
+        main { max-width: 60rem; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+        .timer { grid-column: 2; grid-row: 1 / 3; align-self: center; }
+        .face { max-width: 48vh; }
+      }
     </style>
     <!-- Folder projects use ProjectIcon.png beside index.html for their app icon. -->
   </head>
   <body>
-    <main>
+    <main data-gallery-scroll>
       <header>
         <p class="eyebrow">Time studio</p>
         <h1>Focus Dial</h1>
@@ -256,13 +271,14 @@
         "use strict";
         const $ = (id) => document.getElementById(id),
           key = "focus-dial.session.v1",
-          valid = new Set([5, 15, 25, 45, 60]);
+          // The menu is the source of truth, including for restored sessions.
+          valid = new Set(Array.from($("length").options, option => Number(option.value)));
         const host = window.HTMLtoApp,
           dock = host?.dock,
           picture = document.createElement("canvas");
         picture.width = picture.height = 192;
-        let minutes = 25,
-          left = 1500000,
+        let minutes = Number($("length").value),
+          left = minutes * 60000,
           until = 0,
           completed = false,
           last = "",
@@ -270,6 +286,7 @@
           dockBusy = false,
           revision = 0,
           unsub,
+          stopDockRefresh,
           disposed = false,
           timer = 0,
           retry = 0;
@@ -432,6 +449,14 @@
             $("length").disabled = !!until;
             draw($("ring"), frac, theme.matches);
           }
+          // Hidden pages can have their own timers throttled. Only request Dock
+          // refreshes while a countdown is running and its artwork is enabled.
+          if (until && $("showDock").checked && !stopDockRefresh)
+            stopDockRefresh = dock?.onRefresh?.(render);
+          else if ((!until || !$("showDock").checked) && stopDockRefresh) {
+            stopDockRefresh();
+            stopDockRefresh = undefined;
+          }
           paintDock(tag, frac, time);
           if (until) timer = setTimeout(render, (ms % 1000 || 1000) + 15);
         }
@@ -465,8 +490,8 @@
         $("showDock").onchange = async () => {
           revision++;
           dockFrame = "";
-          if ($("showDock").checked) render();
-          else
+          render();
+          if (!$("showDock").checked)
             try {
               await dock.resetIcon();
             } catch {
@@ -503,6 +528,7 @@
           clearTimeout(timer);
           clearTimeout(retry);
           unsub?.();
+          stopDockRefresh?.();
         });
         render();
       })();

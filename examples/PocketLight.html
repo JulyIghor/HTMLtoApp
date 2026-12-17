@@ -2,8 +2,9 @@
 <html lang="en" data-theme="print">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="htmltoapp:platforms" content="iphone, ipad" />
+    <meta name="htmltoapp:fullscreen" content="true" />
     <title>Pocket Light</title>
     <link rel="stylesheet" href="GalleryKit/spacing.css" />
     <link rel="stylesheet" href="GalleryKit/lesson.css" />
@@ -17,14 +18,14 @@
       }
     </style>
   </head>
-  <body>
+  <body class="instrument">
     <main>
       <header>
         <p class="kicker">Device workshop</p>
         <h1>Pocket Light</h1>
         <p>Control the rear flashlight and adjust its brightness on a supported device.</p>
       </header>
-      <section class="panel stack" aria-label="Controls">
+      <section class="panel stack" aria-label="Controls" data-gallery-scroll>
         <label>
           Brightness
           <input
@@ -53,6 +54,10 @@
     <script>
       (() => {
         const api = window.HTMLtoApp;
+        const slider = document.querySelector("#brightness");
+        const level = document.querySelector("#level");
+        // The percentage comes from the control, even on devices without an LED.
+        level.textContent = slider.value + "%";
         const say = message => {
           document.querySelector("#status").textContent = message;
         };
@@ -73,8 +78,6 @@
         }
         const on = document.querySelector("#on");
         const off = document.querySelector("#off");
-        const slider = document.querySelector("#brightness");
-        const level = document.querySelector("#level");
         let running = false;
 
         // No camera session is opened. The native bridge asks before using the LED.

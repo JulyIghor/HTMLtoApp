@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="htmltoapp:platforms" content="iphone, ipad">
+    <meta name="htmltoapp:fullscreen" content="true">
+    <title>Touch Studio</title>
+    <style>
+        * { box-sizing: border-box; touch-action: pan-x pan-y; -webkit-user-select: none; user-select: none; }
+        [hidden] { display: none !important; }
+        html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+        html { max-height: 100dvh; background: #eeedf8; }
+        body {
+            --edge: clamp(16px, 3vw, 24px);
+            --accent: #5338bc;
+            margin: 0;
+            padding: max(var(--edge), env(safe-area-inset-top)) max(var(--edge), env(safe-area-inset-right))
+                     max(var(--edge), env(safe-area-inset-bottom)) max(var(--edge), env(safe-area-inset-left));
+            font: 16px/1.4 system-ui, sans-serif;
+            color: #23203e;
+        }
+        main { max-width: 840px; max-height: 100%; margin: auto; overflow: auto; overscroll-behavior: contain; overflow-wrap: anywhere; }
+        main > * + * { margin-top: 16px; }
+        header { padding-inline-end: 52px; }
+        small { letter-spacing: .12em; color: var(--accent); font-weight: 700; }
+        h1, h2, p, fieldset { margin: 0; }
+        h1 { font-size: clamp(32px, 6vw, 46px); line-height: 1.15; letter-spacing: -.035em; margin-top: 6px; }
+        h2 { font-size: 1.15rem; }
+        .work { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+        .panel {
+            display: grid;
+            align-content: start;
+            gap: 12px;
+            min-width: 0;
+            border: none;
+            border-radius: 18px;
+            padding: 16px;
+            background: white;
+        }
+        .field { display: grid; min-width: 0; gap: 6px; font-size: .9rem; font-weight: 650; }
+        button, input, select, #length {
+            min-width: 0;
+            min-height: 44px;
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #bcb6d6;
+            border-radius: 12px;
+            color: inherit;
+            background: #f9f8ff;
+            font: 400 16px/1.35 system-ui, sans-serif;
+        }
+        button, #length { cursor: pointer; font-weight: 650; background: #efeaff; color: var(--accent); text-decoration: none; }
+        #choose, #length { text-align: left; }
+        a { color: inherit; -webkit-user-drag: none; }
+        input, #invitation { -webkit-user-select: text; user-select: text; }
+        #preview { background: #292250; color: #fff; }
+        #day { color: #ffcc94; font-weight: 650; }
+        #time { font-size: clamp(24px, 4vw, 32px); line-height: 1.15; font-weight: 700; letter-spacing: -.03em; }
+        #invitation { border-top: 1px solid #625b86; padding-top: 12px; }
+        #mail { background: #ffcc94; border-color: #ffcc94; color: #30254a; }
+        .actions { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 104px), 1fr)); }
+        #hint, #status { color: #534c70; font-size: .94rem; }
+        #preview .note { font-size: .9rem; color: #e2ddf7; }
+        :focus-visible { outline: 3px solid #c85a19; outline-offset: -3px; }
+        button:disabled, [aria-disabled="true"] { cursor: default; opacity: .6; }
+        button:enabled:active, #length:active { filter: brightness(.93); }
+    </style>
+</head>
+<body>
+<main data-gallery-scroll>
+    <header>
+        <small>MEETING PLANNER</small>
+        <h1>Touch Studio</h1>
+    </header>
+    <p id="browser-guide" hidden>Open in <a href="https://htmltoapp.app/">HTML to App</a> on iPhone or iPad to try native pickers and touch feedback.</p>
+    <div class="work">
+        <fieldset class="panel" id="editor" aria-label="Meeting details">
+            <label class="field">Meeting
+                <input id="topic" type="text" value="Project catch-up" maxlength="48" enterkeyhint="done">
+            </label>
+            <button id="template" hidden>Choose a meeting template</button>
+            <div class="field">
+                <span id="start-label">Starts</span>
+                <button id="choose" aria-describedby="start-label" hidden>Choose date and time</button>
+                <input type="datetime-local" id="start" aria-labelledby="start-label">
+            </div>
+            <div class="field">
+                <span id="length-label">Duration</span>
+                <a id="length" role="button" href="#menu-duration" aria-describedby="length-label" hidden>30 minutes</a>
+                <select id="minutes" aria-labelledby="length-label"></select>
+            </div>
+            <p id="hint" hidden>Tap the duration or hold it for a quick menu.</p>
+        </fieldset>
+        <section class="panel" id="preview" aria-label="Invitation preview">
+            <h2 id="day"></h2>
+            <p id="time"></p>
+            <p id="invitation" data-copyable></p>
+            <div class="actions">
+                <button id="mail" disabled>Open Mail</button>
+                <button id="reset">Reset</button>
+            </div>
+            <p class="note" id="mail-note">Select the invitation to copy it. Opening Mail only prepares a draft. You choose the recipients and send it.</p>
+        </section>
+    </div>
+    <p id="status" role="status"></p>
+</main>
+<script>
+(() => {
+    const api = window.HTMLtoApp;
+    const ui = api?.ui;
+    const byId = id => document.getElementById(id);
+    const topic = byId("topic");
+    const minutes = byId("minutes");
+    const picker = byId("start");
+    const duration = byId("length");
+    const main = document.querySelector("main");
+    const status = message => { byId("status").textContent = message; };
+    const lengths = [15, 30, 45, 60, 90];
+    const choices = lengths.map(n => n + " minutes");
+    choices.forEach((label, i) => minutes.add(new Option(label, lengths[i])));
+    const hasPicker = typeof ui?.datePicker === "function";
+    const hasSheet = typeof ui?.actionSheet === "function";
+    const canMail = typeof api?.links?.open === "function";
+    byId("browser-guide").hidden = !!api;
+    byId("choose").hidden = !hasPicker;
+    picker.hidden = hasPicker;
+    duration.hidden = !hasSheet;
+    minutes.hidden = hasSheet;
+    byId("mail").hidden = byId("mail-note").hidden = !canMail;
+
+    // A hardware feature is optional even when the JavaScript method exists.
+    let haptics;
+    async function checkFeedback() {
+        try {
+            const caps = await api?.device?.getCapabilities?.();
+            if (caps?.richHaptics) haptics = api.haptics;
+        } catch { /* Keep using the visual controls. */ }
+    }
+    checkFeedback();
+    function pulse(request) {
+        // A missed pulse must not interrupt editing or opening the draft.
+        request?.catch?.(() => {});
+    }
+
+    // Display local time in the editor. Include a time zone in the invitation.
+    const day = new Intl.DateTimeFormat("en-US", {weekday: "short", month: "short", day: "numeric", year: "numeric"});
+    const clock = new Intl.DateTimeFormat("en-US", {hour: "numeric", minute: "2-digit", timeZoneName: "short"});
+    const clean = text => text.replace(/\s+/g, " ").trim();
+    let start, mailURL;
+
+    function render() {
+        const subject = clean(topic.value);
+        const valid = Number.isFinite(start.getTime());
+        const end = new Date(start.getTime() + Number(minutes.value) * 60000);
+        const date = valid ? day.format(start) : "Choose a date";
+        const finish = valid && day.format(end) !== date ? day.format(end) + " " : "";
+        const hours = valid ? clean(clock.format(start) + " to " + finish + clock.format(end)) : "";
+        byId("day").textContent = date;
+        byId("time").textContent = hours;
+        duration.textContent = minutes.value + " minutes";
+        byId("choose").textContent = valid ? clean(date + ", " + clock.format(start)) : date;
+        const body = valid && subject ? subject + " on " + date + " from " + hours + "." : "";
+        byId("invitation").textContent = body || "Fill in the meeting and start time to prepare an invitation.";
+
+        // The external link accepts one line. Encode subject and body separately
+        // so punctuation in the title cannot add recipients or mail headers.
+        mailURL = "";
+        if (body && !/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/u.test(body)) {
+            try {
+                const url = "mailto:?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+                if (url.length <= 1024) mailURL = url;
+            } catch { /* An incomplete Unicode character cannot be sent yet. */ }
+        }
+        byId("mail").disabled = !mailURL;
+        if (!canMail) status("Copy the invitation into a message. Native Mail handoff needs the iPhone or iPad player.");
+        else if (!mailURL) status("Enter a short meeting name and a valid start time.");
+        else status("Times use this device's time zone.");
+    }
+
+    function defaults() {
+        start = new Date();
+        start.setMinutes(start.getMinutes() < 30 ? 30 : 60, 0, 0);
+        const local = start.getTime() - start.getTimezoneOffset() * 60000;
+        picker.value = new Date(local).toISOString().slice(0, 16);
+        topic.value = topic.defaultValue;
+        minutes.value = "30";
+        render();
+    }
+
+    // Each native dialog or link needs its own user tap. Start it immediately
+    // and lock out repeated activations until the picker or prompt finishes.
+    async function present(action) {
+        if (main.hasAttribute("aria-busy")) return;
+        main.setAttribute("aria-busy", "true");
+        byId("editor").disabled = byId("reset").disabled = byId("mail").disabled = true;
+        duration.setAttribute("aria-disabled", "true");
+        try {
+            await action();
+        } catch (error) {
+            status(error.message || String(error));
+            pulse(haptics?.notification?.("error"));
+        } finally {
+            byId("editor").disabled = byId("reset").disabled = false;
+            byId("mail").disabled = !mailURL;
+            duration.removeAttribute("aria-disabled");
+            main.removeAttribute("aria-busy");
+        }
+    }
+
+    topic.oninput = render;
+    // Filtering a native list preserves both original indexes.
+    byId("template").hidden = typeof ui?.navigation !== "function";
+    byId("template").onclick = () => present(async () => {
+        const groups = [
+            {title: "Work", items: ["Project catch-up", "Design review", "Planning session"]},
+            {title: "Friends", items: ["Weekend walk", "Coffee break", "Book club"]}
+        ];
+        const choice = await ui.navigation(groups);
+        if (!choice) return;
+        const [section, row] = choice;
+        topic.value = groups[section].items[row];
+        render();
+        pulse(haptics?.selection?.());
+    });
+    topic.onkeydown = event => { if (event.key === "Enter") topic.blur(); };
+    picker.oninput = () => { start = new Date(picker.value); render(); };
+    byId("choose").onclick = () => present(async () => {
+        const ms = await ui.datePicker("datetime", start.getTime());
+        if (ms == null) return;
+        start = new Date(ms);
+        render();
+        pulse(haptics?.impact?.("soft"));
+    });
+    function chooseLength(index) {
+        if (!Number.isInteger(index) || !choices[index]) return; // Cancel returns null, not zero.
+        minutes.selectedIndex = index;
+        render();
+        pulse(haptics?.selection?.());
+    }
+    minutes.onchange = () => chooseLength(minutes.selectedIndex);
+    duration.onclick = event => {
+        event.preventDefault();
+        return present(async () => chooseLength(await ui.actionSheet("Meeting duration", choices)));
+    };
+    duration.onkeydown = event => {
+        if (event.key === " ") { event.preventDefault(); duration.click(); }
+    };
+
+    // Long-pressing #menu-duration uses the same choices as the tap action.
+    async function registerMenu() {
+        if (!hasSheet || typeof ui.contextMenu !== "function") return;
+        try {
+            await ui.contextMenu("duration", choices);
+            byId("hint").hidden = false;
+        } catch { byId("hint").hidden = true; }
+    }
+    window.addEventListener("htmltoapp-contextmenu", event => {
+        if (!main.hasAttribute("aria-busy") && event.detail?.id === "duration") chooseLength(event.detail.index);
+    });
+    window.addEventListener("htmltoapp-resume", registerMenu);
+
+    byId("reset").onclick = () => present(async () => {
+        const message = "Reset the meeting and start at the next half hour?";
+        const confirmed = typeof ui?.confirm === "function" ? await ui.confirm(message) : window.confirm(message);
+        if (!confirmed) return;
+        defaults();
+        pulse(haptics?.notification?.("success"));
+    });
+    byId("mail").onclick = () => present(async () => {
+        // The player asks before leaving the project. An opened link does not
+        // tell us whether the person went on to send the invitation.
+        const opened = await api.links.open(mailURL);
+        status(opened ? "Mail opened. Review the draft there." : "Mail did not open. You can still copy the invitation.");
+        if (opened) pulse(haptics?.notification?.("success"));
+    });
+
+    defaults();
+    registerMenu();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="htmltoapp:platforms" content="iphone, ipad">
+  <meta name="htmltoapp:share" content="text,url,image,file">
+  <meta name="htmltoapp:fullscreen" content="true">
+  <meta name="htmltoapp:private" content="true">
+  <meta name="format-detection" content="telephone=no">
+  <title>Quick Capture</title>
+  <style>
+    :root {
+      --inset: clamp(16px, 3vw, 24px);
+      --ink: #202e31;
+      --quiet: #536567;
+      --accent: #14665a;
+      --line: #cdd9d4;
+      --paper: #fffefa;
+      height: 100%;
+      max-height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      font: 100%/1.45 system-ui, sans-serif;
+      color: var(--ink);
+      background: #eaf1ed;
+    }
+    * { box-sizing: border-box; touch-action: pan-x pan-y; min-width: 0; }
+    [hidden] { display: none !important; }
+    body {
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      padding: calc(env(safe-area-inset-top) + var(--inset)) calc(env(safe-area-inset-right) + var(--inset))
+               calc(env(safe-area-inset-bottom) + var(--inset)) calc(env(safe-area-inset-left) + var(--inset));
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin: 0;
+      -webkit-user-select: none;
+      user-select: none;
+      overflow-wrap: anywhere;
+    }
+    header, main { width: min(100%, 960px); margin-inline: auto; }
+    header { padding-inline-end: 52px; flex: none; }
+    h1, h2, p, ol, ul { margin: 0; }
+    h1 { font-size: clamp(1.65rem, 5vw, 2.4rem); line-height: 1.16; letter-spacing: -.04em; }
+    h2, #inbox summary { font-size: 1.18rem; line-height: 1.3; }
+    small, label, .tag { font-weight: 700; font-size: .88rem; }
+    small { letter-spacing: .14em; text-transform: uppercase; color: var(--accent); font-size: .72rem; }
+    main {
+      overflow: auto;
+      overscroll-behavior: contain;
+      display: grid;
+      gap: 16px;
+      align-content: start;
+    }
+    .desk { display: grid; gap: 16px; }
+    @media (min-width: 720px) {
+      .desk { grid-template-columns: 1.1fr 1fr; }
+    }
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      background: var(--paper);
+      display: grid;
+      align-content: start;
+      gap: 12px;
+    }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .row h2 { flex: 1; }
+    .tag { padding: 5px 10px; background: #ffebbe; color: #73470b; border-radius: 9px; }
+    label { display: grid; gap: 8px; }
+    input, textarea, button {
+      font: inherit;
+      font-size: 1rem;
+      border-radius: 10px;
+      color: inherit;
+      border: 1px solid var(--line);
+      padding: 10px 12px;
+      min-height: 44px;
+    }
+    input, textarea, .content {
+      -webkit-user-select: text;
+      user-select: text;
+      white-space: pre-wrap;
+    }
+    input, textarea { width: 100%; font-weight: 400; background: #fff; }
+    textarea { resize: vertical; min-height: 112px; }
+    button, summary { cursor: pointer; font-weight: 650; }
+    button { background: #edf4f1; }
+    button:disabled { opacity: .5; cursor: default; }
+    button:enabled:active { filter: brightness(.92); }
+    .row button { flex: 1 1 6rem; }
+    #keep, .import { color: white; background: var(--accent); border-color: var(--accent); }
+    p, li, .hint { font-size: .93rem; color: var(--quiet); }
+    a { color: var(--accent); }
+    ol { padding-inline-start: 20px; }
+    ol li + li { margin-top: 8px; }
+    ul { list-style: none; padding: 0; display: grid; gap: 12px; }
+    #attachments li { display: flex; align-items: center; gap: 12px; }
+    img { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; flex: none; }
+    .content { color: var(--ink); max-height: 12rem; overflow: auto; }
+    #pending li { display: grid; gap: 12px; border-top: 1px solid var(--line); padding-top: 12px; }
+    #pending .label { flex: 1 1 12rem; font-weight: 650; }
+    #pending .content { flex: 1 1 10rem; }
+    @media (max-width: 520px) {
+      #pending .label, #pending .import { flex-basis: 100%; }
+    }
+    summary { padding-block: 10px; min-height: 44px; color: var(--ink); }
+    #saved li { border-top: 1px solid var(--line); padding-top: 8px; }
+    #saved button { margin-top: 12px; }
+    #saved button, .delete { color: #993f29; }
+    #guide { background: #d9e9e1; }
+    #guide summary { padding: 0; min-height: auto; }
+    #guide ol { margin-top: 12px; }
+    @media (max-height: 440px) {
+      header { min-height: 44px; display: flex; align-items: center; }
+      header small { display: none; }
+      h1 { font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <small>Share Sheet and Shortcuts</small>
+    <h1>Quick Capture</h1>
+  </header>
+  <main data-gallery-scroll>
+    <p id="browser-guide" hidden>Try a note here or open in <a href="https://htmltoapp.app/">HTML to App</a> on iPhone or iPad to receive shares and shortcuts.</p>
+    <details class="panel" id="inbox" open>
+      <summary>
+        Share inbox
+        <span class="tag" id="pending-count" aria-live="polite" hidden></span>
+      </summary>
+      <p>Use a saved, unlocked copy, not a temporary preview. In Photos or Safari, tap Share, choose HTML to App, then choose Quick Capture.</p>
+      <p id="inbox-status" role="status" hidden></p>
+      <ul id="pending" aria-label="Pending shares" hidden></ul>
+      <template id="share-row">
+        <li>
+          <div class="row">
+            <span class="label" dir="auto"></span>
+            <button class="read" aria-expanded="false">Read</button>
+            <button class="delete">Delete</button>
+          </div>
+          <div class="row review" hidden>
+            <img hidden alt="Shared image">
+            <p class="content" dir="auto"></p>
+            <button class="import">Save as note</button>
+          </div>
+          <p role="status" hidden></p>
+        </li>
+      </template>
+    </details>
+    <p id="status" role="status">Write a note or try the sample.</p>
+    <div class="desk">
+      <section class="panel" aria-labelledby="draft-title">
+        <div class="row">
+          <h2 id="draft-title">Draft</h2>
+          <span class="tag" id="source">Manual</span>
+        </div>
+        <label>Action
+          <input id="name" maxlength="64" value="Idea" autocomplete="off" spellcheck="false">
+        </label>
+        <label>Note or link
+          <textarea id="note" rows="4" maxlength="70000" placeholder="What do you want to remember?"></textarea>
+        </label>
+        <ul id="attachments" aria-label="Received files" hidden></ul>
+        <div class="row">
+          <button id="keep" disabled>Save note</button>
+          <button id="paste" hidden>Paste</button>
+          <button id="copy" hidden>Copy</button>
+          <button id="clear" disabled>Clear</button>
+        </div>
+        <button id="respond" hidden>Return edited text</button>
+        <p>Notes keep text and file names on this device. Shortcut files stay in the player for this session only.</p>
+      </section>
+      <section class="panel" aria-labelledby="saved-title">
+        <div class="row">
+          <h2 id="saved-title">Saved notes</h2>
+          <span id="count" class="tag">0 of 12</span>
+        </div>
+        <p id="empty">Open a saved note to read or copy it.</p>
+        <button id="sample">Try sample</button>
+        <ul id="saved" aria-label="Saved notes"></ul>
+      </section>
+    </div>
+    <details class="panel" id="guide">
+      <summary>Capture with Shortcuts</summary>
+      <ol>
+        <li>Save this project. In Shortcuts, create a shortcut and turn on Show in Share Sheet.</li>
+        <li>Add Run Project, choose Quick Capture and expand its options. Set Action to a label like Read later.</li>
+        <li>Assign Shortcut Input to URL for web pages, Text for excerpts, or Photos or Files for attachments. Match the shortcut's accepted input type.</li>
+        <li>Share an item to the shortcut. Check the draft, then tap Save note to keep it.</li>
+        <li>To edit text and send it back instead, choose Run Project for Result and add Show Result. Review the note, then tap Return edited text before saving. The app asks before sending it.</li>
+      </ol>
+    </details>
+  </main>
+  <script>
+    (() => {
+      const api = window.HTMLtoApp;
+      const inbox = api?.inbox;
+      const byId = id => document.getElementById(id);
+      const note = byId("note"), name = byId("name"), attachments = byId("attachments");
+      const pending = byId("pending");
+      const say = message => { byId("status").textContent = message; };
+      const key = "quick-capture.notes.v1", limit = 12;
+      let notes = [], files = [], waiting = null;
+      // The one-use reply belongs to this draft, never to a saved note.
+      let requestId = null;
+      byId("browser-guide").hidden = !!api;
+
+      // Store just strings. Never restore markup, provider URLs or executable links.
+      function loadNotes() {
+        try {
+          const stored = JSON.parse(localStorage.getItem(key) || "[]");
+          if (Array.isArray(stored)) notes = stored.slice(0, limit).filter(item =>
+            typeof item?.name === "string" && typeof item?.body === "string");
+        } catch {
+          say("Storage is unavailable. You can still edit and copy a draft.");
+        }
+        render();
+      }
+      // Another window of this copy can save a note. Never share draft state.
+      window.addEventListener("storage", event => {
+        if (event.key === key || event.key === null) loadNotes();
+      });
+
+      function update() {
+        const hasContent = note.value.trim().length > 0 || files.length > 0;
+        byId("clear").disabled = !hasContent && !waiting && name.value === "Idea";
+        byId("keep").disabled = !hasContent || !name.value.trim() || notes.length >= limit;
+        byId("sample").disabled = hasContent || !!waiting;
+        byId("copy").disabled = !note.value;
+        byId("respond").hidden = !requestId;
+      }
+
+      function save(next, report = say) {
+        try {
+          localStorage.setItem(key, JSON.stringify(next));
+        } catch {
+          report("Couldn't update storage. No notes changed.");
+          return false;
+        }
+        notes = next;
+        render();
+        return true;
+      }
+
+      function render() {
+        byId("count").textContent = notes.length + " of " + limit;
+        byId("empty").hidden = notes.length > 0;
+        byId("saved").replaceChildren();
+        notes.forEach((item, index) => {
+          const row = document.createElement("li");
+          const entry = document.createElement("details");
+          const heading = document.createElement("summary");
+          const body = document.createElement("p");
+          const remove = document.createElement("button");
+          const preview = Array.from(item.body.trim().slice(0, 112)).slice(0, 56).join("");
+          heading.textContent = item.name + " / " + preview + (preview.length < item.body.trim().length ? "..." : "");
+          body.className = "content";
+          body.textContent = item.body;
+          remove.textContent = "Delete note";
+          remove.onclick = () => {
+            if (save(notes.filter((_, i) => i !== index))) say("Note deleted.");
+          };
+          entry.append(heading, body, remove);
+          row.append(entry);
+          byId("saved").append(row);
+        });
+        update();
+      }
+
+      // A share has its own read-only preview. It never takes over a draft
+      // or borrows a Shortcut's one-use reply address.
+      function previewShare(row, item, title, report) {
+        const preview = row.querySelector(".review");
+        const saveNote = row.querySelector(".import");
+        const file = item.file;
+        const binary = item.kind === "image" || item.kind === "file";
+        const text = [item.text, item.url].filter(value => typeof value === "string" && value.trim());
+        const body = binary ? file?.name || item.name : [...new Set(text)].join("\n");
+        if (typeof body !== "string" || !body) throw Error("Missing share content");
+        if (body.length > note.maxLength) return report("Too long for a note. The share is still in the inbox.");
+        preview.querySelector(".content").textContent = body;
+        const read = row.querySelector(".read");
+        function togglePreview() {
+          preview.hidden = !preview.hidden;
+          read.textContent = preview.hidden ? "Show" : "Hide";
+          read.setAttribute("aria-expanded", String(!preview.hidden));
+        }
+        read.onclick = togglePreview;
+        read.disabled = false;
+        togglePreview();
+
+        // Never load a shared URL. Only preview local raster images.
+        if (binary && file instanceof File && file.size <= 8 * 1024 * 1024 && /^image\/(png|jpeg|webp|heic)$/.test(file.type)) {
+          const image = preview.querySelector("img");
+          const url = URL.createObjectURL(file);
+          image.onload = image.onerror = () => {
+            URL.revokeObjectURL(url);
+            image.hidden = !image.naturalWidth;
+          };
+          image.src = url;
+        }
+        if (binary) saveNote.textContent = "Save name only";
+        saveNote.onclick = () => {
+          if (notes.length >= limit) return report("Notebook full. Delete a note to save another.");
+          if (save([{name: title, body}, ...notes], report)) {
+            saveNote.disabled = true;
+            report(binary ? "Name saved. The file stays in the inbox." : "Note saved. The share stays in the inbox.");
+          }
+        };
+      }
+
+      function shareRow(info) {
+        const row = byId("share-row").content.firstElementChild.cloneNode(true);
+        const read = row.querySelector(".read"), remove = row.querySelector(".delete");
+        const status = row.querySelector('[role="status"]');
+        const report = message => { status.textContent = message; status.hidden = !message; };
+        const title = (info.title || info.name || "Shared item")
+          .replace(/[\r\n\t\u202a-\u202e\u2066-\u2069]/g, " ").slice(0, 120);
+        row.querySelector(".label").textContent = title + " / " + info.kind + " / " + Math.ceil(info.size / 1024) + " KiB";
+        read.onclick = async () => {
+          read.disabled = remove.disabled = true;
+          report("Reading...");
+          try {
+            const item = await inbox.read(info.id);
+            if (!row.isConnected) return;
+            if (item?.id !== info.id || item.kind !== info.kind) throw Error("Missing share");
+            report("");
+            previewShare(row, item, title, report);
+          } catch {
+            report("Couldn't read this share. Try again.");
+            read.disabled = false;
+          } finally {
+            remove.disabled = false;
+          }
+        };
+
+        // Reading and saving never consume a share. Even a saved note has
+        // only the name of a file, so deletion always needs its own decision.
+        remove.onclick = async () => {
+          remove.disabled = true;
+          const message = info.kind === "image" || info.kind === "file"
+            ? "Delete this inbox copy? Saved notes keep only the name. Make sure you have the file elsewhere."
+            : "Delete this share from the inbox? This can't be undone.";
+          try {
+            const confirmed = api.ui?.confirm ? await api.ui.confirm(message) : window.confirm(message);
+            if (!confirmed || !row.isConnected) return;
+            await inbox.remove(info.id);
+            await refreshInbox();
+          } catch {
+            report("Couldn't delete this share. Try again.");
+          } finally {
+            remove.disabled = false;
+          }
+        };
+        return row;
+      }
+
+      // Events just signal a change. Ignore older replies if two lists overlap.
+      let inboxVersion = 0, shareRows = new Map();
+      async function refreshInbox() {
+        const version = ++inboxVersion;
+        const count = byId("pending-count"), status = byId("inbox-status");
+        try {
+          const items = await inbox.list();
+          if (version !== inboxVersion) return;
+          // Keep open previews and save confirmations for unchanged items.
+          shareRows = new Map(items.map(item => [item.id, shareRows.get(item.id) || shareRow(item)]));
+          pending.replaceChildren(...shareRows.values());
+          pending.hidden = !items.length;
+          count.textContent = items.length + " pending";
+          count.hidden = false;
+          status.hidden = !items.length;
+          status.textContent = "Read a share to save a separate note. Files stay in the inbox until you delete them.";
+        } catch {
+          if (version !== inboxVersion) return;
+          shareRows.clear();
+          pending.replaceChildren();
+          pending.hidden = count.hidden = true;
+          status.hidden = false;
+          status.textContent = "Couldn't check the inbox. Reopen your saved, unlocked copy to try again.";
+        }
+      }
+
+      function show(draft, message) {
+        requestId = draft?.requestId || null;
+        byId("source").textContent = draft?.source || "Manual";
+        name.value = draft?.name || "Idea";
+        note.value = draft?.body || "";
+        files = draft?.files || [];
+        attachments.replaceChildren();
+        attachments.hidden = !files.length;
+        for (const file of files) {
+          const row = document.createElement("li");
+          const caption = document.createElement("span");
+          caption.textContent = file.name + " / " + Math.ceil(file.size / 1024) + " KiB";
+          // Only display raster images through a current, read-only launch item.
+          if (/^image\/(png|jpeg|webp|heic)$/.test(file.type) && typeof api?.urlFor === "function") {
+            const image = document.createElement("img");
+            image.alt = "";
+            image.loading = "lazy";
+            image.onerror = () => image.remove();
+            try {
+              image.src = api.urlFor(file);
+              row.append(image);
+            } catch { /* A newer selection has replaced the temporary copy. */ }
+          }
+          row.append(caption);
+          attachments.append(row);
+        }
+        say(message);
+        update();
+      }
+
+      function next(message) {
+        const draft = waiting;
+        waiting = null;
+        show(draft, draft ? message + " New shortcut ready." : message);
+      }
+      name.oninput = note.oninput = update;
+      if (api?.clipboard) {
+        byId("paste").hidden = byId("copy").hidden = false;
+        byId("paste").onclick = async () => {
+          try {
+            const text = await api.clipboard.readText();
+            if (text === null) return;
+            const length = note.value.length - (note.selectionEnd - note.selectionStart);
+            if (length + text.length > note.maxLength) return say("That text is too long for this note.");
+            note.setRangeText(text, note.selectionStart, note.selectionEnd, "end");
+            update();
+            say("Pasted into the note.");
+          } catch { say("Couldn't paste text."); }
+        };
+        byId("copy").onclick = async () => {
+          try { say(await api.clipboard.writeText(note.value) ? "Note copied." : "Copy cancelled."); }
+          catch { say("Couldn't copy this note."); }
+        };
+      }
+      byId("respond").onclick = async () => {
+        if (!requestId) return;
+        if (new TextEncoder().encode(note.value).length > 1024) {
+          return say("Shorten the result to 1024 UTF-8 bytes or less.");
+        }
+        const id = requestId;
+        byId("respond").disabled = true;
+        try {
+          const sent = await api.actions.finish(id, note.value);
+          if (id === requestId) say(sent ? "Result returned." : "Result not sent.");
+        } catch {
+          if (id === requestId) say("Couldn't send the result. Run the shortcut again.");
+        } finally {
+          if (id === requestId) requestId = null;
+          byId("respond").disabled = false;
+          update();
+        }
+      };
+      byId("clear").onclick = () => next("Draft cleared.");
+      byId("keep").onclick = () => {
+        const body = [note.value.trim(), ...files.map(item => item.name)].filter(Boolean).join("\n");
+        if (save([{name: name.value.trim(), body}, ...notes])) {
+          next(notes.length === limit ? "Notebook full. Delete a note to save another." : "Note saved.");
+        }
+      };
+      byId("sample").onclick = () => show({
+        source: "Sample", name: "Read later",
+        body: "Try building a pocket notebook this weekend.\nhttps://htmltoapp.app/"
+      }, "Edit the sample, then save or clear it.");
+
+      loadNotes();
+      if (typeof inbox?.list === "function") {
+        window.addEventListener("htmltoapp-inboxchange", refreshInbox);
+        window.addEventListener("htmltoapp-resume", refreshInbox);
+        window.addEventListener("htmltoapp-open", refreshInbox);
+        refreshInbox();
+      }
+      if (typeof api?.actions?.take !== "function") {
+        if (api && !inbox) say("Save and run this project on a supported iPhone or iPad to receive shares and shortcuts. Manual notes work here.");
+        return;
+      }
+
+      // Cold start and repeat launches use the same one-shot read. Event
+      // details are a wakeup only, never the source of a draft.
+      async function receive() {
+        try {
+          const input = await api.actions.take();
+          if (!input) return;
+          const items = input.fileCount ? api.consumeLaunchItems?.() || [] : [];
+          const draft = {
+            source: "Shortcut", name: input.name,
+            requestId: input.requestId,
+            body: [input.text, input.url].filter(Boolean).join("\n"),
+            files: items.length === input.fileCount ? items : []
+          };
+          requestId = null; // New requests supersede older reply addresses.
+          if (note.value.trim() || files.length) {
+            waiting = draft;
+            say("Another shortcut arrived. Save or clear this draft to see the latest one.");
+            update();
+          } else {
+            show(draft, draft.requestId ? "Review and return your text within two minutes." :
+              "Shortcut received. Review your draft before saving.");
+          }
+        } catch {
+          say("Couldn't read the shortcut. Keep this project open and try again.");
+        }
+      }
+      window.addEventListener("htmltoapp-action", receive);
+      window.addEventListener("htmltoapp-suspend", () => {
+        requestId = null;
+        if (waiting) waiting.requestId = null;
+        update();
+      });
+      receive();
+    })();
+  </script>
+</body>
+</html>

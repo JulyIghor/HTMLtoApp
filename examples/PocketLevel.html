@@ -2,8 +2,9 @@
 <html lang="en" data-theme="leaf">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="htmltoapp:platforms" content="iphone, ipad">
+    <meta name="htmltoapp:fullscreen" content="true">
     <title>Pocket Level</title>
     <link rel="stylesheet" href="GalleryKit/spacing.css">
     <link rel="stylesheet" href="GalleryKit/lesson.css">
@@ -13,6 +14,7 @@
       #dial {
         position: relative;
         width: min(100%, 15rem);
+        width: min(100cqw, 100cqh, 15rem);
         aspect-ratio: 1;
         margin-inline: auto;
         border: 3px solid #496c59;
@@ -39,11 +41,12 @@
         text-align: center;
         font-weight: 650;
       }
+      .play-surface main { grid-template-rows: auto minmax(0, 1fr); }
 
     </style>
     <script type="module" src="PocketLevel/app.js"></script>
   </head>
-  <body>
+  <body class="play-surface">
     <main>
       <header>
         <p class="kicker">Field instruments / 01</p>
@@ -52,24 +55,26 @@
         <p id="browser-guide" hidden>Open this project in <a href="https://htmltoapp.app/">HTML to App</a> on iPhone
           or iPad for the mobile player.</p>
       </header>
-      <section class="panel stack" aria-label="Level">
-        <div id="dial" aria-hidden="true"><i id="bubble"></i></div>
-        <output id="reading">Waiting for a reading</output>
-        <div class="bar">
-          <button class="primary" id="start" disabled>Start sensor</button>
-          <button id="zero" disabled>Set zero here</button>
-          <button id="stop" disabled>Stop</button>
+      <section class="panel stack play-panel" aria-label="Level">
+        <div class="play-art"><div id="dial" aria-hidden="true"><i id="bubble"></i></div></div>
+        <div class="play-controls">
+          <output id="reading">Waiting for a reading</output>
+          <div class="bar">
+            <button class="primary" id="start" disabled>Start sensor</button>
+            <button id="zero" disabled>Set zero here</button>
+            <button id="stop" disabled>Stop</button>
+          </div>
+          <p id="status" role="status">Checking for an accelerometer...</p>
+          <details id="practice">
+            <summary>Practice without a sensor</summary>
+            <p>These sliders simulate two slopes. They never report a real measurement.</p>
+            <div class="bar">
+              <label>Across <input id="across" type="range" min="-30" max="30" value="0"></label>
+              <label>Along <input id="along" type="range" min="-30" max="30" value="0"></label>
+            </div>
+          </details>
         </div>
-        <p id="status" role="status">Checking for an accelerometer...</p>
       </section>
-      <details class="panel" id="practice">
-        <summary>Practice without a sensor</summary>
-        <p>These sliders simulate two slopes. They never report a real measurement.</p>
-        <div class="bar">
-          <label>Across <input id="across" type="range" min="-30" max="30" value="0"></label>
-          <label>Along <input id="along" type="range" min="-30" max="30" value="0"></label>
-        </div>
-      </details>
     </main>
   </body>
 </html>

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="htmltoapp:platforms" content="iphone, ipad, macos">
+    <meta name="htmltoapp:fullscreen" content="true">
+    <title>Vision Desk</title>
+    <link rel="stylesheet" href="GalleryKit/spacing.css">
+    <link rel="stylesheet" href="GalleryKit/interaction.css">
+    <link rel="stylesheet" href="GalleryKit/studio.css">
+    <script defer src="GalleryKit/studio.js"></script>
+    <script defer src="VisionDesk/app.js"></script>
+</head>
+<body data-tool="vision">
+<main data-gallery-scroll>
+    <header>
+        <small>VISION / IMAGE ANALYSIS</small>
+        <h1>Vision Desk</h1>
+        <p>Scan the sample ticket or try a photo. Images stay on this device.</p>
+    </header>
+    <p id="browser-guide">Open in <a href="https://htmltoapp.app/">HTML to App</a> to use the native features.</p>
+    <p id="status" role="status">Checking Vision tools...</p>
+    <div class="work">
+        <fieldset class="panel" aria-label="Image">
+            <canvas id="source" width="960" height="540" aria-label="Ferry ticket sample"></canvas>
+            <div class="actions">
+                <button type="button" id="choose" aria-controls="photo">Choose image</button>
+                <input type="file" id="photo" accept="image/*" hidden>
+                <button id="sample">Sample ticket</button>
+            </div>
+            <label>Analysis
+                <select id="method">
+                    <option value="recognizeText">Read text</option>
+                    <option value="detectBarcodes">Read QR codes and barcodes</option>
+                    <option value="detectDocument">Straighten document</option>
+                    <option value="classifyImage">Suggest labels</option>
+                    <option value="detectObjects">Find prominent areas</option>
+                    <option value="detectFaces">Find faces</option>
+                    <option value="detectFaceLandmarks">Mark facial features</option>
+                    <option value="detectHands">Mark hand joints</option>
+                    <option value="detectBodyPose">Mark body joints</option>
+                    <option value="segmentPeople">Isolate people</option>
+                    <option value="removeBackground">Cut out subject</option>
+                </select>
+            </label>
+            <div class="actions">
+                <button class="primary" id="scan" disabled>Analyze</button>
+                <button type="button" id="compare" aria-controls="other" disabled>Choose comparison</button>
+                <input type="file" id="other" accept="image/*" hidden>
+            </div>
+        </fieldset>
+        <section class="panel">
+            <h2>Findings</h2>
+            <canvas id="marked" hidden aria-label="Analysis overlay"></canvas>
+            <img id="cutout" hidden alt="Processed image">
+            <pre data-copyable id="findings">Try Read text, then look for the QR code. Scanned links are shown as text, never opened.</pre>
+        </section>
+    </div>
+</main>
+</body>
+</html>

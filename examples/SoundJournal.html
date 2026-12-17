@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="htmltoapp:platforms" content="iphone, ipad, macos">
+    <meta name="htmltoapp:fullscreen" content="true">
+    <title>Sound Journal</title>
+    <link rel="stylesheet" href="GalleryKit/spacing.css">
+    <link rel="stylesheet" href="GalleryKit/interaction.css">
+    <link rel="stylesheet" href="GalleryKit/studio.css">
+    <script defer src="GalleryKit/studio.js"></script>
+    <script defer src="SoundJournal/app.js"></script>
+</head>
+<body data-tool="audio">
+<main data-gallery-scroll>
+    <header>
+        <small>SOUND ANALYSIS / SPEECH</small>
+        <h1>Sound Journal</h1>
+        <p>Identify sounds in a short clip or transcribe a recording.</p>
+    </header>
+    <p id="browser-guide">Open in <a href="https://htmltoapp.app/">HTML to App</a> to use the native features.</p>
+    <p id="status" role="status">Checking audio tools...</p>
+    <div class="work">
+        <fieldset class="panel" aria-label="Recording">
+            <h2 id="filename">Two-note chime</h2>
+            <audio id="clip" controls></audio>
+            <div class="actions">
+                <button type="button" id="choose" aria-controls="recording">Choose audio</button>
+                <input id="recording" type="file" accept="audio/*" hidden>
+                <button id="demo">Sample chime</button>
+                <button id="record" hidden>Record audio</button>
+            </div>
+            <p>Use a local recording up to 30 seconds and 8 MiB. The sample needs no microphone.</p>
+            <button class="primary" id="classify" disabled>Identify sounds</button>
+            <label id="language-row" hidden>Recording language
+                <select id="language"></select>
+            </label>
+            <button id="transcribe" hidden>Transcribe</button>
+            <p id="availability"></p>
+        </fieldset>
+        <section class="panel">
+            <h2>Listening notes</h2>
+            <pre id="result" data-copyable>Compare the same sound at different moments. Labels are estimates, not a transcript.</pre>
+        </section>
+    </div>
+    <fieldset id="player" class="panel" hidden>
+        <h2>Lock Screen player</h2>
+        <p>Choose local audio in Files, then lock the screen and try the system playback controls.</p>
+        <div class="actions">
+            <button id="pick">Choose and play</button>
+            <button id="toggle" disabled>Pause</button>
+            <button id="next" disabled>Next</button>
+            <button id="stop" disabled>Stop</button>
+        </div>
+        <p id="track" role="status">No tracks selected.</p>
+    </fieldset>
+</main>
+</body>
+</html>

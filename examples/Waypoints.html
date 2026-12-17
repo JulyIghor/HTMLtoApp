@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="htmltoapp:platforms" content="iphone, ipad, macos">
+    <meta name="htmltoapp:fullscreen" content="true">
+    <meta name="htmltoapp:open-with" content="permissions=location">
+    <title>Waypoints</title>
+    <link rel="stylesheet" href="GalleryKit/spacing.css">
+    <link rel="stylesheet" href="GalleryKit/interaction.css">
+    <link rel="stylesheet" href="GalleryKit/instruments.css">
+    <script defer src="Waypoints/app.js"></script>
+</head>
+<body class="location">
+<main data-gallery-scroll>
+    <header>
+        <small>FIELD NOTES / LOCATION</small>
+        <h1>Waypoints</h1>
+        <p>Measure a straight-line distance between two locations.</p>
+    </header>
+    <p id="browser-guide">Open this project in <a href="https://htmltoapp.app/">HTML to App</a> for native features.</p>
+    <section>
+        <canvas id="chart" width="640" height="360" aria-label="North-up route with location uncertainty"></canvas>
+        <div class="meters">
+            <div>Distance<strong id="distance">-</strong></div>
+            <div>Bearing<strong id="bearing">-</strong></div>
+            <div>Accuracy<strong id="accuracy">-</strong></div>
+        </div>
+        <p id="points" data-copyable></p>
+    </section>
+    <div class="actions">
+        <button id="read">Set origin</button>
+        <button id="demo">Try sample</button>
+        <button id="clear">Reset</button>
+    </div>
+    <p id="status" role="status">Use two readings or try a sample route. No background tracking.</p>
+</main>
+</body>
+</html>

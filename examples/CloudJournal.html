@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="htmltoapp:platforms" content="iphone, ipad">
+    <meta name="htmltoapp:fullscreen" content="true">
+    <title>Cloud Journal</title>
+    <style>
+        * { box-sizing: border-box; touch-action: pan-x pan-y; user-select: none; -webkit-user-select: none; }
+        [hidden] { display: none !important; }
+        :root {
+            color-scheme: light dark;
+            --page: #eef0f9; --paper: #fffeff; --ink: #202443; --muted: #555c7c;
+            --line: #ccd0e5; --accent: #4746ae; --button: #edecff; --alert: #983b25;
+            --inset: clamp(16px, 3vw, 24px);
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --page: #16172a; --paper: #212340; --ink: #f5f4ff; --muted: #bdc1dc;
+                --line: #505576; --accent: #c1bbff; --button: #36375b; --alert: #ffb494;
+            }
+        }
+        html, body { height: 100%; max-height: 100dvh; overflow: hidden; overscroll-behavior: none; }
+        body {
+            margin: 0; background: var(--page); color: var(--ink); font: 16px/1.45 system-ui, sans-serif;
+            padding: max(var(--inset), env(safe-area-inset-top)) max(var(--inset), env(safe-area-inset-right))
+                     max(var(--inset), env(safe-area-inset-bottom)) max(var(--inset), env(safe-area-inset-left));
+        }
+        main {
+            margin: auto; max-width: 900px; max-height: 100%; overflow: auto; overscroll-behavior: contain;
+            overflow-wrap: anywhere; display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr);
+        }
+        h1, h2, p, ol { margin: 0; }
+        header { padding-inline-end: 56px; }
+        header small { font-weight: 750; letter-spacing: .14em; color: var(--accent); }
+        h1 { font: 650 clamp(34px, 7vw, 50px)/1.15 ui-serif, Georgia, serif; margin-top: 4px; }
+        h2 { font-size: 1.15rem; }
+        p { color: var(--muted); font-size: .94rem; }
+        a { color: inherit; -webkit-user-drag: none; }
+        .pages, .row { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 318px), 1fr)); }
+        .row { gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 118px), 1fr)); }
+        .row h2 { align-self: center; }
+        .panel, .stack, label { display: grid; align-content: start; min-width: 0; gap: 12px; }
+        .panel { padding: 16px; border-radius: 20px; background: var(--paper); }
+        label { font-size: .9rem; font-weight: 650; gap: 6px; }
+        textarea, input, select, button {
+            border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: inherit;
+            width: 100%; max-width: 100%; min-width: 0; min-height: 46px; padding: 10px;
+            font: 400 16px/1.4 system-ui, sans-serif;
+        }
+        textarea { user-select: text; -webkit-user-select: text; resize: vertical; min-height: 120px; }
+        button { background: var(--button); color: var(--accent); cursor: pointer; font-weight: 650; border: 0; }
+        button:disabled { opacity: .52; cursor: default; }
+        button:active:not(:disabled) { filter: brightness(.92); }
+        :focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+        .primary { background: var(--accent); color: var(--paper); }
+        .danger { color: var(--alert); }
+        #message, #versions { font-size: .9rem; }
+        #versions { border: 1px solid var(--line); padding: 12px; border-radius: 14px; }
+        #theirs { white-space: pre-wrap; }
+        ol { list-style: none; padding: 0; display: grid; gap: 8px; }
+        li button { display: grid; align-content: center; gap: 4px; padding: 12px; text-align: left; }
+        li button[aria-current=true] { box-shadow: inset 0 0 0 2px var(--accent); }
+        li span { color: var(--ink); font-weight: 400; }
+        details, summary { color: var(--muted); font-size: .92rem; }
+        summary { cursor: pointer; font-weight: 650; padding-block: 10px; }
+    </style>
+</head>
+<body>
+<main data-gallery-scroll>
+    <header>
+        <small>ONE MOMENT A DAY</small>
+        <h1>Cloud Journal</h1>
+    </header>
+    <p id="browser-guide" hidden>Open a saved copy in <a href="https://htmltoapp.app/">HTML to App</a> on iPhone or iPad for iCloud sync.</p>
+    <section class="panel" aria-label="Storage">
+        <h2 id="location">On this device</h2>
+        <p id="status" role="status">Checking storage...</p>
+        <div class="row" id="services" hidden>
+            <button id="toggle">Enable iCloud</button>
+            <button id="sync" hidden>Sync now</button>
+            <button id="switch" hidden>View device</button>
+        </div>
+    </section>
+    <div class="pages">
+        <section class="panel" aria-label="Journal editor">
+            <h2 id="date"></h2>
+            <label>How did you feel?
+                <select id="mood">
+                    <option>Curious</option><option>Calm</option><option>Happy</option>
+                    <option>Hopeful</option><option>Tired</option><option>Uneasy</option>
+                </select>
+            </label>
+            <label>A moment to remember
+                <textarea id="note" rows="5" maxlength="640" placeholder="What surprised you today?"></textarea>
+            </label>
+            <div class="row" id="actions">
+                <button id="save" class="primary">Save entry</button>
+                <button id="reset">Reset</button>
+                <button id="delete" class="danger">Delete</button>
+            </div>
+            <div class="stack" id="confirm" hidden>
+                <strong>Delete this entry?</strong>
+                <div class="row">
+                    <button id="cancel">Cancel</button>
+                    <button id="remove" class="danger">Delete entry</button>
+                </div>
+            </div>
+            <div class="stack" id="versions" hidden>
+                <strong>Two edits to the same day</strong>
+                <p>Your queued edit is above. The iCloud version is below.</p>
+                <p id="theirs"></p>
+                <div class="row">
+                    <button id="local">Keep mine</button>
+                    <button id="remote">Use iCloud</button>
+                </div>
+            </div>
+            <p id="message" role="status"></p>
+        </section>
+        <section class="panel" aria-label="Journal entries">
+            <div class="row"><h2>Past days</h2><button id="today">Today</button></div>
+            <p id="empty">Your first saved entry will appear here.</p>
+            <ol id="entries"></ol>
+            <details>
+                <summary>Try a conflict</summary>
+                <p>Enable iCloud in this saved lesson on two devices with the same account. Sync both, then take one offline. Change the same day on each. Sync again when both are online to compare the edits.</p>
+                <p>Each date is a record. Saving names the revision you opened. If another edit arrived first, choose which version to keep. Deletions sync too. Device-only entries never upload.</p>
+            </details>
+        </section>
+    </div>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const api = window.HTMLtoApp?.cloud;
+const supported = ["status", "enable", "disable", "sync", "list", "put", "remove", "resolve"]
+    .every(name => typeof api?.[name] === "function");
+$("browser-guide").hidden = !!window.HTMLtoApp;
+const storageKey = "cloud-journal.device.v1";
+const dayKey = () => {
+    const now = new Date();
+    return "day." + [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
+};
+const dateFormat = new Intl.DateTimeFormat(undefined, {day:"numeric", month:"short", year:"numeric"});
+const dateLabel = key => dateFormat.format(new Date(key.slice(4) + "T12:00:00"));
+const isDay = entry => /^day\.\d{4}-\d{2}-\d{2}$/.test(entry?.key) &&
+    Number.isFinite(Date.parse(entry.key.slice(4))) && (entry.deleted ||
+    (typeof entry.value?.text === "string" && typeof entry.value?.mood === "string"));
+
+let info = {}, cloud = false, records = [], key = dayKey(), opened = null;
+let dirty = false, busy = false, reload = false, confirming = false, refreshing = false;
+let memory = [], temporary = false;
+try {
+    const list = JSON.parse(localStorage.getItem(storageKey) || "[]");
+    if (!Array.isArray(list) || !list.every(isDay)) throw new Error();
+    memory = list;
+} catch {
+    temporary = true;
+}
+
+function saveDevice(value) {
+    const next = memory.filter(row => row.key !== key);
+    if (value) next.push({key, value});
+    if (next.length > 128) throw new Error("Delete an older entry to make room.");
+    if (!temporary) {
+        try { localStorage.setItem(storageKey, JSON.stringify(next)); }
+        catch { throw new Error("Device storage is full or unavailable. Copy your draft before leaving."); }
+    }
+    memory = next;
+}
+
+function controls() {
+    const conflict = !!opened?.conflict;
+    $("location").textContent = cloud ? "Private iCloud journal" : temporary ? "This session only" : "On this device";
+    $("services").hidden = !info.available && !info.enabled;
+    $("toggle").textContent = info.enabled ? "Disable iCloud" : "Enable iCloud";
+    $("toggle").disabled = busy || dirty || confirming || (!info.enabled && !!info.networkBlocked);
+    $("switch").hidden = !info.ready;
+    $("switch").textContent = cloud ? "View device" : "View iCloud";
+    $("sync").hidden = !info.enabled;
+    $("sync").disabled = busy || !!info.syncing || !!info.networkBlocked;
+    $("switch").disabled = $("today").disabled = busy || dirty || confirming;
+    $("note").disabled = $("mood").disabled = (busy && !refreshing) || confirming || conflict;
+    $("save").disabled = busy || !dirty || !$("note").value.trim();
+    $("reset").disabled = busy || !dirty;
+    $("delete").disabled = busy || dirty || !opened || opened.deleted;
+    $("local").disabled = $("remote").disabled = $("cancel").disabled = $("remove").disabled = busy;
+    $("actions").hidden = confirming || conflict;
+    $("confirm").hidden = !confirming;
+    $("versions").hidden = !conflict;
+    for (const button of $("entries").querySelectorAll("button")) button.disabled = busy || dirty || confirming;
+    const status = [];
+    if (info.networkBlocked) status.push("Network access is blocked for this project.");
+    else if (info.issue) status.push(info.issue);
+    else if (!info.available) status.push("iCloud sync isn't available here.");
+    else if (!info.enabled) status.push("Enable iCloud to open a separate synced journal.");
+    else if (info.syncing) status.push("Checking iCloud...");
+    else if (info.ready) status.push(info.pending ? info.pending + " queued for sync." : "No queued edits.");
+    if (info.conflicts) status.push(info.conflicts + " to review.");
+    if (!cloud) status.push(temporary ? "Entries disappear when you leave." : "Device entries never upload.");
+    $("status").textContent = status.join(" ");
+}
+
+function renderList() {
+    const list = $("entries");
+    list.replaceChildren();
+    $("empty").hidden = records.length > 0;
+    for (const item of records) {
+        const li = document.createElement("li"), button = document.createElement("button");
+        const preview = document.createElement("span");
+        button.textContent = dateLabel(item.key) + (item.conflict ? " / Review" : item.pending ? " / Queued" : "");
+        preview.textContent = item.deleted ? "Deletion queued" : item.value.mood + " / " + item.value.text.slice(0, 80);
+        button.append(preview);
+        button.setAttribute("aria-current", String(item.key === key));
+        button.onclick = () => openDay(item.key);
+        li.append(button);
+        list.append(li);
+    }
+}
+
+function openDay(day) {
+    key = day;
+    dirty = confirming = false;
+    opened = records.find(item => item.key === day) || null;
+    $("date").textContent = dateLabel(key);
+    $("mood").value = opened?.value?.mood || "Curious";
+    $("note").value = opened?.value?.text || "";
+    const other = opened?.server?.value;
+    $("theirs").textContent = other ? other.mood + " / " + other.text : "Deleted in iCloud.";
+    $("message").textContent = opened?.deleted ? "Your edit deletes this entry." :
+        opened?.revision ? "Revision " + opened.revision.slice(0, 8) : "";
+    renderList();
+    controls();
+}
+
+async function refresh(selectCloud = cloud) {
+    if (supported) info = await api.status();
+    const useCloud = !!info.ready && selectCloud;
+    const rows = useCloud ? await api.list() : memory;
+    records = rows.filter(isDay).sort((a,b) => b.key.localeCompare(a.key));
+    if (cloud !== useCloud) {
+        cloud = useCloud;
+        openDay(dayKey());
+    } else if (!dirty) {
+        openDay(key);
+    } else {
+        // Preserve both the draft and the revision it was based on.
+        const latest = records.find(row => row.key === key);
+        if (latest?.revision !== opened?.revision || latest?.conflict) {
+            $("message").textContent = "Another edit arrived. Copy your draft, then reset to review it.";
+        }
+        renderList();
+    }
+}
+
+async function run(action, background = false) {
+    if (busy) return;
+    refreshing = background;
+    busy = true;
+    controls();
+    try { await action(); }
+    catch (error) { $("message").textContent = error?.message || String(error); }
+    finally {
+        busy = false;
+        refreshing = false;
+        controls();
+        if (reload) { reload = false; checkForUpdates(); }
+    }
+}
+
+function checkForUpdates() {
+    if (document.hidden || !supported) return;
+    if (busy) { reload = true; return; }
+    run(() => refresh(), true);
+}
+
+async function write(value) {
+    if (!cloud) saveDevice(value);
+    else if (value) await api.put(key, value, opened?.revision ?? null);
+    else await api.remove(key, opened.revision);
+    dirty = confirming = false;
+    await refresh();
+}
+
+$("note").oninput = $("mood").onchange = () => {
+    dirty = true;
+    $("message").textContent = "Save or reset before switching days.";
+    controls();
+};
+$("today").onclick = () => openDay(dayKey());
+$("save").onclick = () => run(() => write({mood:$("mood").value, text:$("note").value.trim()}));
+$("reset").onclick = () => run(async () => { dirty = false; await refresh(); });
+$("delete").onclick = () => { confirming = true; controls(); };
+$("cancel").onclick = () => { confirming = false; controls(); };
+$("remove").onclick = () => run(() => write(null));
+for (const choice of ["local","remote"]) {
+    $(choice).onclick = () => run(async () => {
+        await api.resolve(key, opened.revision, opened.server?.revision ?? null, choice);
+        await refresh();
+    });
+}
+
+$("toggle").onclick = () => run(async () => {
+    info = info.enabled ? await api.disable() : await api.enable();
+    await refresh(info.ready);
+});
+$("switch").onclick = () => run(() => refresh(!cloud));
+$("sync").onclick = () => run(async () => { info = await api.sync(); await refresh(); });
+window.addEventListener("htmltoapp-cloudchange", checkForUpdates);
+window.addEventListener("htmltoapp-focuschange", e => { if (e.detail?.focused) checkForUpdates(); });
+document.addEventListener("visibilitychange", checkForUpdates);
+openDay(key);
+run(() => refresh(true));
+</script>
+</body>
+</html>

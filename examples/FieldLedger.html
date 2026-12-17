@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="htmltoapp:platforms" content="iphone, ipad, macos">
+    <meta name="htmltoapp:fullscreen" content="true">
+    <title>Field Ledger</title>
+    <style>
+        * { box-sizing: border-box; touch-action: pan-x pan-y; -webkit-user-select: none; user-select: none; }
+        [hidden] { display: none !important; }
+        html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+        html { max-height: 100dvh; background: #133f38; }
+        body {
+            --edge: clamp(16px, 3vw, 24px);
+            --ink: #193931;
+            --pine: #136150;
+            margin: 0;
+            padding: max(var(--edge), env(safe-area-inset-top)) max(var(--edge), env(safe-area-inset-right))
+                     max(var(--edge), env(safe-area-inset-bottom)) max(var(--edge), env(safe-area-inset-left));
+            color: #faf7e9;
+            font: 16px/1.4 system-ui, sans-serif;
+            font-variant-numeric: tabular-nums;
+        }
+        main {
+            max-width: 880px;
+            max-height: 100%;
+            margin: auto;
+            overflow: auto;
+            overscroll-behavior: contain;
+            overflow-wrap: anywhere;
+        }
+        h1, h2, p, fieldset, ol { margin: 0; }
+        main > * + * { margin-top: 16px; }
+        header { padding-inline-end: 52px; }
+        small { color: #ffcb7e; font-weight: 700; letter-spacing: .12em; }
+        h1 { font: 600 clamp(32px, 7vw, 48px)/1.15 ui-serif, Georgia, serif; margin: 6px 0; }
+        h2 { font-size: 1.25rem; }
+        a { color: inherit; -webkit-user-drag: none; }
+        .work { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+        .panel {
+            display: grid;
+            min-width: 0;
+            align-content: start;
+            gap: 12px;
+            border: 0;
+            padding: 16px;
+            background: #fffdf5;
+            color: var(--ink);
+            border-radius: 18px;
+        }
+        label { display: grid; gap: 6px; font-size: .9rem; font-weight: 650; }
+        button, input, select {
+            border: 1px solid #8caaa1;
+            border-radius: 12px;
+            min-height: 44px;
+            min-width: 0;
+            max-width: 100%;
+            padding: 8px 12px;
+            color: inherit;
+            font: 400 16px/1.3 system-ui, sans-serif;
+            background: white;
+        }
+        input { -webkit-user-select: text; user-select: text; }
+        button { cursor: pointer; color: var(--ink); background: #e4f0e7; font-weight: 650; }
+        button:enabled:active { filter: brightness(.86); }
+        button:disabled { opacity: .45; cursor: default; }
+        :focus-visible { outline: 3px solid #dc8010; outline-offset: -3px; }
+        #save { background: var(--pine); color: white; border-color: var(--pine); }
+        .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+        #counters, ol { display: grid; gap: 8px; padding: 0; }
+        .stepper { display: grid; grid-template-columns: repeat(3, minmax(0, 44px)); align-items: center; text-align: center; }
+        .stepper button { padding: 0; font-size: 1.3rem; }
+        output { font-weight: 700; }
+        li { display: grid; gap: 6px; }
+        .track { background: #e1ebe4; border-radius: 6px; overflow: hidden; }
+        .bar { height: 10px; background: var(--pine); }
+        li:first-child .bar { background: #cd7b20; }
+        #status, details { color: #d4e8df; }
+        summary { display: list-item; min-height: 44px; padding: 10px 0; cursor: pointer; font-weight: 650; }
+        details p + p { margin-top: 8px; }
+    </style>
+</head>
+<body>
+<main data-gallery-scroll>
+    <header>
+        <small>WATERBIRD SURVEY</small>
+        <h1>Field Ledger</h1>
+        <p id="mode">Checking storage...</p>
+    </header>
+    <p id="browser-guide" hidden>Save this project in <a href="https://htmltoapp.app/">HTML to App</a> on iPhone, iPad or Mac to keep counts in SQLite.</p>
+    <div class="row">
+        <p id="status" role="status">Opening the ledger...</p>
+        <button id="retry" hidden>Retry</button>
+    </div>
+    <div class="work">
+        <fieldset class="panel" id="entry" aria-labelledby="new-count" disabled>
+            <h2 id="new-count">New count</h2>
+            <label>Site
+                <input id="site" type="text" maxlength="48" value="Willow Pond" autocomplete="off" enterkeyhint="done">
+            </label>
+            <div id="counters"></div>
+            <button id="save">Log count</button>
+            <button id="undo" hidden>Undo last count</button>
+        </fieldset>
+        <fieldset class="panel" id="report" aria-labelledby="sites" disabled>
+            <h2 id="sites">Top sites</h2>
+            <label>Show totals for
+                <select id="filter"><option value="">All birds</option></select>
+            </label>
+            <ol id="totals" aria-label="Up to six sites ranked by bird count"></ol>
+            <p id="empty">No sightings yet. Log birds at two sites to compare their totals.</p>
+        </fieldset>
+    </div>
+    <details>
+        <summary>How SQLite keeps the tally</summary>
+        <p>Each species gets one row per count. A transaction saves all the rows together. If one fails, none are saved.</p>
+        <p>Try a site like O'Brien Lake. The name travels as a separate parameter for a <code>?</code> placeholder, so the apostrophe is just text.</p>
+        <p>Changing the filter runs a new query. <code>GROUP BY site</code> puts matching sites together and <code>SUM(birds)</code> adds the counts.</p>
+    </details>
+</main>
+<script>
+(() => {
+    const byId = id => document.getElementById(id);
+    const main = document.querySelector("main");
+    const site = byId("site");
+    const filter = byId("filter");
+    const species = ["Mallard", "Heron", "Coot"];
+    const db = window.HTMLtoApp?.database;
+    const native = ["execute", "query", "transaction"].every(name => typeof db?.[name] === "function");
+    byId("browser-guide").hidden = !!window.HTMLtoApp;
+    byId("mode").textContent = native ? "Private SQLite ledger on this device."
+        : "Practice mode. Counts disappear when you reload." +
+            (window.HTMLtoApp ? " Use a saved copy for SQLite." : "");
+
+    // Keep the SQL fixed. The values, including text entered by the user,
+    // are passed to SQLite separately. Never interpolate them into a query.
+    const create = "CREATE TABLE IF NOT EXISTS sightings (" +
+        "id INTEGER PRIMARY KEY AUTOINCREMENT, site TEXT NOT NULL, " +
+        "species TEXT NOT NULL, birds INTEGER NOT NULL CHECK(birds > 0))";
+    const insert = "INSERT INTO sightings(site, species, birds) VALUES(?, ?, ?)";
+    const rank = "SELECT site, SUM(birds) AS total FROM sightings " +
+        "WHERE ? = '' OR species = ? GROUP BY site ORDER BY total DESC, site LIMIT 6";
+    const practice = [];
+    let nextId = 1;
+
+    async function log(rows) {
+        if (!native) return rows.map(([site, species, birds]) => {
+            const id = nextId++;
+            practice.push({id, site, species, birds});
+            return id;
+        });
+        const results = await db.transaction(rows.map(params => ({sql: insert, params})));
+        return results.map(result => result.lastInsertRowId);
+    }
+
+    async function topSites(bird) {
+        if (native) return db.query(rank, [bird, bird]);
+        const sums = new Map();
+        for (const row of practice) {
+            if (!bird || bird === row.species) sums.set(row.site, (sums.get(row.site) || 0) + row.birds);
+        }
+        return Array.from(sums, ([site, total]) => ({site, total}))
+            .sort((a, b) => b.total - a.total || a.site.localeCompare(b.site)).slice(0, 6);
+    }
+
+    function element(tag, text, className) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text != null) node.textContent = text;
+        return node;
+    }
+
+    async function refresh() {
+        const rows = await topSites(filter.value);
+        const list = byId("totals");
+        list.replaceChildren();
+        byId("empty").hidden = rows.length > 0;
+        byId("empty").textContent = filter.value ? "No counts for this bird yet."
+            : "Log birds at two sites to compare their totals.";
+        for (const {site, total} of rows) {
+            const row = element("li");
+            const label = element("div", null, "row");
+            label.append(element("span", site), element("strong", total));
+            const track = element("div", null, "track");
+            const bar = element("div", null, "bar");
+            bar.style.width = 100 * total / rows[0].total + "%";
+            track.append(bar);
+            row.append(label, track);
+            list.append(row);
+        }
+    }
+
+    let ready = false;
+    // Disable controls during a request. Retry refreshes the totals, never
+    // replays a write that might already have committed.
+    async function run(change) {
+        if (main.hasAttribute("aria-busy")) return;
+        main.setAttribute("aria-busy", "true");
+        byId("entry").disabled = byId("report").disabled = true;
+        byId("retry").hidden = true;
+        const status = byId("status");
+        status.textContent = "Updating ledger...";
+        let message = "";
+        try {
+            if (!ready && native) await db.execute(create);
+            ready = true;
+            if (change) message = await change();
+            await refresh();
+            status.textContent = message || "Tap + for each bird you see.";
+        } catch (error) {
+            status.textContent = (message ? message + " Totals unavailable. " : "") + (error.message || String(error));
+            byId("retry").hidden = false;
+        } finally {
+            byId("entry").disabled = byId("report").disabled = !ready;
+            main.removeAttribute("aria-busy");
+        }
+    }
+
+    let last = null;
+    const counts = species.map(() => 0);
+    const controls = species.map((bird, i) => {
+        filter.add(new Option(bird, bird));
+        const row = element("div", null, "row");
+        const stepper = element("div", null, "stepper");
+        const minus = element("button", "-");
+        const plus = element("button", "+");
+        const value = element("output", 0);
+        minus.id = "subtract" + bird;
+        plus.id = "add" + bird;
+        value.setAttribute("aria-label", bird + " count");
+        minus.setAttribute("aria-label", "Subtract one " + bird);
+        plus.setAttribute("aria-label", "Add one " + bird);
+        minus.onclick = () => { counts[i]--; updateDraft(); };
+        plus.onclick = () => { counts[i]++; updateDraft(); };
+        stepper.append(minus, value, plus);
+        row.append(element("span", bird), stepper);
+        byId("counters").append(row);
+        return {minus, value, plus};
+    });
+
+    function updateDraft() {
+        controls.forEach(({minus, value, plus}, i) => {
+            minus.disabled = counts[i] === 0;
+            plus.disabled = counts[i] === 99;
+            value.value = counts[i];
+        });
+        const total = counts.reduce((a, b) => a + b, 0);
+        byId("save").disabled = !total || !site.value.trim();
+        byId("save").textContent = total ? "Log " + total + (total === 1 ? " bird" : " birds") : "Log count";
+        byId("undo").hidden = !last || total > 0 || site.value.trim() !== last.site;
+    }
+
+    site.oninput = updateDraft;
+    site.onkeydown = event => { if (event.key === "Enter") site.blur(); };
+    byId("save").onclick = () => run(async () => {
+        const name = site.value.trim();
+        const rows = species.map((bird, i) => [name, bird, counts[i]]).filter(row => row[2] > 0);
+        const ids = await log(rows);
+        last = {ids, site: name, counts: counts.slice()};
+        counts.fill(0);
+        filter.value = "";
+        updateDraft();
+        return "Logged at " + name + ".";
+    });
+    byId("undo").onclick = () => run(async () => {
+        // Remove only the rows this page just inserted, even if a second
+        // player has since logged more birds at the same site.
+        if (native) {
+            await db.transaction(last.ids.map(id => ({
+                sql: "DELETE FROM sightings WHERE id = ?", params: [id]
+            })));
+        } else practice.splice(-last.ids.length);
+        last.counts.forEach((n, i) => { counts[i] = n; });
+        last = null;
+        updateDraft();
+        return "Count removed. Adjust the numbers and log again.";
+    });
+    filter.onchange = byId("retry").onclick = () => run();
+    updateDraft();
+    run();
+})();
+</script>
+</body>
+</html>

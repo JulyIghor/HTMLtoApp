@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="htmltoapp:platforms" content="iphone, ipad">
+    <meta name="htmltoapp:fullscreen" content="true">
+    <title>Stage Cards</title>
+    <style>
+      :root {
+        --page-inset: clamp(16px, 3vw, 24px);
+        --ink: #292433;
+        --muted: #635d70;
+        --line: #ded8e4;
+        --accent: #5c36bb;
+        background: #f3f0f6;
+        color: var(--ink);
+        font: 100%/1.4 system-ui, sans-serif;
+        -webkit-text-size-adjust: 100%;
+      }
+      * {
+        box-sizing: border-box;
+        -webkit-user-select: none;
+        user-select: none;
+        touch-action: pan-x pan-y;
+      }
+      html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
+      html { max-height: 100dvh; }
+      /* Leave the top trailing corner clear for the player's fullscreen Close button. */
+      header { min-height: 56px; padding-inline-end: 60px; }
+      #browser-guide { flex-basis: 100%; }
+      a { color: var(--accent); -webkit-user-drag: none; }
+      body {
+        padding: max(var(--page-inset), env(safe-area-inset-top)) max(var(--page-inset), env(safe-area-inset-right))
+                 max(var(--page-inset), env(safe-area-inset-bottom)) max(var(--page-inset), env(safe-area-inset-left));
+      }
+      [hidden] { display: none !important; }
+      main, .stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; }
+      main {
+        max-width: 68rem;
+        max-height: 100%;
+        margin: auto;
+        overflow: auto;
+        overscroll-behavior: contain;
+        overflow-wrap: anywhere;
+      }
+      .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+      .row > *, .stack > * { min-width: 0; }
+      .grow { flex: 1 1 auto; }
+      .actions { align-items: stretch; }
+      .actions button { flex: 1 1 7rem; }
+      #modes { grid-column: 1 / -1; }
+      #modes button { flex-basis: 6rem; padding-inline: 6px; }
+      #modes button[aria-pressed="true"] { background: var(--ink); color: white; }
+      h1, h2, p, figure { margin: 0; }
+      h1 { font-size: clamp(1.7rem, 6vw, 2.3rem); line-height: 1.1; letter-spacing: -.045em; }
+      h2, label { font-size: 1rem; font-weight: 650; }
+      p, figcaption { color: var(--muted); font-size: .93rem; }
+      .kicker, output { color: var(--accent); font: 650 .76rem/1.5 ui-monospace, monospace; }
+      .kicker { letter-spacing: .12em; text-transform: uppercase; }
+      .panel { padding: 16px; background: white; border: 1px solid var(--line); border-radius: 20px; }
+      input, textarea, button {
+        max-width: 100%;
+        min-height: 44px;
+        margin: 0;
+        padding: 9px 12px;
+        color: inherit;
+        background: #faf9fc;
+        font: inherit;
+        font-size: 1rem;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+      }
+      input, textarea { width: 100%; -webkit-user-select: text; user-select: text; }
+      textarea { resize: vertical; }
+      button { cursor: pointer; font-weight: 620; background: #f1ecfb; color: #472499; }
+      button:enabled:active { filter: brightness(.9); }
+      button:disabled { opacity: .55; cursor: default; }
+      button.primary { background: var(--accent); border-color: var(--accent); color: white; }
+      button#stop { background: #fff1ec; color: #972c16; border-color: #edc8c1; }
+      :focus-visible { outline: 3px solid #ad4693; outline-offset: -3px; }
+      .field { gap: 6px; }
+      #signal { font-weight: 650; }
+      #signal.live { color: #08704e; }
+      #signal.pending { color: #895111; }
+      #status { color: var(--ink); }
+      /* Size the slide from its shorter edge, just like the native display. */
+      #stage {
+        --ratio: 1.77778;
+        width: min(100%, calc(66dvh * var(--ratio)));
+        aspect-ratio: var(--ratio);
+        margin-inline: auto;
+        background: black;
+        color: white;
+        container-type: size;
+        border-radius: 6px;
+        overflow: hidden;
+      }
+      #slide {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        padding: 4cqmin;
+        gap: 2cqmin;
+        line-height: 1.2;
+        text-align: center;
+        white-space: pre-wrap;
+      }
+      #photo { flex: 1 1 0; min-height: 0; width: 100%; object-fit: contain; -webkit-user-drag: none; }
+      #heading, #body {
+        flex: none;
+        max-width: 100%;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      #heading { font-size: 6cqmin; font-weight: 700; -webkit-line-clamp: 3; }
+      #body { font-size: 4cqmin; -webkit-line-clamp: 8; }
+      #board {
+        display: grid;
+        align-content: center;
+        gap: 1.6cqmin;
+        max-width: 152cqmin;
+        height: 100%;
+        margin: auto;
+        padding: 4cqmin;
+        text-align: center;
+        font-size: 3.2cqmin;
+        line-height: 1.2;
+      }
+      #boardTitle { font-size: 5cqmin; }
+      #timer {
+        display: grid;
+        place-content: center;
+        height: 100%;
+        gap: 4cqmin;
+        padding: 6cqmin;
+        text-align: center;
+        background: #16102b;
+        font-size: 5cqmin;
+        font-weight: 650;
+      }
+      #clock { font-size: 30cqmin; line-height: 1; font-weight: 750; font-variant-numeric: tabular-nums; }
+      #cue { color: #b7f0da; }
+      .readout {
+        display: flex;
+        align-items: center;
+        gap: 2.4cqmin;
+        padding: 0 3.12cqmin;
+        height: 11.52cqmin;
+        background: #292929;
+        border-radius: 1.92cqmin;
+        font-size: 4.8cqmin;
+        font-weight: 650;
+      }
+      .readout::before { content: ">"; visibility: hidden; }
+      .readout.selected { background: #c7baff; color: black; }
+      .readout.selected::before { visibility: visible; }
+      .readout strong { margin-inline-start: auto; font-size: 6.72cqmin; }
+      #remote { container-type: inline-size; }
+      .score {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto repeat(2, max(44px, 2.75rem));
+        align-items: center;
+        gap: 8px;
+      }
+      .score strong, .readout strong { font-variant-numeric: tabular-nums; }
+      .score strong { font-size: 1.35rem; }
+      .score button { font-size: 1.3rem; padding: 6px; }
+      @container (max-width: 15rem) {
+        .score { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .score strong { text-align: end; }
+      }
+      #timeout[aria-pressed="true"] { color: #895111; border-color: currentColor; background: #fff6d8; }
+      @media (min-width: 46rem) {
+        main { grid-template-columns: minmax(0, 1.3fr) minmax(18rem, 1fr); }
+        header, footer { grid-column: 1 / -1; }
+      }
+    </style>
+  </head>
+  <body>
+    <main data-gallery-scroll>
+      <header class="row">
+        <div class="grow">
+          <p class="kicker">Presentation lab</p>
+          <h1>Stage Cards</h1>
+        </div>
+        <button id="window" hidden>New workspace</button>
+        <p id="browser-guide" hidden>Get <a href="https://htmltoapp.app/">HTML to App</a> on iPhone or iPad
+          to present on a second screen. Try the slide editor or keep score here.</p>
+      </header>
+
+      <div id="modes" class="row actions" role="group" aria-label="Presentation type">
+        <button id="slideMode" aria-pressed="true">Slide</button>
+        <button id="boardMode" aria-pressed="false">Scoreboard</button>
+        <button id="htmlMode" aria-pressed="false">HTML timer</button>
+      </div>
+
+      <section class="panel stack" aria-label="Local preview and display controls">
+        <div class="row">
+          <h2 class="grow">Local preview</h2>
+          <output id="signal">Preview only</output>
+        </div>
+        <figure class="stack">
+          <div id="stage">
+            <div id="slide">
+              <img id="photo" alt="Selected slide image" hidden>
+              <div id="heading"></div>
+              <div id="body"></div>
+            </div>
+            <div id="board" hidden aria-hidden="true">
+              <strong id="boardTitle"></strong>
+              <span id="round"></span>
+              <div class="readout" id="kites">Kites<strong></strong></div>
+              <div class="readout" id="comets">Comets<strong></strong></div>
+              <div class="readout" id="break">Time out<strong></strong></div>
+              <div class="readout" id="advance">Next round<strong>&#8629;</strong></div>
+            </div>
+            <div id="timer" hidden>
+              <span>One-minute pitch</span>
+              <strong id="clock" role="timer">1:00</strong>
+              <span id="cue">Ready</span>
+            </div>
+          </div>
+          <figcaption id="destination">Checking display support...</figcaption>
+        </figure>
+        <div class="row actions" id="controls" hidden>
+          <button id="send" class="primary">Present</button>
+          <button id="stop" hidden>Stop</button>
+        </div>
+        <p id="status" role="status">Edit a field to change the preview.</p>
+      </section>
+
+      <section class="panel stack" id="editor" aria-label="Slide editor">
+        <div class="stack field">
+          <div class="row">
+            <label for="title" class="grow">Slide title</label>
+            <output for="title" id="titleCount"></output>
+          </div>
+          <input id="title" type="text" maxlength="120" value="The one-minute pitch">
+        </div>
+        <div class="stack field">
+          <div class="row">
+            <label for="text" class="grow">Message</label>
+            <output for="text" id="textCount"></output>
+          </div>
+          <textarea id="text" rows="4" maxlength="640">Name the problem.
+Show one change.
+Ask for a decision.</textarea>
+        </div>
+        <div class="stack field">
+          <label for="file">Optional PNG or JPEG</label>
+          <input id="file" type="file" accept="image/png,image/jpeg" hidden>
+          <div class="row actions">
+            <button id="choose">Choose image</button>
+            <button id="remove" disabled>Remove image</button>
+          </div>
+          <p id="imageInfo">Choose a PNG or JPEG up to 12 MiB. It stays local until you send the slide.</p>
+        </div>
+      </section>
+
+      <section class="panel stack" id="remote" hidden aria-label="Scoreboard remote">
+        <div class="row">
+          <h2 class="grow">Scorekeeper</h2>
+          <span class="kicker" id="roundLabel"></span>
+        </div>
+        <p id="remoteHelp"></p>
+        <div class="score">
+          <span>Kites</span>
+          <strong id="kitesPoints"></strong>
+          <button aria-label="Subtract one point from Kites" data-id="kites" data-action="decrement">-</button>
+          <button aria-label="Add one point to Kites" data-id="kites" data-action="increment">+</button>
+        </div>
+        <div class="score">
+          <span>Comets</span>
+          <strong id="cometsPoints"></strong>
+          <button aria-label="Subtract one point from Comets" data-id="comets" data-action="decrement">-</button>
+          <button aria-label="Add one point to Comets" data-id="comets" data-action="increment">+</button>
+        </div>
+        <div class="row actions">
+          <button id="timeout" data-id="break" data-action="activate" aria-pressed="false">Time out</button>
+          <button data-id="advance" data-action="activate">Next round</button>
+        </div>
+        <p>Time out marks a break. Starting a new round ends the break and keeps both scores.</p>
+      </section>
+
+      <section class="panel stack" id="timerRemote" hidden aria-label="HTML timer remote">
+        <h2>Pitch timer</h2>
+        <p>The second screen runs the clock. Start the pitch, then follow the time it sends back here.</p>
+        <div class="row actions">
+          <button id="runTimer" disabled>Start</button>
+          <button id="resetTimer" disabled>Reset</button>
+        </div>
+        <p id="feedback">Present the timer to enable the remote.</p>
+      </section>
+
+      <footer id="slideTips" class="stack">
+        <p>Use up to three title lines and eight message lines. The preview follows the
+          connected screen's shape. Text may fit differently on the display.</p>
+        <p>Only the slide goes to the second screen. Try changing a word while presenting, then send
+          the update when you are ready. Stop to clear the screen.</p>
+      </footer>
+      <footer id="boardTips" class="stack" hidden>
+        <p>Use this device as the remote. The second screen highlights the last control you used.
+          It does not accept touches. Stop before switching presentation types.</p>
+        <p>Try adding a point, then start the next round. While presenting, the project reads the
+          updated scores from the display bridge and sends back the new round.</p>
+      </footer>
+      <footer id="htmlTips" class="stack" hidden>
+        <p>Open StageCards/screen.html in the project to change the cues. This separate page uses
+          inline styles and scripts. It can exchange short messages with this device and has no network access.</p>
+      </footer>
+    </main>
+    <script>
+      (() => {
+        "use strict";
+        const get = id => document.getElementById(id);
+        const api = window.HTMLtoApp;
+        get("browser-guide").hidden = !!api;
+        const presentation = api?.presentation;
+        const status = message => { get("status").textContent = message; };
+        let supported = false;
+        let interactive = false;
+        let html = false;
+        let mode = "slide";
+        let timer = {seconds: 60, running: false};
+        const modes = {slide: "slideMode", interactive: "boardMode", html: "htmlMode"};
+        let board = {
+          title: "Team challenge",
+          text: "Round 1",
+          focus: "kites",
+          controls: [
+            { id: "kites", type: "counter", label: "Kites", value: 0 },
+            { id: "comets", type: "counter", label: "Comets", value: 0 },
+            { id: "break", type: "toggle", label: "Time out", value: false },
+            { id: "advance", type: "button", label: "Next round" }
+          ]
+        };
+        let display = {};
+        let image = "";
+        let loading = false;
+        let busy = false;
+        let revision = 0;
+        let sent = -1;
+        let generation = 0;
+
+        const ownsDisplay = () => !!(display.presenting || display.pending);
+        const canPresent = () => mode === "html" ? html : mode === "interactive" ? interactive : supported;
+        const remoteButtons = get("remote").querySelectorAll("button");
+        function slide() {
+          const title = get("title").value.trim();
+          const text = get("text").value.trim();
+          return image ? { title, text, image } : { title, text };
+        }
+
+        function drawBoard() {
+          get("boardTitle").textContent = board.title;
+          get("round").textContent = get("roundLabel").textContent = board.text;
+          for (const { id, type, value } of board.controls) {
+            const row = get(id);
+            row.classList.toggle("selected", board.focus === id);
+            if (type === "counter") {
+              row.querySelector("strong").textContent = get(id + "Points").textContent = value;
+            } else if (type === "toggle") {
+              row.querySelector("strong").textContent = value ? "On" : "Off";
+              get("timeout").setAttribute("aria-pressed", String(value));
+            }
+          }
+        }
+
+        function controls() {
+          const owned = ownsDisplay();
+          const scoring = mode === "interactive";
+          const timing = mode === "html";
+          const { title, text } = slide();
+          for (const [name, id] of Object.entries(modes)) {
+            get(id).setAttribute("aria-pressed", String(mode === name));
+            get(id).disabled = busy || loading || owned;
+          }
+          get("slide").hidden = get("editor").hidden = get("slideTips").hidden = mode !== "slide";
+          get("board").hidden = get("remote").hidden = get("boardTips").hidden = !scoring;
+          get("timer").hidden = get("timerRemote").hidden = get("htmlTips").hidden = !timing;
+          get("controls").hidden = !canPresent() && !owned;
+          get("send").hidden = mode !== "slide" && owned;
+          get("send").textContent = timing ? "Present timer" : scoring ? "Present board" : owned ? "Send update" : "Present";
+          get("send").disabled = busy || loading || (mode !== "slide" ? owned : !(title || text || image) || (owned && revision === sent));
+          get("stop").hidden = !owned;
+          get("stop").disabled = busy;
+          get("window").disabled = busy;
+          get("file").disabled = get("choose").disabled = loading;
+          get("remove").disabled = loading || !image;
+          if (timing) drawTimer();
+          if (scoring) {
+            get("remoteHelp").textContent = owned
+              ? display.pending ? "Changes go to the queued board." : "Each change goes live right away."
+              : interactive ? "Practice locally. Presenting starts with these scores." : "Practice keeping score on this device.";
+            for (const button of remoteButtons) button.setAttribute("aria-disabled", String(busy));
+            drawBoard();
+          }
+        }
+        function preview() {
+          const draft = slide();
+          for (const [id, target] of [["title", "heading"], ["text", "body"]]) {
+            const input = get(id);
+            get(id + "Count").textContent = input.value.length + " / " + input.maxLength;
+            get(target).textContent = draft[id];
+            get(target).hidden = !draft[id];
+          }
+          controls();
+        }
+
+        function edit() {
+          revision++;
+          preview();
+          status(ownsDisplay() ? "Local changes. Send an update to replace the last slide." : "Preview updated locally.");
+        }
+        get("title").oninput = get("text").oninput = edit;
+
+        // Resize once when a file is chosen. A canvas exports only pixels,
+        // without passing the file path or original photo metadata to the bridge.
+        async function prepare(file) {
+          if (!["image/png", "image/jpeg"].includes(file.type) || !file.size || file.size > 12 * 1024 * 1024) {
+            throw new Error("Choose a PNG or JPEG up to 12 MiB.");
+          }
+          const url = URL.createObjectURL(file);
+          try {
+            const img = new Image();
+            img.src = url;
+            await img.decode();
+            const w = img.naturalWidth, h = img.naturalHeight;
+            if (!w || !h || w * h > 32000000) throw new Error("Choose an image up to 32 megapixels.");
+            const canvas = document.createElement("canvas");
+            const scale = Math.min(1, 1600 / Math.max(w, h));
+            canvas.width = Math.max(1, Math.round(w * scale));
+            canvas.height = Math.max(1, Math.round(h * scale));
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "black";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            let encoded = canvas.toDataURL(file.type, .84);
+            if (encoded.length > 2800000) encoded = canvas.toDataURL("image/jpeg", .72);
+            if (encoded.length > 2800000 || !encoded.startsWith("data:image/")) {
+              throw new Error("Choose a smaller image for this slide.");
+            }
+            return encoded;
+          } finally {
+            URL.revokeObjectURL(url);
+          }
+        }
+
+        function setImage(data) {
+          image = data;
+          const photo = get("photo");
+          photo.hidden = !image;
+          if (image) photo.src = image;
+          else photo.removeAttribute("src");
+          get("imageInfo").textContent = image ? "Image ready for this slide." : "Choose a PNG or JPEG up to 12 MiB.";
+          edit();
+        }
+        get("choose").onclick = () => get("file").click();
+        get("remove").onclick = () => setImage("");
+
+        get("file").onchange = async event => {
+          const file = event.target.files[0];
+          event.target.value = "";
+          if (!file || loading) return;
+          const token = generation;
+          loading = true;
+          controls();
+          status("Preparing image...");
+          try {
+            const data = await prepare(file);
+            if (token === generation) setImage(data);
+          } catch (error) {
+            if (token === generation) status(error.message || "Unable to open that image.");
+          } finally {
+            loading = false;
+            controls();
+          }
+        };
+
+        // Pending queues only the latest state until the scene can display it.
+        function updateDisplay(state) {
+          const wasOwner = ownsDisplay();
+          const wasWaiting = display.pending;
+          if (state.session && state.session === display.session && state.revision < display.revision) return;
+          display = state;
+          if (ownsDisplay()) {
+            mode = state.mode || "slide";
+            if (mode === "interactive") board = state.board;
+          } else {
+            timer = {seconds: 60, running: false};
+          }
+          const signal = get("signal");
+          const destination = get("destination");
+          const ratio = state.width / state.height;
+          const sized = state.connected && Number.isFinite(ratio) && ratio > 0;
+          get("stage").style.setProperty("--ratio", sized ? ratio : 16 / 9);
+          signal.className = state.presenting ? "live" : state.pending ? "pending" : "";
+          signal.textContent = state.presenting ? "Live" : state.pending ? "Waiting" : "Preview only";
+          const item = mode === "html" ? "timer" : mode === "interactive" ? "scoreboard" : "slide";
+          if (!canPresent()) {
+            destination.textContent = api ? "To present, open a saved project in a compatible iPhone or iPad player." : "Local draft";
+          } else if (state.pending) {
+            destination.textContent = "The latest " + item + " will appear when the display is ready.";
+          } else if (state.connected) {
+            const size = sized ? " · " + Math.round(state.width) + " × " + Math.round(state.height) : "";
+            destination.textContent = "Second screen connected" + size;
+          } else {
+            destination.textContent = "No second screen. Present to queue the " + item + " until one connects.";
+          }
+          if (!ownsDisplay()) {
+            sent = -1;
+            if (wasOwner) {
+              generation++;
+              busy = false;
+              status(mode === "html" ? "Presentation ended. The timer has reset." :
+                "Presentation ended. Your " + item + " stays here.");
+            }
+          } else if (wasWaiting && state.presenting) {
+            status(mode === "html" ? "Timer ready. Tap Start to begin." : mode === "interactive" ? "Scoreboard live. Use the remote here." :
+              sent === revision ? "Your slide is on the second screen." : "Now presenting. Your latest edits are local.");
+          }
+          controls();
+        }
+
+        for (const [name, id] of Object.entries(modes)) {
+          get(id).onclick = () => {
+            if (ownsDisplay() || loading || busy || mode === name) return;
+            mode = name;
+            updateDisplay(display);
+            status(mode === "html" ? "Present the timer to start a one-minute pitch." :
+              mode === "interactive" ? "Practice keeping score here." : "Edit a field to change the preview.");
+          };
+        }
+
+        async function refresh() {
+          const token = generation;
+          const previous = display;
+          try {
+            const caps = await api?.device?.getCapabilities?.();
+            if (token !== generation) return;
+            get("window").hidden = !(caps?.multiWindow && typeof presentation?.newWindow === "function");
+            supported = caps?.presentation && ["getState", "start", "show", "stop"].every(
+              name => typeof presentation?.[name] === "function"
+            );
+            interactive = supported && caps?.interactivePresentation &&
+              ["startInteractive", "updateInteractive", "input"].every(name => typeof presentation[name] === "function");
+            html = supported && caps?.htmlPresentation &&
+              ["startHTML", "postMessage"].every(name => typeof presentation[name] === "function");
+            const state = supported ? await presentation.getState() : {};
+            if (token === generation && previous === display) updateDisplay(state);
+          } catch (error) {
+            if (token === generation) status(error.message || "Display unavailable. You can still edit the preview.");
+          }
+        }
+
+        async function request(action) {
+          if (busy) return;
+          const token = generation;
+          busy = true;
+          controls();
+          try {
+            // All start methods and newWindow need a fresh user gesture.
+            const settle = await action();
+            if (token === generation) settle();
+          } catch (error) {
+            if (token === generation) {
+              status(error?.message || String(error));
+              refresh();
+            }
+          } finally {
+            if (token === generation) {
+              busy = false;
+              controls();
+            }
+          }
+        }
+
+        get("send").onclick = () => request(async () => {
+          if (mode === "html") {
+            const state = await presentation.startHTML({path: "StageCards/screen.html"});
+            return () => {
+              updateDisplay(state);
+              status(display.pending ? "Waiting for the timer. Stop to cancel." : "Timer ready. Tap Start to begin.");
+            };
+          }
+          if (mode === "interactive") {
+            const state = await presentation.startInteractive(board);
+            return () => {
+              if (state.session !== display.session) updateDisplay(state);
+              status(display.pending ? "Scoreboard queued. Stop to cancel." : "Scoreboard live. Use the remote here.");
+            };
+          }
+          const version = revision;
+          const state = ownsDisplay() ? await presentation.show(slide()) : await presentation.start(slide());
+          return () => {
+            sent = version;
+            if (!state.session || display.session !== state.session || display.revision < state.revision) updateDisplay(state);
+            status(version !== revision ? "You have newer local edits." :
+              display.pending ? "Slide queued. Stop to cancel." : "Your slide is on the second screen.");
+          };
+        });
+        get("stop").onclick = () => request(async () => {
+          await presentation.stop();
+          return () => {
+            const { connected, width, height } = display;
+            updateDisplay({ connected, width, height });
+            status("Presentation stopped. Keep editing here.");
+          };
+        });
+        get("window").onclick = () => request(async () => {
+          const opened = await presentation.newWindow();
+          return () => status(opened ? "Requested a separate workspace." : "Kept this workspace.");
+        });
+
+        // Only the audience page measures elapsed time. The controller mirrors
+        // its replies and never sends a command to a queued or retired session.
+        function drawTimer() {
+          const live = html && display.presenting && display.mode === "html";
+          const {seconds, running} = timer;
+          get("clock").textContent = seconds === 60 ? "1:00" : "0:" + String(seconds).padStart(2, "0");
+          get("cue").textContent = !seconds ? "Time is up" : running ? "Running" : seconds === 60 ? "Ready" : "Paused";
+          get("runTimer").textContent = running ? "Pause" : !seconds || seconds === 60 ? "Start" : "Resume";
+          get("runTimer").disabled = !live || busy || !seconds;
+          get("resetTimer").disabled = !live || busy;
+          const feedback = get("feedback");
+          if (!live) feedback.textContent = display.pending ? "Waiting for the display page to load." : "Present the timer to enable the remote.";
+          else if (!running && seconds === 60) feedback.textContent = "Ready for a new pitch.";
+          else feedback.textContent = "Display reports " + seconds + (seconds === 1 ? " second left." : " seconds left.");
+        }
+
+        function command(action) {
+          if (!display.presenting || display.mode !== "html") return;
+          request(async () => {
+            await presentation.postMessage(display.session, action);
+            return () => status("Use the remote to pause, resume or reset the pitch.");
+          });
+        }
+        get("runTimer").onclick = () => command(timer.running ? "pause" : "start");
+        get("resetTimer").onclick = () => command("reset");
+        addEventListener("htmltoapp-displaymessage", ({detail}) => {
+          if (!display.presenting || display.mode !== "html" || detail?.session !== display.session) return;
+          let update;
+          try { update = JSON.parse(detail.message); } catch { return; }
+          if (!Number.isInteger(update?.seconds) || update.seconds < 0 || update.seconds > 60 ||
+              typeof update.running !== "boolean") return;
+          timer = update;
+          drawTimer();
+          if (!timer.seconds) status("Pitch finished. Reset for another minute.");
+        });
+
+        // Native controls own the values. The project decides what activating
+        // the Next round button means and replaces the board in one update.
+        function nextRound(current) {
+          return {
+            ...current,
+            text: "Round " + (Number(current.text.slice(6)) + 1),
+            controls: current.controls.map(item => item.id === "break" ? { ...item, value: false } : item)
+          };
+        }
+
+        function announce(item) {
+          if (item.type === "counter") status(item.label + " now have " + item.value + (item.value === 1 ? " point." : " points."));
+          if (item.type === "toggle") status(item.value ? "Time out started." : "Time out ended.");
+          if (item.type === "button") status(board.text + ". Scores carried over.");
+        }
+
+        function practice({ id, action }) {
+          const item = board.controls.find(control => control.id === id);
+          board.focus = id;
+          if (item.type === "counter") item.value = Math.min(9999, Math.max(0, item.value + (action === "increment" ? 1 : -1)));
+          if (item.type === "toggle") item.value = !item.value;
+          if (item.type === "button") board = nextRound(board);
+          drawBoard();
+          announce(item);
+        }
+
+        const currentBoard = state => mode === "interactive" && ownsDisplay() && state?.mode === "interactive" && state.session === display.session &&
+          state.revision >= display.revision;
+        function reflectInput(state) {
+          // The event and the Promise carry the same revision, in either order.
+          if (!currentBoard(state) || state.revision === display.revision) return;
+          updateDisplay(state);
+          if (state.type !== "button") announce(state);
+        }
+        addEventListener("htmltoapp-displayinput", event => reflectInput(event.detail));
+        for (const button of remoteButtons) {
+          button.onclick = () => {
+            if (mode !== "interactive" || busy) return;
+            const { id, action } = button.dataset;
+            if (!ownsDisplay()) return practice({ id, action });
+            request(async () => {
+              const result = await presentation.input({ id, action });
+              if (currentBoard(result) && result.id === "advance" && result.action === "activate") {
+                const state = await presentation.updateInteractive(nextRound(result.board));
+                return () => {
+                  if (!currentBoard(state)) return;
+                  updateDisplay(state);
+                  announce(result);
+                };
+              }
+              return () => reflectInput(result);
+            });
+          };
+        }
+
+        addEventListener("htmltoapp-displaychange", event => {
+          if (supported && event.detail) updateDisplay(event.detail);
+        });
+        addEventListener("htmltoapp-suspend", () => {
+          generation++;
+          busy = false;
+          updateDisplay({});
+        });
+        addEventListener("htmltoapp-resume", refresh);
+        addEventListener("htmltoapp-focuschange", event => {
+          if (event.detail?.focused) refresh();
+        });
+        document.addEventListener("visibilitychange", () => {
+          if (!document.hidden) refresh();
+        });
+        preview();
+        refresh();
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="htmltoapp:platforms" content="iphone, ipad, macos">
+    <meta name="htmltoapp:open-with" content="permissions=calendar">
+    <meta name="htmltoapp:fullscreen" content="true">
+    <title>Yearbook</title>
+    <link rel="stylesheet" href="GalleryKit/spacing.css">
+    <link rel="stylesheet" href="GalleryKit/interaction.css">
+    <link rel="stylesheet" href="Yearbook/calendar.css">
+    <script defer src="Yearbook/app.js"></script>
+</head>
+<body data-view="year">
+<main>
+    <p id="browser-guide">Open this project in <a href="https://htmltoapp.app/">HTML to App</a> to load calendar events and add a widget.</p>
+    <div id="workspace">
+        <section id="detail" aria-label="Month and agenda">
+            <header>
+                <nav aria-label="Month">
+                    <button class="arrow" id="previous-month" aria-label="Previous month"></button>
+                    <button id="this-month">Today</button>
+                    <button class="arrow next" id="next-month" aria-label="Next month"></button>
+                </nav>
+                <h2 id="month-name"></h2>
+                <button class="switch" id="show-year">Year</button>
+            </header>
+            <div id="focus" class="week"></div>
+            <section id="agenda" aria-labelledby="selected">
+                <h2 id="selected"></h2>
+                <p id="ordinal"></p>
+                <ul id="events" data-gallery-scroll></ul>
+            </section>
+        </section>
+        <section id="overview" aria-label="Year">
+            <header>
+                <nav aria-label="Year">
+                    <button class="arrow" id="prev" aria-label="Previous year"></button>
+                    <button id="today">Today</button>
+                    <button class="arrow next" id="next" aria-label="Next year"></button>
+                </nav>
+                <h1 id="year"></h1>
+                <button class="switch" id="show-month">Month</button>
+            </header>
+            <div id="months"></div>
+        </section>
+    </div>
+    <footer>
+        <p id="status" role="status">Choose a day. Calendar access is optional and read-only.</p>
+        <div class="actions">
+            <button id="load">Load events</button>
+            <button id="demo">Sample dates</button>
+            <button id="clear">Clear</button>
+            <button id="widget" hidden>Widget</button>
+        </div>
+    </footer>
+</main>
+<dialog id="sharing" aria-labelledby="widget-title">
+    <h2 id="widget-title">Yearbook widget</h2>
+    <p>Pin Yearbook and select it in Project Widget. Large widgets show the full year. Tap a month to see it up close.</p>
+    <p>Share only this year's monthly event counts, never titles or dates. Share again to update the snapshot.</p>
+    <p id="result" role="status"></p>
+    <div class="actions">
+        <button id="share">Share counts</button>
+        <button id="remove">Remove counts</button>
+        <button id="done">Done</button>
+    </div>
+</dialog>
+</body>
+</html>

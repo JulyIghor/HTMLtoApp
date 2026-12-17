@@ -25,7 +25,13 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; color: var(--ink); background: var(--paper); }
+body {
+  margin: 0; color: var(--ink); background: var(--paper);
+  /* Keep the notch and home indicator outside the lesson, including its scroll pane.
+     In the normal player these insets are zero and the original spacing is unchanged. */
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+           env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+}
 main { max-width: 58rem; padding: var(--page-inset); margin: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--section-gap); }
 h1, h2, p, figure { margin: 0; }
 h1 { font-size: clamp(1.8rem, 4vw, 2.65rem); line-height: 1.1; letter-spacing: -.04em; }
@@ -67,3 +73,36 @@ td, th { padding: .45rem .65rem; text-align: left; vertical-align: middle; borde
 th { color: var(--muted); }
 code { font-size: .92em; }
 @media (max-width: 640px) { .split { grid-template-columns: 1fr; } }
+
+/* Arcade and instrument lessons reserve a flexible track for the playing
+   surface. Only the controls (at large text sizes) or opened notes can scroll. */
+body.play-surface { overflow: hidden; }
+.instrument main { height: 100%; grid-template-rows: auto minmax(0, 1fr); }
+.instrument .panel { align-self: start; }
+@media (max-height: 36rem) {
+  .instrument main { padding-block: 8px; gap: 8px; }
+  .instrument header .kicker { display: none; }
+}
+@media (orientation: landscape) and (max-height: 36rem) {
+  .instrument main { grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 2fr); }
+  .instrument header { align-self: start; }
+}
+.play-surface main { height: 100%; min-height: 0; grid-template-rows: auto minmax(0, 1fr) auto; }
+.play-surface .play-panel { min-height: 0; align-content: stretch; grid-template-rows: minmax(0, 1fr) fit-content(52%); }
+.play-art { min-width: 0; min-height: 0; display: grid; place-items: center; container-type: size; }
+.play-art canvas { display: block; width: auto; height: auto; max-height: 100%; max-width: 100%; touch-action: none; }
+.play-controls { min-width: 0; min-height: 0; overflow: auto; overscroll-behavior: contain;
+  display: grid; align-content: start; gap: var(--copy-gap); }
+.play-notes { position: relative; padding-block: .4rem; }
+.play-notes > div { position: absolute; z-index: 2; inset-inline: -1px; bottom: calc(100% + 4px);
+  max-height: 56vh; overflow: auto; overscroll-behavior: contain; padding: var(--panel-inset);
+  border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+@media (max-height: 48rem) {
+  .play-surface main { --section-gap: 8px; --group-gap: 8px; padding-block: 8px; }
+  .play-surface main > header > p:not(#browser-guide) { display: none; }
+  .play-surface h1 { font-size: 1.65rem; }
+}
+@media (orientation: landscape) and (max-height: 36rem) {
+  .play-surface .play-panel { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); grid-template-rows: minmax(0, 1fr); }
+  .play-surface .play-controls { max-height: 100%; }
+}

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>One-minute pitch</title>
+    <style>
+      * { box-sizing: border-box; -webkit-user-select: none; user-select: none; }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: grid;
+        place-content: center;
+        gap: 4vmin;
+        padding: 6vmin;
+        text-align: center;
+        background: #16102b;
+        color: #fff;
+        font: 650 5vmin/1.2 system-ui, sans-serif;
+      }
+      h1 { margin: 0; font: inherit; }
+      #clock { font: 750 30vmin/1 system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+      #cue { color: #b7f0da; }
+      body.ending #cue { color: #ffd699; }
+      #track { height: 2vmin; background: #423b59; border-radius: 1vmin; overflow: hidden; }
+      #bar { height: 100%; background: currentColor; transform-origin: left; }
+    </style>
+  </head>
+  <body>
+    <h1>One-minute pitch</h1>
+    <div id="clock">1:00</div>
+    <div id="track"><div id="bar"></div></div>
+    <div id="cue">Ready</div>
+    <script>
+      // This document owns the clock. The phone only sends commands and reads
+      // the replies. No project bridge, external scripts or network are needed.
+      (() => {
+        "use strict";
+        const port = window.HTMLtoAppDisplay;
+        const duration = 60000;
+        let left = duration, deadline = 0, frame = 0, last = "", shown = -1;
+        let sending = false, retry = 0;
+
+        function report(retrying = false) {
+          const message = JSON.stringify({seconds: Math.ceil(left / 1000), running: !!deadline});
+          if (!port || sending || retry || message === last) return;
+          sending = true;
+          port.postMessage(message).then(() => { last = message; }).catch(() => {
+            // A button press may land just after a tick. Retry only the latest state.
+            if (!retrying) retry = setTimeout(() => { retry = 0; report(true); }, 150);
+          }).finally(() => {
+            sending = false;
+            if (last === message) report();
+          });
+        }
+
+        function draw() {
+          if (deadline) left = Math.max(0, deadline - performance.now());
+          if (!left) deadline = 0;
+          const seconds = Math.ceil(left / 1000);
+          document.getElementById("bar").style.transform = "scaleX(" + left / duration + ")";
+          if (deadline) frame = requestAnimationFrame(draw);
+          if (seconds === shown) return;
+          shown = seconds;
+          document.getElementById("clock").textContent = seconds === 60 ? "1:00" : "0:" + String(seconds).padStart(2, "0");
+          document.getElementById("cue").textContent = !left ? "Time is up" : !deadline
+            ? left === duration ? "Ready" : "Paused"
+            : seconds > 40 ? "Name the problem" : seconds > 20 ? "Show one change" : "Ask for a decision";
+          document.body.classList.toggle("ending", seconds <= 10);
+          report();
+        }
+
+        addEventListener("htmltoapp-displaymessage", ({detail}) => {
+          if (detail.message === "start" && !deadline && left) deadline = performance.now() + left;
+          else if (detail.message === "pause" && deadline) {
+            left = Math.max(0, deadline - performance.now());
+            deadline = 0;
+          } else if (detail.message === "reset") {
+            left = duration;
+            deadline = 0;
+          } else return;
+          cancelAnimationFrame(frame);
+          shown = -1;
+          draw();
+        });
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="htmltoapp:platforms" content="macos">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Native Integration Demo</title>
+    <link rel="stylesheet" href="GalleryKit/spacing.css">
+    <link rel="stylesheet" href="GalleryKit/interaction.css">
+    <link rel="stylesheet" href="GalleryKit/activity.css">
+    <!-- Pick a control below, then find its handler in HTMLtoAppReviewNativeBridgeDemo/app.js. The project README suggests a first experiment. -->
+
+    <meta name="htmltoapp:open-with" content="role=viewer; files=html,htm,txt,md,json,css,js; folders=true">
+
+    <link rel="stylesheet" href="HTMLtoAppReviewNativeBridgeDemo/style.css">
+    <!-- Folder projects use ProjectIcon.png beside index.html for their app icon. -->
+  </head>
+  <body data-gallery-scroll>
+    <header>
+      <div class="header-copy">
+        <h1>Native Integration Demo</h1>
+        <p class="muted">Create a menu bar item, read a file you drop into the window, or send a
+          notification from your exported app.</p>
+        <p id="browser-guide" hidden>To try the native menu bar and Dock controls, open this example in <a href="https://htmltoapp.app/">HTML to App</a>.</p>
+        <script>
+          document.getElementById("browser-guide").hidden =
+            typeof window.HTMLtoApp?.consumeLaunchItems === "function" ||
+            typeof window.HTMLtoApp?.device?.getInfo === "function";
+        </script>
+      </div>
+    </header>
+
+    <main>
+      <section id="browserOnly" class="card wide warning hidden">
+        <h2>Try this in HTML to App</h2>
+        <p>Open the project and choose Run to try the menu bar and file controls. Choose Export
+          App to use notifications, Dock badges, and Finder Open With in a standalone app.</p>
+      </section>
+
+      <section id="appOnly" class="grid hidden">
+        <div class="card wide ok">
+          <h2 id="workflowTitle">Try the native features</h2>
+          <p id="workflowIntro">Use this exported app to test native bridge features.</p>
+          <ol id="previewSteps" class="hidden">
+            <li>Create a native menu bar item or change the preview window title.</li>
+            <li>Drop a disposable file or folder into this preview to try the scoped file bridge.</li>
+            <li>Choose <strong>Export App</strong> in the workspace and open the exported app bundle to test notifications, its Dock badge, Finder Open With, and standalone app behavior.</li>
+          </ol>
+          <ol id="exportSteps">
+            <li>Press <strong>Request notification permission</strong>, then use the Dock badge and native notification buttons once they unlock.</li>
+            <li>Press <strong>Create native menu bar item</strong>. A macOS menu bar icon and native menu should appear, and the menu bar badge/window buttons should unlock.</li>
+            <li>Press <strong>Destroy menu bar item</strong> when you want to remove the status item and start the menu bar test again.</li>
+            <li>In Finder, right-click this same HTML file, choose <strong>Open With</strong>, then select the exported app bundle.</li>
+            <li>Return to the app. The file opened from Finder should appear in the <strong>Finder Open With passthrough</strong> section.</li>
+            <li>Select the received file and press <strong>Read selected file through bridge</strong>. The app reads the Finder-opened file through a scoped native bridge.</li>
+          </ol>
+        </div>
+
+        <div class="card third">
+          <h2>Runtime</h2>
+          <div data-copyable id="runtimePanel"></div>
+          <div class="controls">
+            <button id="refresh">Refresh</button>
+          </div>
+        </div>
+
+        <div class="card third">
+          <h2>Why this is not browser behavior</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>Browser</th>
+                <th>Exported app</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Render HTML</td>
+                <td>Yes</td>
+                <td>Yes</td>
+              </tr>
+              <tr>
+                <td>Standalone .app bundle</td>
+                <td>No</td>
+                <td>Yes</td>
+              </tr>
+              <tr>
+                <td>Native menu bar icon from JS</td>
+                <td>No</td>
+                <td>Yes</td>
+              </tr>
+              <tr>
+                <td>Native menu from JS</td>
+                <td>No</td>
+                <td>Yes</td>
+              </tr>
+              <tr>
+                <td>Dock badge from JS</td>
+                <td>No</td>
+                <td>Yes</td>
+              </tr>
+              <tr>
+                <td>Finder Open With passthrough</td>
+                <td>No</td>
+                <td>Yes</td>
+              </tr>
+              <tr>
+                <td>Scoped native file bridge</td>
+                <td>No</td>
+                <td>Yes</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card third">
+          <h2>Test result</h2>
+          <div class="row">
+            <span>Bridge</span>
+            <span data-copyable id="bridgeStatus"></span>
+          </div>
+          <div class="row">
+            <span>Launch items</span>
+            <span data-copyable id="launchItemCount">0</span>
+          </div>
+          <div class="row">
+            <span>Notification permission</span>
+            <span data-copyable id="notificationStatus"></span>
+          </div>
+        </div>
+
+        <div class="card wide">
+          <h2>Native notifications and Dock badge</h2>
+          <p class="muted">macOS only shows the Dock badge of an exported app once it has
+            notification permission, so notifications and the Dock badge are controlled together.
+            Grant native notification permission first; the notification and Dock badge buttons
+            unlock once permission is granted. A browser cannot directly control the Dock badge of
+            an exported standalone app.</p>
+          <div class="controls">
+            <button id="requestNotification" class="primary">Request notification permission</button>
+            <button id="showNotification" disabled>Show notification</button>
+            <button id="badge1" disabled>Set Dock badge</button>
+            <button id="badgeText" disabled>Set Dock badge to JS</button>
+            <button id="clearBadge" disabled>Clear Dock badge</button>
+          </div>
+          <p id="permissionHint" class="muted" role="status" style="margin-top: 10px;">Notification
+            permission is required before notification and Dock badge actions are enabled.</p>
+        </div>
+
+        <div class="card wide">
+          <h2>Native menu bar icon and menu</h2>
+          <p class="muted" id="menuBarHint">This is a native macOS status item created from
+            JavaScript. A browser tab or web clip cannot add a native menu bar item.</p>
+          <div class="controls">
+            <button id="createMenuBar" class="primary">Create native menu bar item</button>
+            <button id="destroyMenuBar" disabled>Destroy menu bar item</button>
+            <button id="setMenuBarBadge" disabled>Set menu bar badge</button>
+            <button id="clearMenuBarBadge" disabled>Clear menu bar badge</button>
+            <button id="hideWindow" disabled>Hide window</button>
+            <button id="showWindow" disabled>Show window</button>
+          </div>
+        </div>
+
+        <div class="card wide">
+          <h2>Finder Open With passthrough</h2>
+          <p class="muted" id="finderHint">Test this by opening this same HTML file from Finder
+            with the exported app bundle. The file should be delivered to JavaScript as an opened
+            item.</p>
+          <div class="callout" data-copyable id="finderSteps">
+            <strong>Exact test:</strong> Find <code>HTMLtoAppReviewNativeBridgeDemo.html</code> in Finder, right-click it, choose <strong>Open With</strong>, select the exported app bundle, then return here.
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Kind</th>
+                <th>Identifier</th>
+                <th>Writable</th>
+              </tr>
+            </thead>
+            <tbody id="itemsBody"></tbody>
+          </table>
+          <p class="muted">Select a file or folder by name, then choose an action.</p>
+          <div class="controls">
+            <button id="readSelected" class="primary">Read selected file through bridge</button>
+            <button id="statSelected">Stat selected item</button>
+            <button id="listSelected">List selected folder</button>
+          </div>
+          <div data-gallery-activity hidden role="status"><progress aria-label="File operation"></progress><span></span></div>
+          <p class="muted">Only files and folders you open or drop into this window are available
+            through the scoped file bridge.</p>
+        </div>
+
+        <div class="card">
+          <h2>Window and app runtime</h2>
+          <p class="muted">The app window is controlled through the generated app runtime, not
+            through browser chrome.</p>
+          <input id="newTitle" value="HTML to App Native Bridge Demo">
+          <div class="controls">
+            <button id="setTitle">Set native window title</button>
+            <button id="hideWindow2">Hide window</button>
+            <button id="showWindow2">Show window</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Developer bridge object</h2>
+          <p class="muted">This is the app-specific JavaScript API exposed by the generated macOS
+            runtime.</p>
+          <pre id="bridgeObject"></pre>
+        </div>
+
+        <div class="card wide">
+          <h2>Log</h2>
+          <pre id="log"></pre>
+        </div>
+      </section>
+    </main>
+
+    <script src="GalleryKit/activity.js"></script>
+    <script src="HTMLtoAppReviewNativeBridgeDemo/app.js"></script>
+  </body>
+</html>

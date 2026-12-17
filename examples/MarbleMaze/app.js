@@ -9,6 +9,7 @@ const canvas = $("board"),
   radius = 0.21,
   keys = new Set();
 const arrows = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"];
+let controllerX = 0, controllerY = 0;
 let level = 0,
   map, x, y, vx, vy, goal, start, won, valid;
 let tilt = false,
@@ -72,8 +73,12 @@ function blocked(nx, ny) {
 
 function step(dt) {
   if (!valid || won) return;
-  const dx = Number(keys.has("ArrowRight")) - Number(keys.has("ArrowLeft")) + (tilt ? acceleration[0] * 2 : 0);
-  const dy = Number(keys.has("ArrowDown")) - Number(keys.has("ArrowUp")) + (tilt ? acceleration[1] * 2 : 0);
+  // Use one steering source at a time so combining tilt and a stick cannot double the speed.
+  const manual = keys.size > 0, stick = !!(controllerX || controllerY);
+  const dx = manual ? Number(keys.has("ArrowRight")) - Number(keys.has("ArrowLeft")) :
+    stick ? controllerX : tilt ? acceleration[0] * 2 : 0;
+  const dy = manual ? Number(keys.has("ArrowDown")) - Number(keys.has("ArrowUp")) :
+    stick ? controllerY : tilt ? acceleration[1] * 2 : 0;
   const friction = Math.exp(-6 * dt),
     limit = v => Math.abs(v) < .004 ? 0 : Math.max(-5, Math.min(5, v));
   vx = limit((vx + dx * 26 * dt) * friction);
@@ -154,7 +159,7 @@ function wake() {
 
 function animate(now) {
   frame = 0;
-  if (!document.hidden && !won && (keys.size || vx || vy || (tilt && Math.hypot(...acceleration) > .02))) {
+  if (!document.hidden && !won && (keys.size || controllerX || controllerY || vx || vy || (tilt && Math.hypot(...acceleration) > .02))) {
     advance(last ? Math.min(50, now - last) : 1000 / 60);
     last = now;
     wake();
@@ -224,7 +229,10 @@ $("tilt").onclick = async () => {
 };
 const full = window.HTMLtoApp?.fullscreen;
 if (full?.getState && full.enter && full.exit) {
-  $("fullscreen").hidden = false;
+  // A split workspace has one native control shared by both panes.
+  window.HTMLtoApp.device?.getCapabilities?.().then(capabilities => {
+    $("fullscreen").hidden = !capabilities.fullscreen;
+  }).catch(error => console.warn(error));
   $("fullscreen").onclick = async () => {
     try {
       if (await full.getState()) await full.exit();
@@ -240,6 +248,19 @@ if (full?.getState && full.enter && full.exit) {
   });
 }
 loadLevel();
+galleryGamepad({
+  vector(x, y) {
+    if (x === controllerX && y === controllerY) return;
+    controllerX = x;
+    controllerY = y;
+    wake();
+  },
+  confirm() { if (won) $("next").click(); },
+  connected(on) {
+    $("pad-status").textContent = on ? "Gamepad connected. Use the left stick or D-pad to steer." :
+      "Pair a gamepad and press a button. Steer with its left stick or D-pad.";
+  }
+});
 // These hooks use the same model and physics as the visible board.
 window.advanceTime = advance;
 window.render_game_to_text = () => JSON.stringify({
