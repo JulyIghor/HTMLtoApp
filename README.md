@@ -2,9 +2,9 @@
 
 Build a tool or game in HTML, CSS and JavaScript. Run it inside [HTML to App](https://htmltoapp.app/) on iPhone, iPad or Mac. On Mac you can also export a standalone sandboxed app. The native JavaScript bridge lets your project do things that opening `index.html` in a browser can't, like add a Control Center button or put a live countdown in the Dock.
 
-**[Browse all 55 projects from HTML to App 1.6.0](examples/README.md)**
+**[Browse all 56 HTML to App projects](examples/README.md)**
 
-[15 for iPhone and iPad](examples/README.md#iphone-and-ipad) | [21 for Mac, iPhone and iPad](examples/README.md#mac-iphone-and-ipad) | [19 for Mac](examples/README.md#mac) | [10 also work on Android](#android)
+[16 for iPhone and iPad](examples/README.md#iphone-and-ipad) | [21 for Mac, iPhone and iPad](examples/README.md#mac-iphone-and-ipad) | [19 for Mac](examples/README.md#mac) | [10 also work on Android](#android)
 
 This repository contains the editable examples, not the native app or launcher. One App Store purchase includes [iPhone and iPad](https://apps.apple.com/app/apple-store/id6796812125?pt=127627850&ct=github&mt=8&platform=ios) and [Mac](https://apps.apple.com/app/apple-store/id6796812125?pt=127627850&ct=github&mt=8&platform=mac). The apps require iOS or iPadOS 17 or later, or macOS 12 or later. [Setapp](https://setapp.com/apps/html-to-app) offers a separate Mac edition.
 
@@ -40,6 +40,7 @@ The links below open source files. Use the [gallery index](examples/README.md) t
 - [Quick Capture](examples/QuickCapture.html) receives Safari links, text, photos and files. With an unlocked copy saved, choose **Share > HTML to App > Quick Capture** in Safari, then **Save**. Open the project's inbox to review the link. The [Share Sheet script](examples/QuickCapture/share.js) runs without opening the player. Use [Shortcuts](https://htmltoapp.app/documentation/iphone-ipad/#shortcuts-siri-and-immediate-launches) to launch the project immediately instead.
 - [Nearby Lab](examples/NearbyLab.html) connects to a Bluetooth LE sensor or exchanges messages and files with a second device. For a nearby session, compare the pairing codes on both devices before approving.
 - [Room Studio](examples/RoomStudio.html) places objects in augmented reality and measures distances. Room and object scanning require compatible hardware.
+- [Reef Relay](examples/ReefRelay.html) turns your iPhone or iPad into a gamepad. Connect a display and choose **Play on Display** to steer a submarine, or choose **Practice Here** to play on one screen.
 - [Stage Cards](examples/StageCards.html) turns another display into a presentation, an interactive scoreboard or a [separate HTML page](examples/StageCards/screen.html).
 - [Touch Studio](examples/TouchStudio.html) uses native menus, a date picker and haptics. [Tea Timer](examples/TeaTimer/app.js) shows how to pair a local reminder with a Live Activity.
 

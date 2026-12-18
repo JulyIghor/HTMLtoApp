@@ -1232,6 +1232,42 @@
 	</dict>
 	<dict>
 		<key>file</key>
+		<string>ReefRelay.html</string>
+		<key>sourceLesson</key>
+		<string>Compare [the gamepad](ReefRelay/controller.js) with [the game](ReefRelay/screen.html). The phone calls `presentation.startHTML` and sends a command for each tap. The display runs the game and sends scores back with `HTMLtoAppDisplay.postMessage`. Practice uses the same page in a local frame.
+
+**Experiment.** Change the lane numbers in `course` to design a new dive. Try a few rounds in practice before presenting it.</string>
+		<key>topics</key>
+		<array>
+			<string>presentation</string>
+			<string>games</string>
+			<string>device</string>
+		</array>
+		<key>name</key>
+		<string>Reef Relay</string>
+		<key>category</key>
+		<string>External Displays</string>
+		<key>summary</key>
+		<string>Use your phone as a gamepad to steer a submarine on a second screen.</string>
+		<key>instructions</key>
+		<string>Connect a display and tap Play on Display, or practice here. Steer left and right to collect pearls and avoid jellyfish.</string>
+		<key>symbol</key>
+		<string>gamecontroller.fill</string>
+		<key>resources</key>
+		<array>
+			<string>controller.js</string>
+			<string>screen.html</string>
+		</array>
+		<key>sharedResources</key>
+		<array>
+			<string>spacing.css</string>
+			<string>interaction.css</string>
+		</array>
+		<key>mobileLesson</key>
+		<true/>
+	</dict>
+	<dict>
+		<key>file</key>
 		<string>RefreshDesk.html</string>
 		<key>sourceLesson</key>
 		<string>`background.schedule` queues one native download. `background.enqueue` groups downloads and saves progress between runs. iOS controls the timing and no project scripts run while suspended. See [index.html](index.html).

@@ -27,7 +27,7 @@ MAC_GALLERY = set("""
 """.split())
 MOBILE_LESSONS = set("""
     CloudJournal ColorWalk FlipbookStudio FoldoutRecipeStand MarbleMaze MotionLab NearbyLab
-    PocketBeatPads PocketLevel PocketLight QuickCapture RefreshDesk RoomStudio StageCards TouchStudio
+    PocketBeatPads PocketLevel PocketLight QuickCapture ReefRelay RefreshDesk RoomStudio StageCards TouchStudio
 """.split())
 PUBLIC = MAC_GALLERY | MOBILE_LESSONS
 
@@ -258,7 +258,7 @@ def project_table(rows, platforms=None):
 def index(rows, platforms):
     intro = f"""# Example gallery
 
-Choose **Download** for any of the {len(rows)} projects from [HTML to App 1.6.0](https://htmltoapp.app/changelog/#version-1-6-0). Select a name to read its HTML or a companion link to see how it works outside the player. Every package includes a lesson in `README.md` with an edit you can try.
+Choose **Download** to open any of the {len(rows)} projects in [HTML to App](https://htmltoapp.app/). Select a name to read its HTML or a companion link to see how it works outside the player. Every package includes a lesson in `README.md` with an edit you can try.
 
 [iPhone and iPad](#iphone-and-ipad) | [Mac, iPhone and iPad](#mac-iphone-and-ipad) | [Mac](#mac) | [Android](../README.md#android)
 

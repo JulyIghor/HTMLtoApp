@@ -12,9 +12,9 @@ import gallery
 
 
 class PublicGalleryTests(unittest.TestCase):
-    def test_public_gallery_matches_1_6_0(self):
+    def test_public_gallery_platform_groups(self):
         self.assertEqual(len(gallery.MAC_GALLERY), 40)
-        self.assertEqual(len(gallery.MOBILE_LESSONS), 15)
+        self.assertEqual(len(gallery.MOBILE_LESSONS), 16)
         self.assertTrue(gallery.MAC_GALLERY.isdisjoint(gallery.MOBILE_LESSONS))
         rows = gallery.read_catalog(gallery.EXAMPLES, False)
         groups = Counter()
@@ -23,7 +23,7 @@ class PublicGalleryTests(unittest.TestCase):
             head = gallery.GalleryHead(stem, gallery.read_file(gallery.EXAMPLES, row["file"]))
             groups[frozenset(head.target_platforms() - {"android"})] += 1
         self.assertEqual(groups, {
-            frozenset({"iphone", "ipad"}): 15,
+            frozenset({"iphone", "ipad"}): 16,
             frozenset({"macos", "iphone", "ipad"}): 21,
             frozenset({"macos"}): 19,
         })
