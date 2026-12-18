@@ -1,6 +1,8 @@
 # Maintaining the gallery
 
-The public examples mirror both released galleries. Keep native app code, internal demos, personal files and build artifacts out of this repository. Before publishing a release, compare both catalogs with the explicit publication lists in `scripts/gallery.py`. Put every Mac example in `MAC_GALLERY` and only mobile exclusives in `MOBILE_LESSONS`. A project that ships on both platforms has one public source and one download.
+The public gallery covers the 55 examples from HTML to App 1.6.0. The publication lists in `scripts/gallery.py` include 40 Mac examples in `MAC_GALLERY` and 15 mobile exclusives in `MOBILE_LESSONS`. The 21 examples shared by both galleries have one public source and one download each. Keep native app code, internal demos, personal files and build artifacts out of this repository.
+
+Each entry page needs exactly one `htmltoapp:guid` and one `htmltoapp:version` meta tag in its HTML head. Give a new example a unique lowercase UUID with hyphens and start at version `1.0`. For updates, increment that example's version and keep its GUID. The verifier checks identities across both galleries, including during a single-example refresh. It rejects changes to an existing public GUID. Publish the template, not a separately saved editable copy.
 
 To verify a checkout, run the following from its root. No network or third-party Python packages are needed.
 
@@ -9,7 +11,7 @@ python3 scripts/gallery.py
 python3 scripts/test_gallery.py
 ```
 
-For a full refresh, use the Mac and iOS products from the same release. The mobile input is the assembled app's `Examples` directory, where the build has already collected shared styles and scripts. Replace the second path below with that directory. Do not use the raw mobile lessons directory on its own.
+For a full refresh, use Mac and iOS products built from the 1.6.0 examples with the identity tags above. The mobile input is the assembled app's `Examples` directory, where the build has already collected shared styles and scripts. Replace the second path below with that directory. Do not use the raw mobile lessons directory on its own.
 
 ```sh
 python3 scripts/gallery.py --upstream "/Applications/HTML to App.app/Contents/Resources/Examples" --mobile-upstream "/path/to/iOS/HTML to App.app/Examples" --write

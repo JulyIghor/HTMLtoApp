@@ -8,6 +8,7 @@ import plistlib
 import re
 import stat
 import sys
+from uuid import UUID
 from zipfile import BadZipFile, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -51,38 +52,70 @@ def read_catalog(source, upstream, names=PUBLIC):
     return sorted(rows, key=lambda r: r["name"].casefold())
 
 
-class PlatformTag(HTMLParser):
-    """Read the compatibility declaration from the real head, not from prose or examples."""
-    def __init__(self):
+class GalleryHead(HTMLParser):
+    """Read declarations directly in the head, not examples in comments, templates or the body."""
+    def __init__(self, stem, html):
         super().__init__()
+        self.stem = stem
+        self.values = {}
         self.in_head = False
-        self.values = []
+        self.finished = False
+        self.nested = []
+        self.feed(html.decode("utf-8"))
+        self.close()
 
     def handle_starttag(self, tag, attrs):
-        if tag == "head":
+        if self.finished:
+            return
+        if tag in {"body", "frameset"}:
+            self.finished = True
+        elif tag == "head":
             self.in_head = True
-        elif tag == "body":
-            self.in_head = False
-        elif self.in_head and tag == "meta":
-            a = dict(attrs)
-            if (a.get("name") or "").casefold() == "htmltoapp:platforms":
-                self.values.append(set(re.split(r"[,;\s]+", (a.get("content") or "").strip().lower())))
+        elif self.in_head and tag not in {"base", "link", "meta"}:
+            self.nested.append(tag)
+        elif self.in_head and not self.nested and tag == "meta":
+            attributes = dict(attrs)
+            name = (attributes.get("name") or "").strip().casefold()
+            if len(attributes) != len(attrs):
+                raise ValueError(f"{self.stem} has duplicate meta attributes")
+            if name in {"htmltoapp:platforms", "htmltoapp:guid", "htmltoapp:version"}:
+                if name in self.values:
+                    raise ValueError(f"{self.stem} has more than one {name} declaration")
+                self.values[name] = attributes.get("content") or ""
 
     def handle_endtag(self, tag):
         if tag == "head":
-            self.in_head = False
+            self.finished = True
+        elif self.nested and self.nested[-1] == tag:
+            self.nested.pop()
 
+    def target_platforms(self):
+        value = self.values.get("htmltoapp:platforms", "")
+        platforms = set(re.split(r"[,;\s]+", value.strip().lower()))
+        if not platforms <= {"macos", "iphone", "ipad"}:
+            raise ValueError(f"{self.stem} needs one explicit, valid platform declaration")
+        if ("macos" in platforms) != (self.stem in MAC_GALLERY):
+            raise ValueError(f"{self.stem} is in the wrong gallery for its platform declaration")
+        return platforms
 
-def target_platforms(stem, html):
-    tag = PlatformTag()
-    tag.feed(html.decode("utf-8"))
-    tag.close()
-    if len(tag.values) != 1 or not tag.values[0] <= {"macos", "iphone", "ipad"}:
-        raise ValueError(f"{stem} needs one explicit, valid platform declaration")
-    platforms = tag.values[0]
-    if ("macos" in platforms) != (stem in MAC_GALLERY):
-        raise ValueError(f"{stem} is in the wrong gallery for its platform declaration")
-    return platforms
+    def register_identity(self, owners, previous=None):
+        value = self.values.get("htmltoapp:guid", "")
+        try:
+            guid = UUID(value)
+        except ValueError:
+            guid = None
+        if not guid or not guid.int or str(guid) != value:
+            raise ValueError(f"{self.stem} needs a canonical lowercase UUID in htmltoapp:guid")
+        if not re.fullmatch(r"[0-9A-Za-z][0-9A-Za-z.+_-]{0,63}", self.values.get("htmltoapp:version", "")):
+            raise ValueError(f"{self.stem} needs a valid htmltoapp:version")
+        if value in owners:
+            raise ValueError(f"{self.stem} and {owners[value]} share GUID {value}")
+        # The first refresh can add an identity, but later ones must preserve it.
+        if previous is not None:
+            old = GalleryHead(self.stem, previous).values.get("htmltoapp:guid")
+            if old is not None and old != value:
+                raise ValueError(f"{self.stem} changed its published GUID from {old} to {value}")
+        owners[value] = self.stem
 
 
 def project_files(row):
@@ -201,13 +234,15 @@ def project_table(rows):
 
 
 def index(rows, platforms):
-    intro = """# Example gallery
+    intro = f"""# Example gallery
 
-Choose **Download** for a complete [HTML to App 1.6.0](https://htmltoapp.app/changelog/#version-1-6-0) project. Select a name to read its HTML or a companion link to see how it works outside the player. Every package includes a lesson in `README.md` with an edit you can try.
+Choose **Download** for any of the {len(rows)} projects from [HTML to App 1.6.0](https://htmltoapp.app/changelog/#version-1-6-0). Select a name to read its HTML or a companion link to see how it works outside the player. Every package includes a lesson in `README.md` with an edit you can try.
 
 [iPhone and iPad](#iphone-and-ipad) | [Mac, iPhone and iPad](#mac-iphone-and-ipad) | [Mac](#mac)
 
 Open the downloaded file in HTML to App. Review **Set Up Project**, agree to copy the files to Projects and choose whether to pin or run your copy. Check the access each feature requests. Your edits stay in your copy.
+
+Each GitHub download includes a permanent GUID and a project version in `index.html`. Keep the GUID for updates. Use a new GUID if you turn an example into a separate project.
 
 ## iPhone and iPad
 
@@ -288,12 +323,18 @@ def main():
         rows.extend(read_catalog(origin, origin != EXAMPLES or names != PUBLIC, names))
     rows.sort(key=lambda row: row["name"].casefold())
     files, packages, platforms = {}, {}, {}
+    guid_owners = {}
     license_text = (ROOT / "LICENSE").read_bytes()
     for row in rows:
         stem = Path(row["file"]).stem
         origin = origins[stem]
         sources = {dest: (src, read_file(origin, src)) for dest, src in project_files(row).items()}
-        devices = platforms[row["file"]] = target_platforms(stem, sources["index.html"][1])
+        head = GalleryHead(stem, sources["index.html"][1])
+        devices = platforms[row["file"]] = head.target_platforms()
+        previous = None
+        if origin != EXAMPLES and (EXAMPLES / row["file"]).is_file():
+            previous = read_file(EXAMPLES, row["file"])
+        head.register_identity(guid_owners, previous)
         if args.mobile_upstream and stem in MAC_GALLERY and devices & {"iphone", "ipad"} and (not args.example or args.example == stem):
             mobile_row, = read_catalog(args.mobile_upstream, True, {stem})
             if mobile_record(row) != mobile_row or any(read_file(args.mobile_upstream, src) != data for src, data in sources.values()):
@@ -315,6 +356,7 @@ def main():
             raise ValueError(f"Duplicate gallery example {name}")
         # GitHub serves bare HTML as text. Zip it as index.html for a usable download.
         files[name] = read_file(EXAMPLES, name)
+        GalleryHead(Path(name).stem, files[name]).register_identity(guid_owners)
         packages[download] = archive({"index.html": files[name]})
     files.update({"Catalog.plist": plistlib.dumps(rows, sort_keys=False), "README.md": index(rows, platforms)})
     outputs = [(EXAMPLES, files), (DOWNLOADS, packages)]

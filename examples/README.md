@@ -1,10 +1,12 @@
 # Example gallery
 
-Choose **Download** for a complete [HTML to App 1.6.0](https://htmltoapp.app/changelog/#version-1-6-0) project. Select a name to read its HTML or a companion link to see how it works outside the player. Every package includes a lesson in `README.md` with an edit you can try.
+Choose **Download** for any of the 55 projects from [HTML to App 1.6.0](https://htmltoapp.app/changelog/#version-1-6-0). Select a name to read its HTML or a companion link to see how it works outside the player. Every package includes a lesson in `README.md` with an edit you can try.
 
 [iPhone and iPad](#iphone-and-ipad) | [Mac, iPhone and iPad](#mac-iphone-and-ipad) | [Mac](#mac)
 
 Open the downloaded file in HTML to App. Review **Set Up Project**, agree to copy the files to Projects and choose whether to pin or run your copy. Check the access each feature requests. Your edits stay in your copy.
+
+Each GitHub download includes a permanent GUID and a project version in `index.html`. Keep the GUID for updates. Use a new GUID if you turn an example into a separate project.
 
 ## iPhone and iPad
 

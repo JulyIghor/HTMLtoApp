@@ -77,7 +77,9 @@ Ask for changes in the same chat. For an update, give the chat the original sour
 
 **Edit and debug.** Both editors check HTML, CSS and JavaScript as you type. Open the built-in **JS Bridge Guide** for examples. On iPhone or iPad, use **Console** to try JavaScript, adjust CSS variables, inspect native HTTPS requests and check performance. On Mac, enable **Developer Mode** during export for a console inside the standalone app. On macOS 13.3 or later, inspect that export in Safari's **Develop** menu.
 
-**Share source or keep editing across devices.** Use **Share Project** on Mac or **Export** on mobile. A package carries the source, artwork and companions, not saved records or permission grants. These gallery downloads have no project GUID, so each import creates a separate copy. If you share a project with a GUID and later open a trusted update with the same GUID, you can review file changes and keep the existing data. Replacing the source overwrites your local edits.
+**Share source or keep editing across devices.** Use **Share Project** on Mac or **Export** on mobile. A package carries the source, artwork and companions, not saved records or permission grants.
+
+Each GitHub download includes `htmltoapp:guid` and `htmltoapp:version` in `index.html`. To turn a download into a separate project, give it a new GUID before sharing it. For an update, keep the GUID and increase the version. When you open a trusted update with the same GUID, you can review the changes and keep your saved data. Replacing the source overwrites local edits.
 
 To work on the same files across devices, [follow a project folder and enable two-way editing in iCloud Drive](https://htmltoapp.app/documentation/authoring/#work-on-mac-and-run-on-iphone-or-ipad). This syncs source files, not the project's private database. [Cloud Journal](examples/CloudJournal.html) demonstrates a different feature, opt-in syncing of selected records between iPhone and iPad.
 

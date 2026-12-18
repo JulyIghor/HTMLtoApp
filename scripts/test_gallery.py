@@ -3,6 +3,7 @@
 import json
 import re
 import unittest
+from collections import Counter
 from pathlib import PurePosixPath
 from urllib.parse import unquote, urlsplit
 from zipfile import ZipFile
@@ -11,6 +12,22 @@ import gallery
 
 
 class PublicGalleryTests(unittest.TestCase):
+    def test_public_gallery_matches_1_6_0(self):
+        self.assertEqual(len(gallery.MAC_GALLERY), 40)
+        self.assertEqual(len(gallery.MOBILE_LESSONS), 15)
+        self.assertTrue(gallery.MAC_GALLERY.isdisjoint(gallery.MOBILE_LESSONS))
+        rows = gallery.read_catalog(gallery.EXAMPLES, False)
+        groups = Counter()
+        for row in rows:
+            stem = PurePosixPath(row["file"]).stem
+            head = gallery.GalleryHead(stem, gallery.read_file(gallery.EXAMPLES, row["file"]))
+            groups[frozenset(head.target_platforms())] += 1
+        self.assertEqual(groups, {
+            frozenset({"iphone", "ipad"}): 15,
+            frozenset({"macos", "iphone", "ipad"}): 21,
+            frozenset({"macos"}): 19,
+        })
+
     def test_links_point_to_the_right_files_and_sections(self):
         index = gallery.EXAMPLES / "README.md"
         expected = {f"{name}.htmltoapp" for name in gallery.PUBLIC}
@@ -36,13 +53,17 @@ class PublicGalleryTests(unittest.TestCase):
                             self.assertIn(url.fragment, anchors)
         self.assertCountEqual(downloads, expected)
 
-    def test_downloads_include_the_published_source_and_icon(self):
+    def test_downloads_preserve_the_published_source_identity_and_icon(self):
         rows = gallery.read_catalog(gallery.EXAMPLES, False)
+        owners = {}
         for row in rows:
             stem = PurePosixPath(row["file"]).stem
             with self.subTest(project=stem), ZipFile(gallery.DOWNLOADS / (stem + ".htmltoapp")) as package:
                 self.assertIsNone(package.testzip())
                 self.assertEqual(len(package.namelist()), len(set(package.namelist())))
+                head = gallery.GalleryHead(stem, package.read("index.html"))
+                head.register_identity(owners)
+                self.assertEqual(package.read("index.html"), (gallery.EXAMPLES / row["file"]).read_bytes())
                 self.assertTrue(package.read("ProjectIcon.png").startswith(b"\x89PNG\r\n\x1a\n"))
                 self.assertIn(row["sourceLesson"], package.read("README.md").decode("utf-8"))
                 self.assertTrue({"LICENSE", f"{stem}/LICENSE.txt"}.intersection(package.namelist()))
@@ -52,6 +73,7 @@ class PublicGalleryTests(unittest.TestCase):
                     self.assertFalse(PurePosixPath(name).is_absolute())
                     self.assertNotIn("..", PurePosixPath(name).parts)
                     self.assertNotIn("\\", name)
+        self.assertCountEqual(owners.values(), gallery.PUBLIC)
 
     def test_companions_are_installed_beside_the_entry_page(self):
         for row in gallery.read_catalog(gallery.EXAMPLES, False):
@@ -79,10 +101,53 @@ class PublicGalleryTests(unittest.TestCase):
         mobile_tag = b'<meta name="htmltoapp:platforms" content="iphone, ipad">'
         mac_tag = b'<meta name="htmltoapp:platforms" content="macos">'
         html = b"<head><!--" + mac_tag + b"-->" + mobile_tag + b"</head><body>" + mac_tag + b"</body>"
-        self.assertEqual(gallery.target_platforms("MarbleMaze", html), {"iphone", "ipad"})
+        self.assertEqual(gallery.GalleryHead("MarbleMaze", html).target_platforms(), {"iphone", "ipad"})
         for invalid in (b"<head></head><body>" + mobile_tag, b"<head>" + mobile_tag * 2, b"<head>" + mac_tag):
             with self.assertRaises(ValueError):
-                gallery.target_platforms("MarbleMaze", invalid)
+                gallery.GalleryHead("MarbleMaze", invalid).target_platforms()
+
+
+class GalleryIdentityTests(unittest.TestCase):
+    guid = b"be9cbcd2-66f9-4a19-9cbe-b87a93f654ff"
+    guid_tag = b'<meta name="htmltoapp:guid" content="' + guid + b'">'
+    version_tag = b'<meta name="htmltoapp:version" content="1.0">'
+    tags = guid_tag + version_tag
+    page = b"<head>" + tags + b"</head>"
+
+    def test_only_direct_head_declarations_count(self):
+        decoys = (b"<!--" + self.tags + b"--><template>" + self.tags +
+                  b"</template><script>" + self.tags + b"</script>")
+        body = b"</head><body>" + self.tags + b"</body>"
+        owners = {}
+        gallery.GalleryHead("Example", b"<head>" + decoys + self.tags + body).register_identity(owners)
+        self.assertEqual(owners, {self.guid.decode(): "Example"})
+        with self.assertRaises(ValueError):
+            gallery.GalleryHead("Example", b"<head>" + decoys + body).register_identity({})
+
+    def test_missing_duplicate_or_invalid_declarations_are_rejected(self):
+        invalid = [
+            self.guid_tag, self.version_tag, self.tags + self.guid_tag, self.tags + self.version_tag,
+            self.tags.replace(b'content="1.0"', b'content="2.0" content="1.0"'),
+        ]
+        for value in (self.guid.upper(), self.guid.replace(b"-", b""), b"not-a-uuid",
+                      b"00000000-0000-0000-0000-000000000000"):
+            invalid.append(self.tags.replace(self.guid, value))
+        for version in (b"", b"1 beta", b".1", b"1" * 65):
+            invalid.append(self.tags.replace(b"1.0", version))
+        for tags in invalid:
+            with self.subTest(tags=tags), self.assertRaises(ValueError):
+                gallery.GalleryHead("Example", b"<head>" + tags + b"</head>").register_identity({})
+
+    def test_guid_is_unique_across_galleries_and_stable_on_refresh(self):
+        owners = {}
+        mac = gallery.GalleryHead("DeskClock", self.page)
+        mac.register_identity(owners, previous=b"<head></head>")
+        update = gallery.GalleryHead("DeskClock", self.page.replace(b"1.0", b"1.1"))
+        update.register_identity({}, previous=self.page)
+        with self.assertRaisesRegex(ValueError, "MarbleMaze and DeskClock"):
+            gallery.GalleryHead("MarbleMaze", self.page).register_identity(owners)
+        with self.assertRaisesRegex(ValueError, "changed its published GUID"):
+            mac.register_identity({}, previous=self.page.replace(self.guid, b"f4640031-1e19-4b93-94b8-beb5742a282b"))
 
 
 if __name__ == "__main__":
