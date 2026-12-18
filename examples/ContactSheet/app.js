@@ -7,6 +7,10 @@ const pixelsPerPoint = 2; // Export the same sharp PNG on standard and Retina di
 const imageFile = name => /\.(png|jpe?g|webp|svg)$/i.test(name);
 let photos = [], generation = 0, busy = false, note = "";
 
+// Android WebView reports webkitdirectory but its document chooser only accepts files.
+$("folderHint").hidden = $("folder").hidden = !!window.HTMLtoApp?.android ||
+  (!("webkitdirectory" in $("folderFiles")) && typeof window.showDirectoryPicker !== "function");
+
 async function imageSource(item) {
   if (item.sample) {
     const response = await fetch(new URL(item.name, import.meta.url));
@@ -103,7 +107,7 @@ function stop() {
   if (!busy) return;
   const restoreFocus = document.activeElement === $("cancel");
   finish(++generation, photos.length ? "Cancelled. " + note : "Cancelled. Choose pictures to start a sheet.");
-  if (restoreFocus) $("folder").focus({preventScroll: true});
+  if (restoreFocus) ($("folder").hidden ? $("chooseFiles") : $("folder")).focus({preventScroll: true});
 }
 $("cancel").onclick = stop;
 

@@ -3,9 +3,9 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="htmltoapp:platforms" content="iphone, ipad">
+    <meta name="htmltoapp:platforms" content="iphone, ipad, macos, android">
     <meta name="htmltoapp:guid" content="1b6827e9-2d89-42fe-877c-f46807a7be84">
-    <meta name="htmltoapp:version" content="1.0">
+    <meta name="htmltoapp:version" content="1.2">
     <meta name="htmltoapp:author" content="Ihor July">
     <meta name="htmltoapp:author-url" content="https://reverseeverything.com">
     <meta name="htmltoapp:fullscreen" content="true">
@@ -15,6 +15,8 @@
     <link rel="stylesheet" href="GalleryKit/interaction.css">
     <link rel="stylesheet" href="GalleryKit/workshop.css">
     <style>
+      body :is(h1, p) { -webkit-user-select: none; user-select: none; }
+
       #photo-canvas {
         width: auto;
         max-width: 100%;
@@ -57,17 +59,19 @@
         <h1>Color Walk</h1>
         <p>Find up to five colors in a picture and take home a palette card. Start with this coastline or choose your
           own photo.</p>
-        <p id="browser-guide" hidden>Open this project in <a href="https://htmltoapp.app/">HTML to App</a> on iPhone
-          or iPad for the mobile player.</p>
+        <p id="browser-guide">Open this project in <a href="https://htmltoapp.app/">HTML to App</a> on Mac, iPhone, iPad or Android.</p>
+        <script>document.getElementById("browser-guide").hidden = !!window.HTMLtoApp;</script>
       </header>
       <section class="panel stack play-panel" aria-label="Color sampler">
         <div class="play-art">
           <canvas id="photo-canvas" class="surface" tabindex="0" width="720" height="400"
-            aria-label="Color sampler. Tap a point or use arrow keys to move the cursor and Enter to pick its color."></canvas>
+            aria-label="Color sampler. Choose a point or use arrow keys to move the cursor and Enter to pick its color."></canvas>
         </div>
         <div class="play-controls">
-          <label>Picture <input type="file" accept="image/*" id="photo"></label>
+          <input type="file" accept="image/*" id="photo" aria-label="Image file" hidden>
           <div class="bar">
+            <button id="choose" type="button" aria-controls="photo">Choose image</button>
+            <button id="library" hidden>Photo library</button>
             <button id="paste" hidden>Paste image</button>
             <button id="copy" hidden>Copy palette PNG</button>
             <button id="pick">Pick marked color</button>
@@ -75,12 +79,12 @@
             <button id="save" class="primary" disabled>Save palette PNG</button>
           </div>
           <ol id="swatches" aria-label="Picked colors"></ol>
-          <p class="status" id="status" role="status">Tap a color in the sample landscape.</p>
+          <p class="status" id="status" role="status">Pick a color in the landscape or use the arrow keys and Enter.</p>
         </div>
       </section>
       <details class="panel play-notes">
         <summary>Where the colors come from</summary>
-        <div><p>The photo is scaled into a local canvas. Each tap reads one pixel before the cursor is drawn, so the guide
+        <div><p>The photo is scaled into a local canvas. Each pick reads one pixel before the cursor is drawn, so the guide
           never changes your sample. The original photo is not modified or uploaded.</p></div>
       </details>
     </main>

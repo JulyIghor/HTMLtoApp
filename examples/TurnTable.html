@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en" data-theme="play">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="htmltoapp:platforms" content="iphone, ipad, android">
+    <meta name="htmltoapp:guid" content="188a7620-55a7-4cd9-9cdb-d7d282e9adf6">
+    <meta name="htmltoapp:version" content="1.1">
+    <meta name="htmltoapp:author" content="Ihor July">
+    <meta name="htmltoapp:author-url" content="https://reverseeverything.com">
+    <meta name="htmltoapp:fullscreen" content="true">
+    <meta name="htmltoapp:orientation" content="landscape">
+    <title>Turn Table</title>
+    <link rel="stylesheet" href="GalleryKit/spacing.css">
+    <link rel="stylesheet" href="GalleryKit/interaction.css">
+    <link rel="stylesheet" href="GalleryKit/lesson.css">
+    <style>
+      :root { -webkit-text-size-adjust: 100%; }
+      body, body * {
+        min-width: 0;
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+      }
+      main { align-content: start; overflow-wrap: anywhere; }
+      header, .line {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--copy-gap);
+      }
+      header { padding-inline-end: 56px; }
+      h1 { font-size: clamp(1.5rem, 5vw, 2.6rem); }
+      button { min-height: 44px; font-weight: 650; padding-inline: 6px; }
+      .actions, #teams, #locks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      #history { flex: 0 1 10rem; }
+      #teams { gap: var(--section-gap); }
+      #teams[data-layout="portrait"] { grid-template-columns: minmax(0, 1fr); }
+      .team {
+        --card: #104955;
+        --glow: #a5ffda;
+        color: var(--glow);
+        background: radial-gradient(circle at 100% 0, #ffffff17, transparent 70%), var(--card);
+        border-color: transparent;
+        text-align: center;
+      }
+      #flare { --card: #7d293f; --glow: #ffdc98; }
+      .team h2 { display: flex; gap: 8px; align-items: center; letter-spacing: .05em; }
+      .team h2::after {
+        content: "";
+        flex: 1;
+        height: 9px;
+        background: repeating-linear-gradient(110deg, transparent 0 5px, currentColor 5px 8px);
+        opacity: .5;
+      }
+      .team output {
+        font-size: clamp(3.5rem, min(18vw, 19vh), 9.5rem);
+        font-variant-numeric: tabular-nums;
+        font-weight: 750;
+        letter-spacing: -.06em;
+        line-height: 1;
+        color: white;
+      }
+      .team button { font-size: 1.2rem; border-color: var(--glow); background: transparent; color: var(--glow); }
+      .team button + button { background: var(--glow); color: var(--card); }
+      .team button:focus-visible { outline-color: white; }
+      #locks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      #readout, .hint, #browser-guide { font-size: .92rem; }
+      #readout { font-weight: 600; }
+      #browser-guide { flex-basis: 100%; }
+      @media (max-width: 28rem) {
+        header { padding-inline-end: 44px; }
+        #history { flex: 1 1 7.5rem; }
+        #history button, #locks button { font-size: .88rem; padding-inline: 2px; }
+      }
+      @media (max-height: 44rem) {
+        main { --section-gap: 8px; --group-gap: 8px; padding-block: 8px; }
+        .team output { font-size: clamp(2.5rem, min(14vw, 13vh), 5rem); }
+      }
+      @media (max-height: 39rem) {
+        main { --panel-inset: 10px; }
+        h1 { font-size: 1.5rem; }
+        .team { grid-template-columns: 1fr 1fr; align-items: center; }
+        .team .actions { grid-column: 1 / -1; }
+        .team output { font-size: clamp(2.1rem, 12vh, 3.5rem); }
+        #readout, .hint { font-size: .84rem; }
+        .team h2 { font-size: 1rem; }
+      }
+      @media (max-width: 22rem) {
+        #locks { grid-template-columns: 1fr 1.25fr 1fr; gap: 6px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main data-gallery-scroll>
+      <header>
+        <h1>Turn Table</h1>
+        <div class="actions" id="history">
+          <button id="undo" disabled>Undo</button>
+          <button id="reset" disabled>Reset</button>
+        </div>
+        <p id="browser-guide" hidden>Keep score here. For orientation controls, open this project in <a href="https://htmltoapp.app/">HTML to App</a> on iPhone, iPad or Android.</p>
+      </header>
+      <div id="teams">
+        <section id="tide" class="panel stack team" aria-labelledby="tideName">
+          <h2 id="tideName">Tide</h2>
+          <output id="tideScore" aria-labelledby="tideName">0</output>
+          <div class="actions">
+            <button id="tideMinus" aria-label="Subtract one point from Tide" disabled>-1</button>
+            <button id="tidePlus" aria-label="Add one point to Tide">+1</button>
+          </div>
+        </section>
+        <section id="flare" class="panel stack team" aria-labelledby="flareName">
+          <h2 id="flareName">Flare</h2>
+          <output id="flareScore" aria-labelledby="flareName">0</output>
+          <div class="actions">
+            <button id="flareMinus" aria-label="Subtract one point from Flare" disabled>-1</button>
+            <button id="flarePlus" aria-label="Add one point to Flare">+1</button>
+          </div>
+        </section>
+      </div>
+      <section class="panel stack" aria-label="Orientation">
+        <div class="line">
+          <h2 class="kicker">Orientation</h2>
+          <span id="readout"></span>
+        </div>
+        <div id="locks" role="group" aria-label="Orientation lock">
+          <button id="portrait" aria-pressed="false" disabled>Portrait</button>
+          <button id="landscape" aria-pressed="false" disabled>Landscape</button>
+          <button id="auto" aria-pressed="false" disabled>Auto</button>
+        </div>
+        <p class="hint" id="status" role="status">Checking orientation controls...</p>
+      </section>
+    </main>
+    <script>
+      (() => {
+        const $ = id => document.getElementById(id);
+        const teams = ["tide", "flare"];
+        let scores = [0, 0];
+        const history = [];
+
+        // A rotation only changes the layout. Undo even works across a reset.
+        function score() {
+          teams.forEach((team, i) => {
+            $(team + "Score").textContent = scores[i];
+            $(team + "Minus").disabled = scores[i] === 0;
+            $(team + "Plus").disabled = scores[i] === 999;
+          });
+          $("undo").disabled = history.length === 0;
+          $("reset").disabled = scores.every(n => n === 0);
+        }
+        function change(next) {
+          history.push(scores);
+          if (history.length > 100) history.shift();
+          scores = next;
+          score();
+        }
+        teams.forEach((team, i) => {
+          function point(delta) {
+            const next = scores.slice();
+            next[i] += delta;
+            if (next[i] >= 0 && next[i] <= 999) change(next);
+          }
+          $(team + "Minus").onclick = () => point(-1);
+          $(team + "Plus").onclick = () => point(1);
+        });
+        $("undo").onclick = () => {
+          if (history.length) scores = history.pop();
+          score();
+        };
+        $("reset").onclick = () => change([0, 0]);
+        score();
+
+        const api = window.HTMLtoApp;
+        const modes = ["portrait", "landscape", "auto"];
+        const interfaces = {
+          portrait: "Portrait", portraitUpsideDown: "Upside down",
+          landscapeLeft: "Landscape left", landscapeRight: "Landscape right", unknown: "Unknown"
+        };
+        const viewport = () => innerWidth > innerHeight ? "landscape" : "portrait";
+        const hasTools = ["lock", "unlock", "getState"].every(name => typeof api?.orientation?.[name] === "function");
+        let lock = null, layout = viewport(), direction = null;
+        let enabled = false, busy = false, changes = null;
+        $("browser-guide").hidden = !!api;
+
+        function render() {
+          $("teams").dataset.layout = layout;
+          $("readout").textContent = "Table " + layout + (direction ? " / Interface " + direction.toLowerCase() : "");
+          for (const mode of modes) {
+            $(mode).disabled = !enabled || busy || !!changes;
+            $(mode).setAttribute("aria-pressed", String(lock === mode));
+          }
+        }
+        function describe(message) {
+          $("status").textContent = message || (!enabled
+            ? "This window can't lock orientation. Scoring still works."
+            : "Try Auto and rotate. The table follows the window shape.");
+        }
+        function apply(state) {
+          if (state.orientation === "portrait" || state.orientation === "landscape") layout = state.orientation;
+          if (modes.includes(state.lock)) lock = state.lock;
+          if (state.interfaceOrientation) direction = interfaces[state.interfaceOrientation];
+          render();
+        }
+
+        // The startup preference is in the head. Only a button asks for a
+        // change. Read back the actual lock, not the Boolean command result.
+        async function readState() {
+          // A rotation can arrive while the read is in flight. Prefer the
+          // newer fields without losing the lock on orientation-only events.
+          changes = {};
+          try {
+            const state = await api.orientation.getState();
+            apply({ ...state, ...changes });
+          } finally {
+            changes = null;
+          }
+        }
+        async function choose(mode) {
+          if (!enabled || busy || changes) return;
+          busy = true;
+          render();
+          describe("Updating orientation...");
+          try {
+            if (mode === "auto") await api.orientation.unlock();
+            else await api.orientation.lock(mode);
+            await readState();
+            describe();
+          } catch (error) {
+            describe(error?.message || "Orientation could not be updated. Try again.");
+          } finally {
+            busy = false;
+            render();
+          }
+        }
+        for (const mode of modes) $(mode).onclick = () => choose(mode);
+
+        // Consume the event directly. Calling lock or getState here could
+        // trigger another device change, especially while resizing a window.
+        window.addEventListener("htmltoapp-devicechange", ({ detail }) => {
+          if (!detail) return;
+          if (typeof detail.capabilities?.orientationLock === "boolean") {
+            const allowed = hasTools && detail.capabilities.orientationLock;
+            if (allowed !== enabled) {
+              enabled = allowed;
+              describe();
+            }
+          }
+          const update = {};
+          if (detail.orientation) update.orientation = detail.orientation;
+          if (detail.orientationLock) update.lock = detail.orientationLock;
+          if (detail.interfaceOrientation) update.interfaceOrientation = detail.interfaceOrientation;
+          if (changes) Object.assign(changes, update);
+          apply(update);
+        });
+        window.addEventListener("resize", () => {
+          if (!enabled) apply({ orientation: viewport() });
+        });
+        async function ready() {
+          render();
+          const caps = await api?.device?.getCapabilities?.();
+          enabled = hasTools && !!caps?.orientationLock;
+          if (enabled) await readState();
+          render();
+          describe();
+        }
+        ready().catch(() => {
+          render();
+          describe("Could not read orientation. You can still keep score.");
+        });
+      })();
+    </script>
+  </body>
+</html>

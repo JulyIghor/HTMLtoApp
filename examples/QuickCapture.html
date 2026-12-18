@@ -3,12 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="htmltoapp:platforms" content="iphone, ipad">
+  <meta name="htmltoapp:platforms" content="iphone, ipad, android">
   <meta name="htmltoapp:guid" content="8a1ca3d9-2af0-4174-a60a-6f6b909e8ace">
-  <meta name="htmltoapp:version" content="1.0">
+  <meta name="htmltoapp:version" content="1.2">
   <meta name="htmltoapp:author" content="Ihor July">
   <meta name="htmltoapp:author-url" content="https://reverseeverything.com">
   <meta name="htmltoapp:share" content="text,url,image,file">
+  <meta name="htmltoapp:process-text" content="true">
   <meta name="htmltoapp:fullscreen" content="true">
   <meta name="htmltoapp:private" content="true">
   <meta name="format-detection" content="telephone=no">
@@ -128,17 +129,17 @@
 </head>
 <body>
   <header>
-    <small>Share Sheet and Shortcuts</small>
+    <small id="channels">Share Sheet and Shortcuts</small>
     <h1>Quick Capture</h1>
   </header>
   <main data-gallery-scroll>
-    <p id="browser-guide" hidden>Try a note here or open in <a href="https://htmltoapp.app/">HTML to App</a> on iPhone or iPad to receive shares and shortcuts.</p>
+    <p id="browser-guide" hidden>Try a note here or save this project in <a href="https://htmltoapp.app/">HTML to App</a> on iPhone, iPad or Android to receive shares.</p>
     <details class="panel" id="inbox" open>
       <summary>
         Share inbox
         <span class="tag" id="pending-count" aria-live="polite" hidden></span>
       </summary>
-      <p>Use a saved, unlocked copy, not a temporary preview. In Photos or Safari, tap Share, choose HTML to App, then choose Quick Capture.</p>
+      <p id="share-guide">Use a saved, unlocked copy, not a temporary preview. In Photos or Safari, tap Share, choose HTML to App, then choose Quick Capture.</p>
       <p id="inbox-status" role="status" hidden></p>
       <ul id="pending" aria-label="Pending shares" hidden></ul>
       <template id="share-row">
@@ -171,6 +172,10 @@
           <textarea id="note" rows="4" maxlength="70000" placeholder="What do you want to remember?"></textarea>
         </label>
         <ul id="attachments" aria-label="Received files" hidden></ul>
+        <div class="row" id="contact" hidden>
+          <button data-field="phone">Insert phone</button>
+          <button data-field="email">Insert email</button>
+        </div>
         <div class="row">
           <button id="keep" disabled>Save note</button>
           <button id="paste" hidden>Paste</button>
@@ -178,7 +183,7 @@
           <button id="clear" disabled>Clear</button>
         </div>
         <button id="respond" hidden>Return edited text</button>
-        <p>Notes keep text and file names on this device. Shortcut files stay in the player for this session only.</p>
+        <p>Notes keep text and file names on this device. <span id="shortcut-files">Shortcut files stay in the player for this session only.</span></p>
       </section>
       <section class="panel" aria-labelledby="saved-title">
         <div class="row">
@@ -191,13 +196,18 @@
       </section>
     </div>
     <details class="panel" id="guide">
-      <summary>Capture with Shortcuts</summary>
-      <ol>
+      <summary id="guide-title">Capture with Shortcuts</summary>
+      <ol id="shortcut-steps">
         <li>Save this project. In Shortcuts, create a shortcut and turn on Show in Share Sheet.</li>
         <li>Add Run Project, choose Quick Capture and expand its options. Set Action to a label like Read later.</li>
         <li>Assign Shortcut Input to URL for web pages, Text for excerpts, or Photos or Files for attachments. Match the shortcut's accepted input type.</li>
         <li>Share an item to the shortcut. Check the draft, then tap Save note to keep it.</li>
         <li>To edit text and send it back instead, choose Run Project for Result and add Show Result. Review the note, then tap Return edited text before saving. The app asks before sending it.</li>
+      </ol>
+      <ol id="selection-steps" hidden>
+        <li>Save this project. Select text in another app and choose HTML to App from the selection menu if offered.</li>
+        <li>Choose Quick Capture. Review the text, then save it as a note.</li>
+        <li>To replace an editable selection instead, tap Return edited text before saving. Review the replacement in the prompt.</li>
       </ol>
     </details>
   </main>
@@ -205,6 +215,7 @@
     (() => {
       const api = window.HTMLtoApp;
       const inbox = api?.inbox;
+      const android = !!api?.android;
       const byId = id => document.getElementById(id);
       const note = byId("note"), name = byId("name"), attachments = byId("attachments");
       const pending = byId("pending");
@@ -213,7 +224,15 @@
       let notes = [], files = [], waiting = null;
       // The one-use reply belongs to this draft, never to a saved note.
       let requestId = null;
+      let draftId = 0;
       byId("browser-guide").hidden = !!api;
+      if (android) {
+        byId("channels").textContent = "Share and selected text";
+        byId("share-guide").textContent = "Save this project. In another app, tap Share, choose HTML to App and save to Quick Capture. Open this project to read the share.";
+        byId("shortcut-files").hidden = byId("shortcut-steps").hidden = true;
+        byId("guide-title").textContent = "Capture selected text";
+        byId("selection-steps").hidden = false;
+      }
 
       // Store just strings. Never restore markup, provider URLs or executable links.
       function loadNotes() {
@@ -278,7 +297,7 @@
       }
 
       // A share has its own read-only preview. It never takes over a draft
-      // or borrows a Shortcut's one-use reply address.
+      // or borrows an action's one-use reply address.
       function previewShare(row, item, title, report) {
         const preview = row.querySelector(".review");
         const saveNote = row.querySelector(".import");
@@ -392,6 +411,7 @@
       }
 
       function show(draft, message) {
+        draftId++;
         requestId = draft?.requestId || null;
         byId("source").textContent = draft?.source || "Manual";
         name.value = draft?.name || "Idea";
@@ -424,20 +444,46 @@
       function next(message) {
         const draft = waiting;
         waiting = null;
-        show(draft, draft ? message + " New shortcut ready." : message);
+        show(draft, draft ? message + " New draft ready." : message);
       }
       name.oninput = note.oninput = update;
+      // Contacts and Paste both insert only into the draft that requested the text.
+      function insertion() {
+        const id = draftId, original = note.value;
+        const start = note.selectionStart, end = note.selectionEnd;
+        return text => {
+          if (draftId !== id || note.value !== original) return say("Draft changed. Try again.");
+          if (original.length - (end - start) + text.length > note.maxLength) {
+            return say("That text is too long for this note.");
+          }
+          note.setRangeText(text, start, end, "end");
+          update();
+          say("Inserted into the draft. Save note to keep it.");
+        };
+      }
+      if (api?.contacts?.pick) {
+        byId("contact").hidden = false;
+        const fields = byId("contact").querySelectorAll("button");
+        for (const button of fields) button.onclick = async () => {
+          const insert = insertion();
+          fields.forEach(item => { item.disabled = true; });
+          try {
+            const chosen = await api.contacts.pick({field: button.dataset.field});
+            if (chosen) insert(chosen.value);
+          } catch (error) {
+            say(error.message);
+          } finally {
+            fields.forEach(item => { item.disabled = false; });
+          }
+        };
+      }
       if (api?.clipboard) {
         byId("paste").hidden = byId("copy").hidden = false;
         byId("paste").onclick = async () => {
+          const insert = insertion();
           try {
             const text = await api.clipboard.readText();
-            if (text === null) return;
-            const length = note.value.length - (note.selectionEnd - note.selectionStart);
-            if (length + text.length > note.maxLength) return say("That text is too long for this note.");
-            note.setRangeText(text, note.selectionStart, note.selectionEnd, "end");
-            update();
-            say("Pasted into the note.");
+            if (text !== null) insert(text);
           } catch { say("Couldn't paste text."); }
         };
         byId("copy").onclick = async () => {
@@ -446,9 +492,11 @@
         };
       }
       byId("respond").onclick = async () => {
-        if (!requestId) return;
-        if (new TextEncoder().encode(note.value).length > 1024) {
-          return say("Shorten the result to 1024 UTF-8 bytes or less.");
+        if (!requestId || byId("respond").disabled) return;
+        // Process Text accepts 64 KiB. Shortcuts accepts 1 KiB.
+        const byteLimit = android ? 65536 : 1024;
+        if (new TextEncoder().encode(note.value).length > byteLimit) {
+          return say("Shorten the result to " + byteLimit + " UTF-8 bytes or less.");
         }
         const id = requestId;
         byId("respond").disabled = true;
@@ -456,7 +504,8 @@
           const sent = await api.actions.finish(id, note.value);
           if (id === requestId) say(sent ? "Result returned." : "Result not sent.");
         } catch {
-          if (id === requestId) say("Couldn't send the result. Run the shortcut again.");
+          if (id === requestId) say(android ? "Couldn't return the edit. Select the text again." :
+            "Couldn't send the result. Run the shortcut again.");
         } finally {
           if (id === requestId) requestId = null;
           byId("respond").disabled = false;
@@ -483,7 +532,7 @@
         refreshInbox();
       }
       if (typeof api?.actions?.take !== "function") {
-        if (api && !inbox) say("Save and run this project on a supported iPhone or iPad to receive shares and shortcuts. Manual notes work here.");
+        if (api && !inbox) say("Save and run this project to receive shares. Manual notes work here.");
         return;
       }
 
@@ -495,22 +544,22 @@
           if (!input) return;
           const items = input.fileCount ? api.consumeLaunchItems?.() || [] : [];
           const draft = {
-            source: "Shortcut", name: input.name,
-            requestId: input.requestId,
+            source: android ? "Selected text" : "Shortcut", name: input.name,
+            requestId: !input.readOnly && typeof api.actions.finish === "function" ? input.requestId : null,
             body: [input.text, input.url].filter(Boolean).join("\n"),
             files: items.length === input.fileCount ? items : []
           };
           requestId = null; // New requests supersede older reply addresses.
           if (note.value.trim() || files.length) {
             waiting = draft;
-            say("Another shortcut arrived. Save or clear this draft to see the latest one.");
+            say("Another draft arrived. Save or clear this draft to see the latest one.");
             update();
           } else {
             show(draft, draft.requestId ? "Review and return your text within two minutes." :
-              "Shortcut received. Review your draft before saving.");
+              "Review your draft before saving.");
           }
         } catch {
-          say("Couldn't read the shortcut. Keep this project open and try again.");
+          say("Couldn't read the incoming draft. Keep this project open and try again.");
         }
       }
       window.addEventListener("htmltoapp-action", receive);

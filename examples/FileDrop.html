@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en" data-theme="leaf">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="htmltoapp:platforms" content="iphone, ipad, macos, android">
+    <meta name="htmltoapp:guid" content="25067a1b-af31-4252-b3ae-fa2a43170e55">
+    <meta name="htmltoapp:version" content="1.1">
+    <meta name="htmltoapp:author" content="Ihor July">
+    <meta name="htmltoapp:author-url" content="https://reverseeverything.com">
+    <meta name="htmltoapp:fullscreen" content="true">
+    <title>File Drop</title>
+    <link rel="stylesheet" href="GalleryKit/spacing.css">
+    <link rel="stylesheet" href="GalleryKit/interaction.css">
+    <link rel="stylesheet" href="GalleryKit/lesson.css">
+    <style>
+      :root { -webkit-text-size-adjust: 100%; }
+      body, body * {
+        min-width: 0;
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+      }
+      main { align-content: start; overflow-wrap: anywhere; }
+      header { min-height: 44px; align-content: center; padding-inline-end: 56px; grid-column: 1 / -1; }
+      .file { display: flex; align-items: center; gap: var(--group-gap); }
+      .sheet {
+        flex: none;
+        display: grid;
+        place-items: end center;
+        width: 44px;
+        height: 54px;
+        padding-bottom: 8px;
+        font: 700 .83rem ui-monospace, monospace;
+        color: var(--panel);
+        background: linear-gradient(45deg, transparent 49%, var(--wash) 50%) top right / 15px 15px no-repeat, var(--accent);
+        clip-path: polygon(0 0, calc(100% - 15px) 0, 100% 15px, 100% 100%, 0 100%);
+        border-radius: 5px;
+      }
+      .file p, .hint, .status, #browser-guide { font-size: .93rem; }
+      pre {
+        margin: 0;
+        white-space: pre-wrap;
+        color: #d5f5e0;
+        background: #123631;
+        padding: var(--panel-inset);
+        border-radius: 10px;
+        font: clamp(.78rem, 3.7vw, .95rem)/1.6 ui-monospace, monospace;
+      }
+      pre strong { color: #ffd89a; }
+      .readout { display: grid; gap: 8px; padding: 12px; background: var(--wash); border-radius: 10px; }
+      .line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+      #bytes { font-variant-numeric: tabular-nums; font-weight: 600; }
+      progress { width: 100%; height: 12px; accent-color: var(--accent); }
+      progress::-webkit-progress-bar { background: var(--panel); border-radius: 8px; }
+      progress::-webkit-progress-value { background: var(--accent); border-radius: 8px; }
+      #status { color: var(--ink); }
+      .actions { display: grid; gap: var(--copy-gap); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      button { min-height: 44px; padding-inline: 6px; }
+      @media (min-width: 42rem), (min-width: 33rem) and (max-height: 28rem) {
+        main { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
+      @media (max-height: 48rem) {
+        main { --group-gap: 8px; --section-gap: 8px; padding-block: 8px; }
+        h1 { font-size: 1.55rem; }
+        pre { line-height: 1.35; font-size: .8rem; padding: 10px; }
+      }
+      @media (max-height: 38rem) {
+        main { --panel-inset: 10px; }
+        .readout { padding: 8px; }
+        .hint, #browser-guide, .status { font-size: .85rem; }
+        #more { display: none; }
+        button { font-size: .9rem; padding-inline: 4px; }
+      }
+      @media (max-height: 27rem) {
+        header { min-height: 36px; }
+        .sheet { width: 36px; height: 44px; }
+        #heading { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main data-gallery-scroll>
+      <header>
+        <h1>File Drop</h1>
+        <p id="browser-guide" hidden>Save in <a href="https://htmltoapp.app/">HTML to App</a> for live downloads.</p>
+      </header>
+      <section class="panel stack" aria-labelledby="sample">
+        <div class="file">
+          <span class="sheet" aria-hidden="true">CSV</span>
+          <div>
+            <h2 id="sample">sample.txt</h2>
+            <p class="hint">CSV Cleaner / 107 bytes</p>
+          </div>
+        </div>
+        <pre aria-label="Local CSV preview"><strong>item_id,name,bin</strong>
+00123, Postcards ,A<span id="more">
+00123,Postcards,A
+00407,"Paper, cream",B
+,,
+00821,"Folded
+notecard",C</span></pre>
+        <p class="hint">GitHub serves this CSV as plain text, so the saved copy uses .txt.</p>
+      </section>
+      <section class="panel stack" aria-labelledby="heading">
+        <h2 id="heading">Transfer</h2>
+        <div class="readout">
+          <div class="line">
+            <span class="kicker" id="mode">Ready</span>
+            <span id="bytes">0 bytes</span>
+          </div>
+          <progress id="progress" aria-label="Bytes received" value="0" max="107"></progress>
+          <p class="status" id="status" role="status">Checking download support...</p>
+        </div>
+        <div id="start" class="actions">
+          <button id="download" class="primary" disabled>Download CSV</button>
+          <button id="practice">Practice</button>
+        </div>
+        <div id="controls" class="actions" hidden>
+          <button id="pause" class="primary" disabled>Pause</button>
+          <button id="cancel" disabled>Cancel</button>
+        </div>
+        <p id="source" class="hint" hidden>Approve the request to raw.githubusercontent.com. Stay here until you save or cancel.</p>
+      </section>
+    </main>
+    <script>
+      (() => {
+        const $ = id => document.getElementById(id);
+        const api = window.HTMLtoApp;
+        // Pin the first-party CSV Cleaner sample to the exact revision above.
+        const url = "https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/df9a1e6b2b8d9af3110d4a4ecba94d064c4249fa/examples/CSVCleaner/sample.csv";
+        const size = 107;
+        let active = null;
+        let supported = false;
+
+        function status(text) {
+          if ($("status").textContent !== text) $("status").textContent = text;
+        }
+        function controls() {
+          $("start").hidden = !!active;
+          $("controls").hidden = !active;
+          $("download").disabled = !supported || !!active;
+          $("practice").disabled = !!active;
+          $("pause").textContent = active?.paused ? "Resume" : "Pause";
+          $("pause").disabled = !active || active.busy || active.cancelling || active.complete;
+          $("cancel").disabled = !active || active.cancelling;
+        }
+        function update(job, { received, total, paused }) {
+          if (active !== job || job.cancelling) return;
+          job.received = received;
+          job.paused = paused;
+          const known = Number.isFinite(total) && total > 0;
+          job.complete = known && received >= total;
+          $("bytes").textContent = received + (known ? " / " + total : "") + " bytes";
+          // No Content-Length means no percentage. WebKit shows an indeterminate bar.
+          if (known) {
+            $("progress").max = total;
+            $("progress").value = received;
+          } else {
+            $("progress").removeAttribute("value");
+          }
+          if (job.complete && !job.practice) status("All bytes received. Waiting for the save decision.");
+          else if (paused) status("Paused");
+          else if (job.practice) status("Simulating a download...");
+          else status(known || received ? "Receiving data..." : "Waiting for approval and data...");
+          controls();
+        }
+        function finish(job, message) {
+          if (active !== job) return;
+          clearInterval(job.timer);
+          active = null;
+          if (!$("progress").hasAttribute("value")) $("progress").value = 0;
+          status(message);
+          controls();
+        }
+        function begin(practice) {
+          const job = { practice, received: 0, paused: false, busy: false, cancelling: false };
+          active = job;
+          $("mode").textContent = practice ? "Practice" : "HTTPS";
+          update(job, { received: 0, total: practice ? size : null, paused: false });
+          return job;
+        }
+        $("practice").onclick = () => {
+          if (active) return;
+          const job = begin(true);
+          job.timer = setInterval(() => {
+            if (job.paused || active !== job) return;
+            const received = Math.min(job.received + 2, size);
+            update(job, { received, total: size, paused: false });
+            if (job.complete) finish(job, "Practice complete. No file was saved.");
+          }, 180);
+        };
+
+        // Start inside the click. The bridge returns the controls immediately,
+        // but only done can distinguish saving from cancelling the picker.
+        $("download").onclick = async () => {
+          if (!supported || active) return;
+          const job = begin(false);
+          try {
+            const transfer = api.http.download(url, {
+              filename: "sample.txt",
+              onProgress: progress => update(job, progress)
+            });
+            job.transfer = transfer;
+            const saved = await transfer.done;
+            if (active !== job) return;
+            if (saved) {
+              // This small sample may finish between progress callbacks.
+              $("progress").max = $("progress").value = size;
+              $("bytes").textContent = size + " / " + size + " bytes";
+            }
+            finish(job, saved ? "File saved." : "Cancelled. No file was saved.");
+          } catch (error) {
+            finish(job, error?.name === "AbortError" ? "Cancelled. No file was saved."
+              : error?.message || "Download failed. Try again.");
+          }
+        };
+
+        $("pause").onclick = async () => {
+          const job = active;
+          if (!job || job.busy || job.cancelling || job.complete) return;
+          const pause = !job.paused;
+          job.busy = true;
+          controls();
+          try {
+            if (!job.practice) {
+              const changed = pause ? await job.transfer.pause() : await job.transfer.resume();
+              if (changed === false) throw Error("The transfer is not ready for this action.");
+            }
+            if (active !== job || job.cancelling || job.complete) return;
+            job.paused = pause;
+            status(pause ? "Paused" : job.practice ? "Simulating a download..." : "Receiving data...");
+          } catch (error) {
+            if (active === job && !job.cancelling) status(error?.message || "Try again.");
+          } finally {
+            job.busy = false;
+            if (active === job) controls();
+          }
+        };
+        async function cancel() {
+          const job = active;
+          if (!job || job.cancelling) return;
+          if (job.practice) return finish(job, "Practice cancelled.");
+          job.cancelling = true;
+          controls();
+          status("Cancelling...");
+          try {
+            await job.transfer.cancel();
+          } catch (error) {
+            if (active !== job) return;
+            job.cancelling = false;
+            controls();
+            status(error?.message || "Could not cancel. Try again.");
+          }
+        }
+        $("cancel").onclick = cancel;
+        window.addEventListener("htmltoapp-suspend", cancel);
+        window.addEventListener("pagehide", cancel);
+
+        async function ready() {
+          $("browser-guide").hidden = !!api;
+          const caps = await api?.device?.getCapabilities?.();
+          supported = !!caps?.httpDownload && typeof api.http?.download === "function";
+          $("source").hidden = !supported;
+          controls();
+          if (!active) status(supported || !api ? "Practice runs offline and saves nothing."
+            : "Live downloads need a supported project. Try Practice offline.");
+        }
+        ready().catch(() => {
+          if (!active) status("Download unavailable. Try Practice.");
+        });
+      })();
+    </script>
+  </body>
+</html>

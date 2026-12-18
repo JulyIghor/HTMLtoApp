@@ -3,9 +3,9 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="htmltoapp:platforms" content="iphone, ipad" />
+    <meta name="htmltoapp:platforms" content="iphone, ipad, android" />
     <meta name="htmltoapp:guid" content="ac38b3d2-122f-45cc-aabb-493c213cfb90" />
-    <meta name="htmltoapp:version" content="1.0" />
+    <meta name="htmltoapp:version" content="1.1" />
     <meta name="htmltoapp:author" content="Ihor July">
     <meta name="htmltoapp:author-url" content="https://reverseeverything.com">
     <meta name="htmltoapp:fullscreen" content="true" />
@@ -14,6 +14,8 @@
     <link rel="stylesheet" href="GalleryKit/lesson.css" />
     <link rel="stylesheet" href="GalleryKit/interaction.css" />
     <style>
+      body :is(h1, p, output) { -webkit-user-select: none; user-select: none; }
+
       button {
         min-height: 44px;
       }
@@ -46,7 +48,7 @@
         <p id="browser" hidden>
           Open this project in
           <a href="https://htmltoapp.app">HTML to App</a>
-          on iPhone or iPad to use device features.
+          on iPhone, iPad or Android to read motion sensors.
         </p>
       </section>
     </main>
@@ -66,7 +68,7 @@
         ) {
           say(
             inHost
-              ? "Motion readings need a supported iPhone or iPad."
+              ? "Motion readings need a player with motion sensor support."
               : "Native device features are not available in this browser."
           );
           return;
@@ -88,7 +90,7 @@
           say(
             available
               ? "Choose a sensor and tap Start."
-              : "No motion sensor is available. Try this lesson on a physical iPhone or iPad."
+              : "No motion sensor is available. Try a device with an accelerometer or gyroscope."
           );
         }
         // Rotation is in radians per second. Acceleration includes gravity and is measured in g.
@@ -111,20 +113,25 @@
           say(detail.message);
         });
         start.onclick = async () => {
+          if (start.disabled) return;
+          sensor.disabled = start.disabled = true;
           try {
             await api.motion.start(sensor.value, 12);
-            sensor.disabled = true;
-            start.disabled = true;
             stop.disabled = false;
             say("Move the device to change the readings.");
           } catch (error) {
+            stopped();
             say(error.message || String(error));
           }
         };
         stop.onclick = async () => {
-          await api.motion.stop();
-          stopped();
-          say("Sensor stopped.");
+          try {
+            await api.motion.stop();
+            stopped();
+            say("Sensor stopped.");
+          } catch (error) {
+            say(error.message || String(error));
+          }
         };
         document.addEventListener("visibilitychange", () => {
           if (document.hidden && !stop.disabled) {

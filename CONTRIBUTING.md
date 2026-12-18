@@ -1,8 +1,8 @@
 # Maintaining the gallery
 
-The public gallery covers the 55 examples from HTML to App 1.6.0. The publication lists in `scripts/gallery.py` include 40 Mac examples in `MAC_GALLERY` and 15 mobile exclusives in `MOBILE_LESSONS`. The 21 examples shared by both galleries have one public source and one download each. Keep native app code, internal demos, personal files and build artifacts out of this repository.
+The public gallery contains 63 projects. The lists in `scripts/gallery.py` cover 49 Mac projects, 12 additional mobile lessons and two Android exclusives. Of the 46 Android projects, 44 share the same files and GUID with an Apple project. The Android player also offers previews of some Apple projects. Only add Android support when the source declares it. Keep native app code, internal demos, personal files and build artifacts out of this repository.
 
-Each entry page needs exactly one `htmltoapp:guid` and one `htmltoapp:version` meta tag in its HTML head. Give a new example a unique lowercase UUID with hyphens and start at version `1.0`. For updates, increment that example's version and keep its GUID. The verifier checks identities across both galleries, including during a single-example refresh. It rejects changes to an existing public GUID. Publish the template, not a separately saved editable copy.
+Each entry page needs exactly one `htmltoapp:guid`, `htmltoapp:version`, `htmltoapp:platforms`, `htmltoapp:author` and `htmltoapp:author-url` tag in its HTML head. Give a new example a unique lowercase UUID with hyphens and start at version `1.0`. For updates, increment that example's version and keep its GUID. The verifier checks identities across all galleries, including during a single-example refresh. It rejects changes to an existing public GUID. Publish the template, not a separately saved editable copy.
 
 If a lesson also works on Android, add `android` alongside its supported Apple devices, include a short exercise in `ANDROID_TIPS` and link the same download in the Android section of the main README. The generator uses the Apple declarations for grouping and marks Android support separately. Check the project in both players and keep optional controls behind capability checks.
 
@@ -13,14 +13,17 @@ python3 scripts/gallery.py
 python3 scripts/test_gallery.py
 ```
 
-For a full refresh, use Mac and iOS products built from the 1.6.0 examples with the identity tags above. The mobile input is the assembled app's `Examples` directory, where the build has already collected shared styles and scripts. Replace the second path below with that directory. Do not use the raw mobile lessons directory on its own.
+For a full refresh, use the Mac gallery, the assembled iOS product's `Examples` directory and the Android gallery assets from the same release. The raw mobile lessons directory is missing shared styles and scripts.
 
 ```sh
-python3 scripts/gallery.py --upstream "/Applications/HTML to App.app/Contents/Resources/Examples" --mobile-upstream "/path/to/iOS/HTML to App.app/Examples" --write
-python3 scripts/gallery.py --upstream "/Applications/HTML to App.app/Contents/Resources/Examples" --mobile-upstream "/path/to/iOS/HTML to App.app/Examples"
+mac="/Applications/HTML to App.app/Contents/Resources/Examples"
+mobile="/path/to/iOS/HTML to App.app/Examples"
+android="/path/to/Android/app/src/main/assets/gallery"
+python3 scripts/gallery.py --upstream "$mac" --mobile-upstream "$mobile" --android-upstream "$android" --write
+python3 scripts/gallery.py --upstream "$mac" --mobile-upstream "$mobile" --android-upstream "$android"
 ```
 
-The second command is read-only. It compares entry pages, icons and declared resources against the releases, checks the downloads, and confirms that shared files agree byte for byte across both products. The iOS build adds `mobileTopics` to the shared catalog entries' `topics`. The verifier accounts for that difference. The index groups projects by the `htmltoapp:platforms` declaration in the HTML head.
+The second command compares the entry pages, icons, companions and resources across the native products. The iOS build omits Mac Dock and window topics and adds `mobileTopics`. Shared Android downloads use the same project files with a platform-specific lesson. For Android exclusives, keep the catalog entry in `ANDROID_ONLY` aligned with the native gallery.
 
 Keep companion scripts and widget artwork in the example's source folder. The generator installs the declared `widgetFiles`, `watch.js`, `control.js` and `share.js` beside `index.html` in the download. Other resources retain their relative paths. Unlisted resources are not copied. Unexpected files are reported, not deleted.
 
@@ -32,7 +35,7 @@ python3 scripts/gallery.py --upstream /path/to/Examples --example AquariumLaunch
 python3 scripts/gallery.py --mobile-upstream "/path/to/iOS/HTML to App.app/Examples" --example MarbleMaze --write
 ```
 
-Aquarium Launchpad keeps its original download URL. You may copy the tested gallery package to `packages/AquariumLaunchpad.htmltoapp` before refreshing. The verifier keeps that exact archive only if its complete file list and contents match the source, including the project README, artwork and license.
+Aquarium Launchpad keeps its original download URL and the MIT license in its resource folder. The verifier preserves an existing ZIP only when all members match, including the lesson for both Mac and Android.
 
 For a new repository-only single-file example, place its HTML in `examples/`, list it in `SINGLE_FILE_EXTRAS` and run `python3 scripts/gallery.py --write`. Its download contains only the unchanged source as `index.html`.
 

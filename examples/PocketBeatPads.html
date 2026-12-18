@@ -3,9 +3,9 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="htmltoapp:platforms" content="iphone, ipad, android">
+    <meta name="htmltoapp:platforms" content="iphone, ipad, macos, android">
     <meta name="htmltoapp:guid" content="7e4ae2e5-916d-4812-ab0c-4666c7094374">
-    <meta name="htmltoapp:version" content="1.0.1">
+    <meta name="htmltoapp:version" content="1.2">
     <meta name="htmltoapp:author" content="Ihor July">
     <meta name="htmltoapp:author-url" content="https://reverseeverything.com">
     <meta name="htmltoapp:fullscreen" content="true">
@@ -64,6 +64,79 @@
         background: var(--accent);
       }
 
+      .play-controls {
+        container-type: inline-size;
+      }
+
+      #transport {
+        display: grid;
+        grid-template-columns: 1.3fr 1fr 1fr;
+        gap: var(--copy-gap);
+      }
+
+      #transport > * {
+        min-width: 0;
+        padding: .25rem;
+        line-height: 1.15;
+      }
+
+      @container (min-width: 44rem) {
+        #transport {
+          grid-template-columns: 1.5fr repeat(5, 1fr);
+        }
+      }
+
+      @container (max-width: 21rem) {
+        #transport > *, #status {
+          font-size: .875rem;
+          line-height: 1.2;
+        }
+      }
+
+      /* Keep the pads and both control rows in view in a short player. */
+      @media (max-height: 30rem) {
+        .play-panel {
+          padding: var(--copy-gap);
+        }
+      }
+
+      @media (min-width: 36rem) and (max-height: 24rem) {
+        .play-surface main {
+          grid-template: auto minmax(0, 1fr) / repeat(2, minmax(0, 1fr));
+        }
+
+        header {
+          align-self: center;
+        }
+
+        .play-panel {
+          grid-column: 1 / -1;
+          grid-row: 2;
+        }
+
+        .play-notes {
+          grid-column: 2;
+          grid-row: 1;
+        }
+
+        .play-notes > div {
+          top: calc(100% + 4px);
+          bottom: auto;
+        }
+      }
+
+      #midi-files {
+        width: 24rem;
+        max-height: 90dvh;
+        overflow: auto;
+        overscroll-behavior: contain;
+      }
+
+      body :is(h1, h2, p, code) {
+        -webkit-user-select: none;
+        user-select: none;
+      }
+
     </style>
     <script type="module" src="PocketBeatPads/app.js"></script>
   </head>
@@ -72,36 +145,52 @@
       <header>
         <p class="kicker">Pocket instruments / 01</p>
         <h1>Pocket Beat Pads</h1>
-        <p>Play with both hands, record four bars, then drum over your loop. All sounds are made on the device.</p>
-        <p id="browser-guide" hidden>Open this project in <a href="https://htmltoapp.app/">HTML to App</a>
-          for the mobile player.</p>
+        <p>Play the pads or press 1 through 4. Record four bars, add layers or take your loop to a music app as a MIDI file.</p>
+        <p id="browser-guide">Open this project in <a href="https://htmltoapp.app/">HTML to App</a> on Mac, iPhone, iPad or Android.</p>
+        <script>document.getElementById("browser-guide").hidden = !!window.HTMLtoApp;</script>
       </header>
       <section class="panel stack play-panel" aria-label="Drum machine">
         <div id="pads" aria-label="Drum pads"></div>
         <div class="play-controls">
           <div id="bars" aria-label="Four-bar timeline"></div>
-          <div class="bar">
+          <div id="transport">
             <button id="record" class="primary">Record four bars</button>
-            <button id="play" disabled>Play loop</button><button id="stop" disabled>Stop</button>
+            <button id="play" disabled>Play loop</button>
+            <button id="stop" disabled>Stop</button>
+            <select id="tempo" aria-label="Tempo in beats per minute">
+              <option value="75">75 BPM</option>
+              <option value="100" selected>100 BPM</option>
+              <option value="125">125 BPM</option>
+            </select>
+            <button id="midi" aria-haspopup="dialog">MIDI files</button>
             <button id="clear" disabled>Clear loop</button>
-            <label>Tempo <select id="tempo">
-                <option>75</option>
-                <option selected>100</option>
-                <option>125</option>
-              </select> BPM</label>
           </div>
-          <p id="status" class="status" role="status">Tap a pad to hear it. No microphone is used.</p>
+          <p id="status" class="status" role="status">Try a pad or press 1 through 4. No microphone is used.</p>
         </div>
       </section>
       <details class="panel play-notes">
         <summary>Build your own drum kit</summary>
         <div>
-          <p>Keyboard players can use 1 through 4.</p>
+          <p>All sounds are made on the device. Press 1 for Kick, 2 for Snare, 3 for Hi-hat or 4 for Tom.</p>
           <p>Each pad has a color, waveform, pitch and decay in <code>PocketBeatPads/kit.js</code>. Change one setting
             and listen again.</p>
         </div>
       </details>
     </main>
+    <dialog class="panel" id="midi-files" aria-labelledby="midi-title">
+      <form method="dialog" class="stack">
+        <h2 id="midi-title">MIDI files</h2>
+        <p id="midi-summary"></p>
+        <button id="midi-export" class="primary" type="button" disabled>Export .mid</button>
+        <p>Import a MIDI file up to 256 KiB. The loop uses the starting tempo and the first four bars of 4/4.
+          Channel 10 kicks, snares, hats and toms snap to sixteenth notes.</p>
+        <input id="midi-input" type="file" aria-label="MIDI file" accept=".mid,.midi,audio/midi,audio/x-midi" hidden>
+        <button id="midi-choose" type="button" aria-controls="midi-input">Choose MIDI file</button>
+        <p id="midi-result" class="status" role="status" hidden></p>
+        <button id="midi-apply" type="button" class="primary" hidden>Use loop</button>
+        <button value="cancel">Close</button>
+      </form>
+    </dialog>
     <dialog id="confirm-clear" aria-labelledby="clear-title">
       <form method="dialog">
         <h2 id="clear-title">Clear the recorded loop?</h2>

@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en" data-theme="ink">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="htmltoapp:platforms" content="macos, iphone, ipad">
+    <meta name="htmltoapp:guid" content="745f4cca-c100-45eb-a81f-b397bd06c292">
+    <meta name="htmltoapp:version" content="1.0">
+    <meta name="htmltoapp:author" content="Ihor July">
+    <meta name="htmltoapp:author-url" content="https://reverseeverything.com">
+    <meta name="htmltoapp:fullscreen" content="true">
+    <title>Slide Remote</title>
+    <link rel="stylesheet" href="GalleryKit/spacing.css">
+    <link rel="stylesheet" href="GalleryKit/interaction.css">
+    <link rel="stylesheet" href="GalleryKit/lesson.css">
+    <style>
+      :root { -webkit-text-size-adjust: 100%; }
+      body, body * {
+        min-width: 0;
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+      }
+      main { max-width: 66rem; align-content: start; overflow-wrap: anywhere; }
+      header { grid-column: 1 / -1; padding-inline-end: 56px; min-height: 44px; align-content: center; }
+      button { min-height: 44px; }
+      .actions { display: grid; gap: var(--copy-gap); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #host[hidden] + #join { grid-column: 1 / -1; }
+      .line { display: flex; gap: var(--copy-gap); align-items: center; justify-content: space-between; }
+      #count { font: 650 .9rem ui-monospace, monospace; color: var(--accent); }
+      #view {
+        --sky: #587ac3; --haze: #f5a695; --light: #ffe4a3;
+        --peaks: #856692; --rock: #514981; --pine: #1a2d56; --water: #5275ae;
+        width: 100%; height: clamp(8rem, min(44vw, 42vh), 22rem);
+        display: block; border-radius: 9px; background: var(--sky);
+      }
+      #view[data-time="noon"] {
+        --sky: #087dcc; --haze: #7fd9f5; --light: #fffcca;
+        --peaks: #5297b5; --rock: #226384; --pine: #063e4a; --water: #16a9b9;
+      }
+      #view[data-time="dusk"] {
+        --sky: #594396; --haze: #f36e68; --light: #ffcb66;
+        --peaks: #993d66; --rock: #582f5f; --pine: #221c42; --water: #a54470;
+      }
+      #view[data-time="night"] {
+        --sky: #0b1139; --haze: #294390; --light: #a0dde8;
+        --peaks: #283377; --rock: #1e2256; --pine: #0a1233; --water: #152954;
+      }
+      #stars, #moon { display: none; }
+      #view[data-time="night"] :is(#stars, #moon) { display: block; }
+      #view[data-time="night"] :is(#birds, #sun) { display: none; }
+      #caption { display: grid; gap: 4px; }
+      #hint, #status, #browser-guide, #caption p { font-size: .94rem; }
+      #status { color: var(--ink); padding: 12px; background: var(--wash); border-radius: 9px; }
+      #room { font-family: ui-monospace, monospace; font-weight: 600; }
+      #connection { align-content: start; }
+      @media (min-width: 45rem), (min-width: 32rem) and (max-height: 30rem) {
+        main { grid-template-columns: minmax(0, 1.65fr) minmax(16rem, 1fr); }
+        #view { height: clamp(8rem, min(32vw, 44vh), 22rem); }
+      }
+      @media (min-width: 45rem) and (min-height: 31rem) {
+        #connection .actions { grid-template-columns: 1fr; }
+      }
+      @media (max-height: 44rem) {
+        main { --section-gap: 8px; --group-gap: 8px; padding-block: 8px; }
+        h1 { font-size: 1.55rem; }
+        #view { height: clamp(6rem, 24vh, 12rem); }
+        #caption p, #hint, #status, #browser-guide { font-size: .88rem; }
+      }
+      @media (max-height: 38rem) {
+        main { --panel-inset: 10px; }
+        button { font-size: .89rem; padding-inline: 4px; }
+        #view { height: min(22vh, 32vw); }
+        header { min-height: 36px; }
+        #status { padding: 8px; }
+      }
+      @media (max-width: 32rem) and (max-height: 38rem) {
+        #view { height: clamp(5rem, 100dvh - 28rem, 32vw); }
+      }
+    </style>
+  </head>
+  <body>
+    <main data-gallery-scroll>
+      <header>
+        <h1>Slide Remote</h1>
+        <p id="browser-guide" hidden>Save in <a href="https://htmltoapp.app/">HTML to App</a> on both devices to pair them.</p>
+      </header>
+      <section class="panel stack" aria-label="A day at the lake">
+        <div class="line">
+          <span class="kicker">A day at the lake</span>
+          <span id="count"></span>
+        </div>
+        <!-- Both copies draw the same scene. No images travel over Nearby. -->
+        <svg id="view" viewBox="0 0 600 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="sky" x2="0" y2="1">
+              <stop stop-color="var(--sky)"/>
+              <stop offset=".68" stop-color="var(--haze)"/>
+              <stop offset="1" stop-color="var(--light)"/>
+            </linearGradient>
+            <linearGradient id="lake" x2="0" y2="1">
+              <stop stop-color="var(--haze)"/>
+              <stop offset=".64" stop-color="var(--water)"/>
+              <stop offset="1" stop-color="var(--rock)"/>
+            </linearGradient>
+            <path id="fir" d="M0 0l-8 18 4-1-9 15 6-2-10 18h14v9h6v-9h14L7 30l6 2-9-15 4 1Z"/>
+            <pattern id="specks" width="113" height="89" patternUnits="userSpaceOnUse">
+              <circle cx="21" cy="61" r="1.2"/><circle cx="91" cy="13" r="1.6"/>
+              <circle cx="69" cy="73" r=".9"/><circle cx="34" cy="34" r="1.1"/>
+            </pattern>
+          </defs>
+          <rect width="600" height="206" fill="url(#sky)"/>
+          <g id="stars" fill="#fff">
+            <rect width="600" height="174" fill="url(#specks)"/>
+            <path d="M176 78l2 9 8 2-8 2-2 9-2-9-8-2 8-2Z"/>
+          </g>
+          <g id="sun" fill="#fff9ca">
+            <circle r="67" opacity=".09"/><circle r="48" opacity=".16"/><circle r="31"/>
+          </g>
+          <path id="moon" d="M354 68a31 31 0 1 0 30 43 36 36 0 0 1-30-43Z" fill="#fff9dc"/>
+          <path d="M0 166 117 87l71 63 58 32 60-28 28 12 100-74 166 73v46H0Z" fill="var(--peaks)"/>
+          <path d="m75 115 42-28 47 42-32-17 5 13-22-21-10 17-2-14Zm322 4 37-27 61 27-52-12 8 11-24-13Z"
+                fill="var(--light)" opacity=".8"/>
+          <path d="m0 116 70 35 45-13 129 65h93l87-53 47 11 69-63 60 18v98H0Z" fill="var(--rock)"/>
+          <rect y="204" width="600" height="136" fill="url(#lake)"/>
+          <path id="glint" fill="none" stroke="var(--light)" stroke-width="4" stroke-linecap="round" opacity=".8"
+                d="M-18 208h44m-56 6h36m8 0h29m-68 8h50m-44 9h40m-6 10h27m-86 0h40m-31 16h56m-23 20h41m-92 14h31"/>
+          <path fill="none" stroke="var(--light)" opacity=".5" stroke-width="2"
+                d="M39 229h91m-25 11h47m236-14h82m-114 22h67M86 269h80m-23 26h95m143-12h48"/>
+          <g fill="var(--pine)">
+            <path d="M0 139q67 46 109 49t91 23H0Zm600 5q-57 31-80 36t-117 25h197Z"/>
+            <path d="M0 237q63 31 103 37t95 37l105 29H0Zm600-3q-28 22-92 27l-111 27 39 7-109 45h273Z"/>
+            <use href="#fir" transform="translate(28 96) scale(1.7)"/>
+            <use href="#fir" transform="translate(65 131)"/>
+            <use href="#fir" transform="translate(97 156) scale(.7)"/>
+            <use href="#fir" transform="translate(522 151) scale(.7)"/>
+            <use href="#fir" transform="translate(479 165) scale(.55)"/>
+            <use href="#fir" transform="translate(574 82) scale(1.6)"/>
+            <use href="#fir" transform="translate(79 188) scale(1.75)"/>
+            <use href="#fir" transform="translate(130 235) scale(1.1)"/>
+            <use href="#fir" transform="translate(552 138) scale(2.5)"/>
+            <use href="#fir" transform="translate(496 200) scale(1.4)"/>
+          </g>
+          <path id="birds" d="M200 90q10-3 18 6 6-12 18-12m-8 25q7-2 13 4 5-9 12-9"
+                fill="none" stroke="var(--pine)" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <div id="caption" aria-live="polite" aria-atomic="true">
+          <h2 id="title"></h2>
+          <p id="note" class="hint"></p>
+        </div>
+        <div class="actions">
+          <button id="previous">Previous</button>
+          <button id="next" class="primary">Next</button>
+        </div>
+      </section>
+      <section class="panel stack" id="connection" aria-labelledby="role">
+        <h2 id="role">Nearby</h2>
+        <p id="hint" class="hint">Start the remote on iPhone or iPad. Join its room on the other device.</p>
+        <div class="actions" id="actions">
+          <button id="host" class="primary" disabled>Start remote</button>
+          <button id="join" disabled>Join as screen</button>
+        </div>
+        <div id="status" role="status" aria-atomic="true">
+          <bdi id="room"></bdi>
+          <p id="message">Checking Nearby...</p>
+        </div>
+        <button id="leave" hidden>Leave room</button>
+      </section>
+    </main>
+    <script>
+      (() => {
+        const $ = id => document.getElementById(id);
+        const api = window.HTMLtoApp;
+        const nearby = api?.nearby;
+        const slides = [
+          { time: "dawn", x: 226, y: 156, title: "First light", note: "Look for warm light on the peaks while the shore is still in shadow." },
+          { time: "noon", x: 307, y: 79, title: "High noon", note: "Compare the blues. The lake picks up the color of the sky above it." },
+          { time: "dusk", x: 361, y: 148, title: "Golden hour", note: "Follow the trail of light across the water back to the setting sun." },
+          { time: "night", x: 355, y: 98, title: "Moonrise", note: "Notice how little color it takes to separate the mountain silhouettes." }
+        ];
+        let index = 0;
+        let link = null;
+        function showSlide(n) {
+          index = n;
+          const slide = slides[n];
+          $("view").dataset.time = slide.time;
+          $("sun").setAttribute("transform", "translate(" + slide.x + " " + slide.y + ")");
+          $("glint").setAttribute("transform", "translate(" + slide.x + " 0)");
+          $("title").textContent = slide.title;
+          $("note").textContent = slide.note;
+          $("count").textContent = (n + 1) + " / " + slides.length;
+          $("previous").disabled = n === 0;
+          $("next").disabled = n === slides.length - 1;
+        }
+        function step(delta) {
+          const next = index + delta;
+          if (!slides[next]) return;
+          showSlide(next);
+          if (link?.paired) sendSlide(link);
+        }
+        $("previous").onclick = () => step(-1);
+        $("next").onclick = () => step(1);
+        window.addEventListener("keydown", event => {
+          if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+          if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+          event.preventDefault();
+          if (!event.repeat) step(event.key === "ArrowLeft" ? -1 : 1);
+        });
+        showSlide(0);
+
+        const instructions = $("hint").textContent;
+        const approval = "Pair only if both prompts show the same code.";
+        const canHost = typeof nearby?.host === "function";
+        let available = false;
+        function controls(message) {
+          $("role").textContent = !link ? "Nearby" : link.host ? "Remote" : "Screen";
+          $("room").textContent = link?.room || "";
+          $("message").textContent = message;
+          $("hint").textContent = link?.paired
+            ? "Turn a page here or on the other device. Only the slide number travels between them."
+            : link ? approval : instructions;
+          $("actions").hidden = !!link || !available;
+          $("host").hidden = !canHost;
+          $("host").disabled = !available || !canHost || !!link;
+          $("join").disabled = !available || !!link;
+          $("join").classList.toggle("primary", !canHost);
+          $("leave").hidden = !link?.session;
+        }
+        async function disconnect(session) {
+          try { await nearby.disconnect(session); } catch { /* Already closed. */ }
+        }
+        function leave(message, close = true) {
+          if (!link) return;
+          const old = link;
+          link = null;
+          clearTimeout(old.timer);
+          if (close && old.session) disconnect(old.session);
+          controls(message);
+        }
+
+        // The remote owns the deck. A screen can request a page, but never
+        // echoes a slide report. Match whole commands, not arbitrary text.
+        const reports = slides.map((_, i) => "slide " + (i + 1));
+        const requests = slides.map((_, i) => "show " + (i + 1));
+        function sendSlide(current) {
+          current.outgoing = (current.host ? reports : requests)[index];
+          if (!current.sending) flush(current);
+        }
+        // Nearby accepts one send at a time. During rapid taps the newest
+        // absolute page replaces earlier unsent ones, even across a reversal.
+        async function flush(current) {
+          if (link !== current || !current.outgoing) return;
+          current.sending = true;
+          const text = current.outgoing;
+          current.outgoing = null;
+          try {
+            await nearby.send(current.session, text);
+            if (link !== current) return;
+            current.timer = setTimeout(() => {
+              current.sending = false;
+              flush(current);
+            }, 100);
+          } catch {
+            if (link === current) leave("Could not send the slide. Pair again to reconnect.");
+          }
+        }
+
+        function receive(type, detail) {
+          const current = link;
+          if (!current || !detail?.session) return;
+          // A native event can reach the page before host() or join() resolves.
+          // Keep it with this attempt and check its session once we know it.
+          if (!current.session) {
+            if (current.early.length < 32) current.early.push({ type, detail });
+            return;
+          }
+          if (current.session !== detail.session) return;
+          if (type === "htmltoapp-nearbydisconnect") {
+            leave(detail.message || "Room closed. You can pair again.", false);
+          } else if (type === "htmltoapp-nearbypaired") {
+            if (current.paired) return;
+            current.paired = true;
+            current.peer = detail.peerId;
+            controls("Paired");
+            if (current.host) sendSlide(current);
+          } else if (current.paired && (!current.peer || current.peer === detail.peerId)) {
+            const n = (current.host ? requests : reports).indexOf(detail.text);
+            if (n === -1) return;
+            showSlide(n);
+            if (current.host) sendSlide(current);
+          }
+        }
+        for (const type of ["htmltoapp-nearbypaired", "htmltoapp-nearbymessage", "htmltoapp-nearbydisconnect"]) {
+          window.addEventListener(type, event => receive(type, event.detail));
+        }
+
+        async function enter(host) {
+          if (link || !available || (host && !canHost)) return;
+          const current = { host, early: [] };
+          link = current;
+          controls(host ? "Creating a room..." : "Looking for rooms...");
+          try {
+            const result = host ? await nearby.host() : await nearby.join();
+            if (link !== current) return disconnect(result.session);
+            current.session = result.session;
+            current.room = result.room;
+            controls(host ? "Join this room on the screen within 90 seconds." : "Waiting for approval...");
+            for (const event of current.early) receive(event.type, event.detail);
+            current.early = [];
+          } catch (error) {
+            if (link === current) leave(error?.message || "Could not open the room.");
+          }
+        }
+        $("host").onclick = () => enter(true);
+        $("join").onclick = () => enter(false);
+        $("leave").onclick = () => leave("Left the room.");
+        const suspend = () => leave("Room closed. Start again when ready.");
+        window.addEventListener("htmltoapp-suspend", suspend);
+        window.addEventListener("pagehide", suspend);
+        document.addEventListener("visibilitychange", () => { if (document.hidden) suspend(); });
+
+        async function ready() {
+          $("browser-guide").hidden = !!api;
+          const caps = await api?.device?.getCapabilities?.();
+          available = !!caps?.nearby && ["join", "send", "disconnect"].every(name => typeof nearby?.[name] === "function");
+          controls(available ? approval : api ? "Nearby is unavailable. You can still turn the pages here."
+            : "Try the buttons or the left and right arrow keys.");
+        }
+        ready().catch(() => controls("Nearby is unavailable. You can still turn the pages here."));
+      })();
+    </script>
+  </body>
+</html>

@@ -2,34 +2,20 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
-    <meta name="htmltoapp:platforms" content="macos, android">
+    <meta name="htmltoapp:platforms" content="iphone, ipad, macos, android">
     <meta name="htmltoapp:guid" content="1b090b83-6578-4d7e-b076-1e4c178cee1c">
-    <meta name="htmltoapp:version" content="1.1">
+    <meta name="htmltoapp:version" content="1.2">
     <meta name="htmltoapp:author" content="Ihor July">
     <meta name="htmltoapp:author-url" content="https://reverseeverything.com">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="htmltoapp:fullscreen" content="true">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Focus Dial</title>
     <!-- Follow remaining() through render() and paintDock() to see one timer drive two views. -->
+    <link rel="stylesheet" href="GalleryKit/spacing.css">
+    <link rel="stylesheet" href="GalleryKit/interaction.css">
     <style>
-      /* The window stays still. Only designated content scrolls when it outgrows its space. */
-      html { height: 100%; max-height: 100dvh; overflow: hidden; overscroll-behavior: none; touch-action: pan-x pan-y; }
-      :where(body) { box-sizing: border-box; height: 100%; overflow: hidden; overflow: clip; overscroll-behavior: none; }
-      :where([data-gallery-scroll]) { min-width: 0; max-height: 100%; overflow: auto; overscroll-behavior: contain; }
-      #browser-guide a { color: inherit; text-decoration: underline; }
-
-      /* Controls and artwork are not documents. Keep the actual text available to copy. */
-      body { -webkit-user-select: none; user-select: none; }
-      :where(h1, h2, p, output, time, #time, input[type="number"], #line) {
-        -webkit-user-select: text; user-select: text;
-      }
-      :where(button, button *, select, summary, img, svg, svg *, canvas, [data-htmltoapp-drag], [data-htmltoapp-drag] *) {
-        -webkit-user-select: none; user-select: none;
-      }
-      :where(img, svg, a) { -webkit-user-drag: none; }
-
       :root {
         color-scheme: light dark;
-        --page-inset: clamp(16px, 3vw, 24px);
         --bg: #f4efe9;
         --paper: #fffcf7;
         --ink: #322820;
@@ -58,7 +44,10 @@
       }
       body {
         margin: 0;
-        padding: var(--page-inset);
+        padding: calc(var(--page-inset) + env(safe-area-inset-top, 0px))
+                 calc(var(--page-inset) + env(safe-area-inset-right, 0px))
+                 calc(var(--page-inset) + env(safe-area-inset-bottom, 0px))
+                 calc(var(--page-inset) + env(safe-area-inset-left, 0px));
         background: var(--bg);
         color: var(--ink);
       }
@@ -259,9 +248,8 @@
       <header>
         <p class="eyebrow">Time studio</p>
         <h1>Focus Dial</h1>
-        <p class="muted" id="intro">Set aside one uninterrupted stretch. Keep an eye on the dial without
-          switching windows.</p>
-        <p id="browser-guide" hidden>For a live timer on your Dock icon, open this project in <a href="https://htmltoapp.app/">HTML to App</a>.</p>
+        <p class="muted" id="intro">Choose a focus session or a short break. The dial counts down silently.</p>
+        <p id="browser-guide" hidden>Open in <a href="https://htmltoapp.app/">HTML to App</a> for Dock progress on Mac or Clock timers on Android.</p>
         <script>
           document.getElementById("browser-guide").hidden =
             typeof window.HTMLtoApp?.consumeLaunchItems === "function" ||
@@ -303,7 +291,7 @@
             project.</p>
         </div>
       </section>
-      <section class="dock" id="dockPanel">
+      <section class="dock" id="dockPanel" hidden>
         <h2>Progress in the Dock</h2>
         <div id="dockOptions" hidden>
           <label>
@@ -350,6 +338,9 @@
           hasWidget = typeof android?.widgets?.pin === "function",
           picture = document.createElement("canvas");
         picture.width = picture.height = 192;
+        const hasDock = typeof dock?.isAvailable === "function" &&
+          typeof dock.setIcon === "function" && typeof dock.resetIcon === "function";
+        $("dockPanel").hidden = !hasDock;
         // Android's length picker includes the quick buttons. On Mac the menu itself is #length.
         if (android) {
           menu.id = "focusLength";
@@ -358,7 +349,6 @@
           $("intro").textContent = hasClock
             ? "Focus or take a short break. This dial is silent. Use Clock for a separate timer that rings."
             : "Focus or take a short break. This dial counts down silently.";
-          $("dockPanel").hidden = true;
           $("clock").hidden = !hasClock;
           $("quickAccess").hidden = false;
         }
@@ -661,14 +651,15 @@
               report("The Dock icon could not be restored.");
             }
         };
-        if (!host?.isPreview && typeof dock?.isAvailable === "function")
+        if (!host?.isPreview && hasDock)
           dock
             .isAvailable()
             .then((yes) => {
               if (!yes || disposed) return;
               $("dockOptions").hidden = false;
               $("dockHint").textContent = "The Dock icon shows the same minutes and seconds as the timer.";
-              unsub = dock.onClick(() => {
+              $("dockClick").parentElement.hidden = typeof dock.onClick !== "function";
+              unsub = dock.onClick?.(() => {
                 if ($("dockClick").checked) toggle();
               });
             })

@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="htmltoapp:platforms" content="android">
+<meta name="htmltoapp:guid" content="524de3da-dc6e-44bf-98e4-753e0bd987ef">
+<meta name="htmltoapp:version" content="1.0.0">
+<meta name="htmltoapp:author" content="Ihor July">
+<meta name="htmltoapp:author-url" content="https://reverseeverything.com">
+<title>Sensor Plot</title>
+<style>
+:root { font:16px/1.45 system-ui; color-scheme:light dark; color:#172d33; background:#edf2ee;
+  --card:white; --muted:#456168; --secondary:#dfebe6; --highlight:#c6f678; --ink:#102f34 }
+@media (prefers-color-scheme:dark) {
+  :root { color:#eefff4; background:#0b191d; --card:#193036; --muted:#aecbc8; --secondary:#29484d }
+}
+* { box-sizing:border-box; min-width:0 }
+body,h1,p,dl,dd { margin:0 }
+body { user-select:none; overflow-wrap:anywhere }
+main { display:grid; gap:14px; margin:auto; padding:16px; max-width:38rem }
+header,.controls,.legend { display:flex; align-items:center; flex-wrap:wrap; gap:12px }
+header,.legend { justify-content:space-between }
+h1 { font-size:1.9rem; letter-spacing:-.045em }
+header svg { width:2.8em }
+section { padding:16px; display:grid; gap:12px; border-radius:20px; background:var(--card) }
+#scope { background:var(--ink); color:#f3fff9 }
+#mode { text-transform:uppercase; color:var(--highlight); font:bold .85rem monospace; letter-spacing:.065em }
+label { display:flex; gap:8px; align-items:center }
+button,select { min-height:48px; font:600 .96rem system-ui; border-radius:12px; padding:10px; color:inherit;
+  background:var(--secondary); border:0; max-width:100% }
+select { background:#22494d; border:1px solid #62847d; color:white }
+option { background:#22494d; color:white }
+button { flex:1 1 8rem }
+button:active { filter:brightness(.9) }
+#next { background:var(--highlight); color:var(--ink) }
+button:disabled { color:var(--muted); background:var(--secondary); border:1px dashed currentColor }
+:focus-visible { outline:3px solid #e58e28; outline-offset:2px }
+#value { font-size:clamp(1.8rem,9vw,3.6rem); line-height:1.2; font-weight:600; letter-spacing:-.025em }
+#chart { width:100%; display:block; border-radius:8px }
+.legend { font:.81rem monospace; color:#b8dcd8 }
+dl { display:grid; grid-template-columns:repeat(3,1fr); gap:8px }
+dt { color:#b8dcd8; font-size:.9rem }
+dd { font-size:1.1rem; font-weight:600; font-variant-numeric:tabular-nums }
+p,output { font-size:.93rem; color:var(--muted) }
+output:empty,[hidden] { display:none }
+code { color:inherit }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Sensor Plot</h1>
+    <svg viewBox="0 0 48 28" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" aria-hidden="true">
+      <path d="M0 16h9l6-12 10 21 8-18 5 9h9"/>
+    </svg>
+  </header>
+  <section id="scope" aria-label="Plot">
+    <div class="legend">
+      <span id="mode">Demo data</span>
+      <label>Channel<select id="channel"></select></label>
+    </div>
+    <div id="value" aria-live="polite"></div>
+    <svg id="chart" viewBox="0 0 320 144" role="img" aria-label="Readings from oldest to newest">
+      <defs>
+        <pattern id="grid" width="20" height="18" patternUnits="userSpaceOnUse">
+          <path d="M20 0H0V18" fill="none" stroke="#356065" stroke-width="1"/>
+        </pattern>
+        <linearGradient id="wash" x2="0" y2="1"><stop stop-color="#c6f678" stop-opacity=".32"/><stop offset="1" stop-color="#c6f678" stop-opacity="0"/></linearGradient>
+      </defs>
+      <rect width="320" height="144" fill="#0a252a"/>
+      <rect width="320" height="144" fill="url(#grid)"/>
+      <polygon id="area" fill="url(#wash)"/>
+      <polyline id="trace" fill="none" stroke="#c6f678" stroke-width="3" stroke-linejoin="round"/>
+      <circle id="marker" r="5" fill="#f6ffe5" stroke="#9ed951" stroke-width="3"/>
+    </svg>
+    <div class="legend"><span id="count"></span><span>Latest on right</span></div>
+    <dl>
+      <div><dt>Low</dt><dd id="low"></dd></div>
+      <div><dt>Mean</dt><dd id="mean"></dd></div>
+      <div><dt>High</dt><dd id="high"></dd></div>
+    </dl>
+  </section>
+  <section aria-label="Readings">
+    <div class="controls">
+      <button id="next">Next demo</button>
+      <button id="read">Read USB</button>
+    </div>
+    <output id="status" role="status"></output>
+    <button id="switch" hidden></button>
+    <p>Each tap adds one reading. Demo and USB have separate histories of up to 32 readings each, kept until you close the page.</p>
+    <p>For USB, connect a streaming CDC ACM sensor. Send up to 16 numbers per line, such as <code>21.7,48</code>, ending with a newline. Approve each reading on Android.</p>
+  </section>
+</main>
+<script type="module">
+const get = id => document.getElementById(id);
+const usb = window.HTMLtoApp?.android?.usb;
+const channel = get("channel"), read = get("read"), status = get("status"), swap = get("switch");
+const demo = [], live = [];
+let current = demo, index = 0;
+function generate() {
+  const x = ++index;
+  return [21 + 1.5 * Math.sin(x/3) + .6 * Math.sin(x*2), 48 + 4 * Math.cos(x/6) - Math.sin(x*1.8)]
+    .map(n => Math.round(n * 10) / 10);
+}
+for (let i = 0; i < 20; ++i) demo.push(generate());
+
+function render() {
+  const width = current.at(-1).length;
+  if (channel.options.length !== width) {
+    const previous = Number(channel.value);
+    channel.replaceChildren(...Array.from({length:width}, (_, i) => new Option(String(i+1), String(i))));
+    channel.value = String(previous < width ? previous : 0);
+  }
+  const column = Number(channel.value);
+  const values = current.map(row => row[column]).filter(Number.isFinite);
+  const low = Math.min(...values), high = Math.max(...values);
+  // Normalize before subtracting so even opposite very large readings fit on the plot.
+  const scale = Math.max(Math.abs(low), Math.abs(high)) || 1;
+  const normalized = values.map(value => value / scale);
+  const range = high / scale - low / scale;
+  const points = normalized.map((value, i) => {
+    const x = values.length === 1 ? 310 : 10 + i * 300 / (values.length - 1);
+    return [x, range ? 132 - 120 * (value - low / scale) / range : 72];
+  });
+  get("trace").setAttribute("points", points.join(" "));
+  get("area").setAttribute("points", "10,144 " + points.join(" ") + " 310,144");
+  get("marker").setAttribute("cx", points.at(-1)[0]);
+  get("marker").setAttribute("cy", points.at(-1)[1]);
+  get("mode").textContent = current === demo ? "Demo data" : "USB sensor";
+  get("count").textContent = values.length + (values.length === 1 ? " reading" : " readings");
+  const mean = normalized.reduce((a,b) => a + b, 0) / values.length * scale;
+  for (const [id, n] of Object.entries({low, mean, high, value:values.at(-1)}))
+    get(id).textContent = String(Number(n.toPrecision(6)));
+  swap.hidden = !live.length;
+  swap.textContent = current === demo ? "Show USB history" : "Show demo history";
+}
+function add(history, sample) {
+  history.push(sample);
+  if (history.length > 32) history.shift();
+  current = history;
+  render();
+}
+get("next").onclick = () => { add(demo, generate()); };
+swap.onclick = () => { current = current === demo ? live : demo; render(); };
+channel.onchange = render;
+if (typeof usb?.readSample !== "function") {
+  read.disabled = true;
+  status.textContent = "USB reading is unavailable here. Try either demo channel.";
+}
+read.onclick = async () => {
+  read.disabled = true;
+  status.textContent = "Waiting for your sensor...";
+  try {
+    const sample = await usb.readSample();
+    if (sample) add(live, sample);
+    status.textContent = sample ? "" : "Reading cancelled.";
+  } catch (error) { status.textContent = error.message; }
+  finally { read.disabled = false; }
+};
+render();
+</script>
+</body>
+</html>

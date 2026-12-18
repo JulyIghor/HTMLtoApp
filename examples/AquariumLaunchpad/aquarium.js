@@ -180,7 +180,7 @@
     opening = true;
     fish.button.classList.add("go");
     try {
-      // Pass only the bundle identifier. The native bridge handles confirmation.
+      // Use the ID returned by the bridge. On Android this is a session token.
       if (await api.apps.open(fish.app.id)) {
         tank.water.burst(fish);
         if (!state.keepOpen) setTimeout(() => api.hideWindow?.(), 260);
@@ -309,7 +309,7 @@
 
   async function start() {
     document.documentElement.classList.toggle("web", demo);
-    byId("pin").hidden = demo;
+    byId("pin").hidden = typeof api?.hideWindow !== "function";
     byId("hide").hidden = typeof api?.hideWindow !== "function";
     byId("quit").hidden = typeof api?.quit !== "function";
     updatePin();
@@ -344,6 +344,12 @@
       { once: true },
     );
     animateAquariumDock(api?.dock);
+    if (api?.android && typeof api.apps?.list === "function") {
+      // Android requires a tap to request a list of user-selected apps.
+      byId("retry").textContent = "Choose apps";
+      message("Choose your fish", "Only the apps you select will appear here.", true);
+      return;
+    }
     await loadApps();
     search.focus();
   }

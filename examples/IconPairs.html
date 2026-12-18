@@ -2,12 +2,13 @@
 <html lang="en" data-theme="play">
   <head>
     <meta charset="utf-8">
-    <meta name="htmltoapp:platforms" content="macos">
+    <meta name="htmltoapp:platforms" content="iphone, ipad, macos, android">
     <meta name="htmltoapp:guid" content="98759ea0-86c5-45fb-8f17-ffed69a08dad">
-    <meta name="htmltoapp:version" content="1.0">
+    <meta name="htmltoapp:version" content="1.1">
     <meta name="htmltoapp:author" content="Ihor July">
     <meta name="htmltoapp:author-url" content="https://reverseeverything.com">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="htmltoapp:fullscreen" content="true">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Icon Pairs</title>
     <link rel="stylesheet" href="GalleryKit/spacing.css">
     <meta name="htmltoapp:open-with" content="permissions=ListInstalledApps">
@@ -44,7 +45,7 @@
         <p class="kicker">Game table / Memory</p>
         <h1>Icon Pairs</h1>
         <p>Turn over two cards at a time and find six matching pairs.</p>
-        <p id="browser-guide" hidden>For installed app icons, open in <a href="https://htmltoapp.app/">HTML to App</a>.</p>
+        <p id="browser-guide" hidden>Open in <a href="https://htmltoapp.app/">HTML to App</a> to use app icons where supported.</p>
         <script>
           document.getElementById("browser-guide").hidden =
             typeof window.HTMLtoApp?.consumeLaunchItems === "function" ||
@@ -52,9 +53,9 @@
         </script>
       </header>
       <section class="panel stack deck-options" aria-label="Game controls">
-        <div class="bar"><button id="restart" class="primary">New sample game</button><button id="installed">Play with My Apps</button>
+        <div class="bar"><button id="restart" class="primary">New sample game</button><button id="installed" hidden>Play with My Apps</button>
           <strong id="score" aria-live="polite">0 pairs / 0 turns</strong></div>
-        <p id="status" class="status" role="status">Play the sample deck, or use your installed app icons with listing access.</p>
+        <p id="status" class="status" role="status">Pick two cards to start.</p>
       </section>
       <section id="game" class="panel stack" aria-label="Card table">
         <div class="play-art"><canvas id="board" width="640" height="404" tabindex="0" aria-describedby="keys" aria-label="Memory game board"></canvas></div>

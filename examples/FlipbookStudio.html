@@ -3,9 +3,9 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="htmltoapp:platforms" content="iphone, ipad">
+    <meta name="htmltoapp:platforms" content="iphone, ipad, macos, android">
     <meta name="htmltoapp:guid" content="16f18149-709a-44ff-801a-37d20df7820b">
-    <meta name="htmltoapp:version" content="1.0">
+    <meta name="htmltoapp:version" content="1.1">
     <meta name="htmltoapp:author" content="Ihor July">
     <meta name="htmltoapp:author-url" content="https://reverseeverything.com">
     <meta name="htmltoapp:fullscreen" content="true">
@@ -15,6 +15,8 @@
     <link rel="stylesheet" href="GalleryKit/interaction.css">
     <link rel="stylesheet" href="GalleryKit/workshop.css">
     <style>
+      body :is(h1, h2, p) { -webkit-user-select: none; user-select: none; }
+
       #desk {
         display: grid;
         gap: var(--copy-gap);
@@ -24,6 +26,7 @@
       }
 
       #paper {
+        cursor: crosshair;
         width: auto;
         height: auto;
         max-width: 100%;
@@ -86,13 +89,13 @@
         <p class="kicker">Animation desk / 01</p>
         <h1>Flipbook Studio</h1>
         <p>Draw a pose, add a frame, then trace over the faint outline of your last drawing.</p>
-        <p id="browser-guide" hidden>Open this project in <a href="https://htmltoapp.app/">HTML to App</a> on iPhone
-          or iPad for the mobile player.</p>
+        <p id="browser-guide">Open this project in <a href="https://htmltoapp.app/">HTML to App</a> on Mac, iPhone, iPad or Android.</p>
+        <script>document.getElementById("browser-guide").hidden = !!window.HTMLtoApp;</script>
       </header>
       <section class="panel stack play-panel" aria-label="Animation desk">
         <div id="desk">
           <div class="play-art"><canvas id="paper" class="surface touch-surface" width="480" height="320"
-            aria-label="Drawing paper. Draw with a finger, a mouse or Apple Pencil."></canvas></div>
+            aria-label="Drawing paper. Draw with a mouse, finger or stylus."></canvas></div>
           <div id="frames" aria-label="Select a frame"></div>
         </div>
         <div class="play-controls">

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="htmltoapp:platforms" content="iphone, ipad">
     <meta name="htmltoapp:guid" content="131b47d2-6e91-45a6-bf9a-928b77d15936">
-    <meta name="htmltoapp:version" content="1.0">
+    <meta name="htmltoapp:version" content="1.1">
     <meta name="htmltoapp:author" content="Ihor July">
     <meta name="htmltoapp:author-url" content="https://reverseeverything.com">
     <meta name="htmltoapp:fullscreen" content="true">
@@ -54,6 +54,8 @@
             font: 400 16px/1.4 system-ui, sans-serif;
         }
         textarea { user-select: text; -webkit-user-select: text; resize: vertical; min-height: 120px; }
+        [data-font="serif"] :is(#font, #note, li span) { font-family: ui-serif, Georgia, serif; }
+        [data-font="mono"] :is(#font, #note, li span) { font-family: ui-monospace, monospace; }
         button { background: var(--button); color: var(--accent); cursor: pointer; font-weight: 650; border: 0; }
         button:disabled { opacity: .52; cursor: default; }
         button:active:not(:disabled) { filter: brightness(.92); }
@@ -69,6 +71,9 @@
         li span { color: var(--ink); font-weight: 400; }
         details, summary { color: var(--muted); font-size: .92rem; }
         summary { cursor: pointer; font-weight: 650; padding-block: 10px; }
+        #font-summary { min-height: 44px; color: var(--accent); }
+        #font-settings { margin-top: 8px; color: var(--ink); }
+        #sync-font { align-self: end; }
     </style>
 </head>
 <body>
@@ -86,6 +91,27 @@
             <button id="sync" hidden>Sync now</button>
             <button id="switch" hidden>View device</button>
         </div>
+        <details>
+            <summary id="font-summary">Writing font</summary>
+            <div class="stack" id="font-settings">
+                <div class="row">
+                    <label>Entry font
+                        <select id="font">
+                            <option value="system">System</option>
+                            <option value="serif">Serif</option>
+                            <option value="mono">Monospaced</option>
+                        </select>
+                    </label>
+                    <button id="sync-font" hidden>Sync font</button>
+                </div>
+                <p id="font-status" role="status"></p>
+                <div class="row" id="font-choices" hidden>
+                    <button id="font-local">Keep device font</button>
+                    <button id="font-remote">Use iCloud font</button>
+                </div>
+                <p id="font-error" class="danger" role="status" hidden></p>
+            </div>
+        </details>
     </section>
     <div class="pages">
         <section class="panel" aria-label="Journal editor">
@@ -142,6 +168,11 @@ const supported = ["status", "enable", "disable", "sync", "list", "put", "remove
     .every(name => typeof api?.[name] === "function");
 $("browser-guide").hidden = !!window.HTMLtoApp;
 const storageKey = "cloud-journal.device.v1";
+// Only this preference can be selected for automatic sync. The device
+// journal above stays local, and iCloud entries use the record API.
+const fontKey = "cloud-journal.font";
+const font = $("font");
+let canSyncFont = false, fontStored = true;
 const dayKey = () => {
     const now = new Date();
     return "day." + [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
@@ -174,6 +205,53 @@ function saveDevice(value) {
     memory = next;
 }
 
+// A missing key may mean a deletion arrived from iCloud. Show the default
+// without writing it back, so opening the journal never creates an edit.
+function readFont() {
+    if (!fontStored) return;
+    try {
+        const value = localStorage.getItem(fontKey);
+        font.value = value === "serif" || value === "mono" ? value : "system";
+        document.body.dataset.font = font.value;
+    } catch { fontStored = false; }
+}
+
+function fontConflict() {
+    return info.automatic?.conflicts?.find(item => item.kind === "setting" && item.key === fontKey);
+}
+
+function fontControls() {
+    const selection = info.automatic;
+    const selected = selection?.enabled && selection.settings?.includes(fontKey);
+    // enable() replaces the entire selection. Leave other approvals alone.
+    const other = (selection?.enabled && !selected) || selection?.database || selection?.files?.length ||
+        selection?.settings?.some(key => key !== fontKey);
+    const conflict = fontConflict();
+    const ready = canSyncFont && info.ready && selection && !info.networkBlocked;
+    const name = font.selectedOptions[0].textContent;
+    $("font-summary").textContent = "Writing font / " + name +
+        (conflict ? " / Review conflict" : selected ? " / iCloud" : "");
+    font.disabled = busy || !!conflict;
+    $("sync-font").hidden = !ready || !fontStored || !!other || !!conflict;
+    $("sync-font").textContent = selected ? "Stop font sync" : "Sync font";
+    $("sync-font").disabled = busy || dirty || confirming || !!info.syncing;
+    $("font-choices").hidden = !ready || !conflict;
+    $("font-local").disabled = $("font-remote").disabled = busy || confirming || !!info.syncing;
+
+    let message = "This font stays on this device.";
+    if (conflict) {
+        const local = conflict.localDeleted ? "deleted (System)" : name + " (" + conflict.localBytes + " bytes)";
+        const remote = conflict.remoteDeleted ? "deleted (System)" : conflict.remoteBytes + " bytes";
+        message = "Device font / " + local + ". iCloud font / " + remote + ". Choose which version to keep on both devices.";
+    } else if (!fontStored) message = "Storage unavailable. Font changes last only for this session.";
+    else if (info.enabled && !info.ready) message = "Reconnect to iCloud to check font sync.";
+    else if (other) message = "Another sync selection is active. This lesson leaves it unchanged.";
+    else if (selected) message = "Font changes sync automatically while the journal is open. Stop font sync to keep syncing entries only.";
+    else if (ready) message += " Choose Sync font on each device to sync this setting along with iCloud entries.";
+    else if (canSyncFont && info.available) message += " Enable iCloud first to sync the font.";
+    if ($("font-status").textContent !== message) $("font-status").textContent = message;
+}
+
 function controls() {
     const conflict = !!opened?.conflict;
     $("location").textContent = cloud ? "Private iCloud journal" : temporary ? "This session only" : "On this device";
@@ -193,15 +271,17 @@ function controls() {
     $("actions").hidden = confirming || conflict;
     $("confirm").hidden = !confirming;
     $("versions").hidden = !conflict;
+    fontControls();
     for (const button of $("entries").querySelectorAll("button")) button.disabled = busy || dirty || confirming;
     const status = [];
     if (info.networkBlocked) status.push("Network access is blocked for this project.");
     else if (info.issue) status.push(info.issue);
     else if (!info.available) status.push("iCloud sync isn't available here.");
-    else if (!info.enabled) status.push("Enable iCloud to open a separate synced journal.");
+    else if (!info.enabled) status.push("Enable iCloud to open a separate journal. Only entries sync by default.");
     else if (info.syncing) status.push("Checking iCloud...");
     else if (info.ready) status.push(info.pending ? info.pending + " queued for sync." : "No queued edits.");
     if (info.conflicts) status.push(info.conflicts + " to review.");
+    if (fontConflict()) status.push("Open Writing font to review a conflict.");
     if (!cloud) status.push(temporary ? "Entries disappear when you leave." : "Device entries never upload.");
     $("status").textContent = status.join(" ");
 }
@@ -240,6 +320,7 @@ function openDay(day) {
 
 async function refresh(selectCloud = cloud) {
     if (supported) info = await api.status();
+    readFont();
     const useCloud = !!info.ready && selectCloud;
     const rows = useCloud ? await api.list() : memory;
     records = rows.filter(isDay).sort((a,b) => b.key.localeCompare(a.key));
@@ -258,13 +339,16 @@ async function refresh(selectCloud = cloud) {
     }
 }
 
-async function run(action, background = false) {
+async function run(action, background = false, report = $("message")) {
     if (busy) return;
     refreshing = background;
     busy = true;
     controls();
     try { await action(); }
-    catch (error) { $("message").textContent = error?.message || String(error); }
+    catch (error) {
+        report.textContent = error?.message || String(error);
+        report.hidden = false;
+    }
     finally {
         busy = false;
         refreshing = false;
@@ -285,6 +369,36 @@ async function write(value) {
     else await api.remove(key, opened.revision);
     dirty = confirming = false;
     await refresh();
+}
+
+font.onchange = () => {
+    document.body.dataset.font = font.value;
+    try { localStorage.setItem(fontKey, font.value); fontStored = true; }
+    catch { fontStored = false; }
+    fontControls();
+};
+
+// Selection changes and conflict choices each need their own real tap.
+function changeFontSync(request) {
+    $("font-error").hidden = true;
+    return run(async () => {
+        info = await request();
+        await refresh();
+    }, false, $("font-error"));
+}
+
+$("sync-font").onclick = () => {
+    if ($("sync-font").hidden || $("sync-font").disabled) return;
+    // Calling enable without arguments returns to records only.
+    if (info.automatic.enabled) return changeFontSync(() => api.enable());
+    return changeFontSync(() => api.enable({settings: [fontKey]}));
+};
+for (const choice of ["local", "remote"]) {
+    $("font-" + choice).onclick = () => {
+        const conflict = fontConflict();
+        if (!conflict || $("font-choices").hidden) return;
+        return changeFontSync(() => api.resolveItem(conflict.revision, choice));
+    };
 }
 
 $("note").oninput = $("mood").onchange = () => {
@@ -314,8 +428,17 @@ $("sync").onclick = () => run(async () => { info = await api.sync(); await refre
 window.addEventListener("htmltoapp-cloudchange", checkForUpdates);
 window.addEventListener("htmltoapp-focuschange", e => { if (e.detail?.focused) checkForUpdates(); });
 document.addEventListener("visibilitychange", checkForUpdates);
+readFont();
 openDay(key);
-run(() => refresh(true));
+run(async () => {
+    if (supported && typeof api.resolveItem === "function") {
+        try {
+            const caps = await window.HTMLtoApp.device?.getCapabilities?.();
+            canSyncFont = !!caps?.cloudAutomatic;
+        } catch { /* The record API works independently of automatic sync. */ }
+    }
+    await refresh(true);
+});
 </script>
 </body>
 </html>

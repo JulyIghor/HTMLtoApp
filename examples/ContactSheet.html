@@ -2,12 +2,13 @@
 <html lang="en" data-theme="print">
   <head>
     <meta charset="utf-8">
-    <meta name="htmltoapp:platforms" content="macos">
+    <meta name="htmltoapp:platforms" content="iphone, ipad, macos, android">
     <meta name="htmltoapp:guid" content="ab3923f4-961a-4bf1-9e30-b7781686812f">
-    <meta name="htmltoapp:version" content="1.0">
+    <meta name="htmltoapp:version" content="1.1">
     <meta name="htmltoapp:author" content="Ihor July">
     <meta name="htmltoapp:author-url" content="https://reverseeverything.com">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="htmltoapp:fullscreen" content="true">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Contact Sheet</title>
     <link rel="stylesheet" href="GalleryKit/spacing.css">
     <meta name="htmltoapp:open-with" content="role=viewer; files=png,jpg,jpeg,webp,svg; folders=true">
@@ -37,8 +38,8 @@
       <header>
         <p class="kicker">Print bench / Proofs</p>
         <h1>Contact Sheet</h1>
-        <p>Choose pictures or drop a folder to make a labeled proof sheet from up to 24 images. Only pictures directly inside a selected folder are included.</p>
-        <p id="browser-guide" hidden>Use <a href="https://htmltoapp.app/">HTML to App</a> to open a folder of pictures from Finder or the Dock.</p>
+        <p>Choose up to 24 pictures to make a labeled proof sheet. <span id="folderHint" hidden>Folder imports skip subfolders.</span></p>
+        <p id="browser-guide" hidden>Open in <a href="https://htmltoapp.app/">HTML to App</a> to receive pictures from other apps.</p>
         <script>
           document.getElementById("browser-guide").hidden =
             typeof window.HTMLtoApp?.consumeLaunchItems === "function" ||
@@ -49,7 +50,7 @@
         <div class="bar">
           <button id="chooseFiles" type="button" aria-haspopup="dialog" aria-controls="files">Choose files...</button>
           <input hidden id="files" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" multiple>
-          <button id="folder" type="button" aria-haspopup="dialog" aria-controls="folderFiles">Choose folder...</button>
+          <button id="folder" type="button" aria-haspopup="dialog" aria-controls="folderFiles" hidden>Choose folder...</button>
           <input hidden type="file" id="folderFiles" webkitdirectory multiple>
           <button id="sample">Use sample prints</button>
         </div>

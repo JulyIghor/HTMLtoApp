@@ -18,29 +18,79 @@ RAW = "https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages"
 
 # A release can contain internal examples. Adding a public project is an explicit choice.
 MAC_GALLERY = set("""
-    AquariumLaunchpad AudioPlayer CSVCleaner CameraViewer ContactSheet CueCards DeskClock
-    DeviceStudio DraftDesk EdgeShelf FieldGuide FieldLedger FocusDial FolderBoard GeometryPad
-    GroceryBudget HTMLtoAppReviewNativeBridgeDemo IconPairs ImageViewer LightLab LiveWire
-    MenuBarControls NotificationsBadge ParticleLab PocketConservatory PocketNotes PrintQuote
-    ScreenRuler ShoppingList SoundJournal Spectrum SubtitleRepair TeaTimer TextEditor
-    TracingPaper VideoPlayer VisionDesk Waypoints XORelay Yearbook
+    AquariumLaunchpad AudioPlayer CSVCleaner CameraViewer ColorWalk ContactSheet CueCards
+    DeskClock DeviceStudio DraftDesk EdgeShelf FieldGuide FieldLedger FileDrop FlipbookStudio
+    FocusDial FolderBoard FoldoutRecipeStand GeometryPad GroceryBudget HTMLtoAppReviewNativeBridgeDemo
+    IconPairs ImageViewer LightLab LiveWire MarbleMaze MeetupCard MenuBarControls NotificationsBadge
+    ParticleLab PocketBeatPads PocketConservatory PocketNotes PrintQuote ScreenRuler ShoppingList
+    SlideRemote SoundJournal Spectrum SubtitleRepair TeaTimer TextEditor TextTidy TracingPaper
+    VideoPlayer VisionDesk Waypoints XORelay Yearbook
 """.split())
 MOBILE_LESSONS = set("""
-    CloudJournal ColorWalk FlipbookStudio FoldoutRecipeStand MarbleMaze MotionLab NearbyLab
-    PocketBeatPads PocketLevel PocketLight QuickCapture ReefRelay RefreshDesk RoomStudio StageCards TouchStudio
+    CloudJournal MotionLab NearbyLab PocketLevel PocketLight QuickCapture ReefRelay
+    RefreshDesk RoomStudio StageCards TouchStudio TurnTable
 """.split())
-PUBLIC = MAC_GALLERY | MOBILE_LESSONS
+
+# Android's two standalone packages have no Catalog.plist. The other Android
+# lessons use the same sources and IDs as the Apple galleries.
+ANDROID_ONLY = {
+    "FieldKit": dict(
+        name="Field Kit", category="Device", topics=["device", "share", "files", "widget"],
+        summary="Plan a walk and explore Android actions, sharing, folders and shortcuts in one project.",
+        instructions="Try the map and calendar actions for a walk. Save a copy to explore the share inbox and home screen widgets.",
+        sourceLesson="In [index.html](index.html), follow a button through `bind` to its Android action. Change the meeting place and check the map request."),
+    "SensorPlot": dict(
+        name="Sensor Plot", category="Device", topics=["device", "usb"],
+        summary="Chart sample readings or connect a compatible USB sensor.",
+        instructions="Choose a channel and tap Next demo. With a streaming CDC ACM sensor connected, tap Read USB for one sample.",
+        sourceLesson="Edit `generate` in [index.html](index.html) to change the sample readings. Follow each new point through `add` and `render` to the chart."),
+}
+PUBLIC = MAC_GALLERY | MOBILE_LESSONS | ANDROID_ONLY.keys()
 
 # One source and download per project. Keep Apple-specific setup out of the Android lesson.
 ANDROID_TIPS = {
+    "AquariumLaunchpad": "Choose which Android apps to show in the aquarium. Tap a fish to open its app.",
+    "AudioPlayer": "Choose local tracks, start playback and adjust the volume.",
+    "CSVCleaner": "Use the sample table to trim fields and remove duplicate rows.",
+    "CameraViewer": "Allow camera access to frame a shot with the grid.",
+    "ColorWalk": "Pick a palette from the sample landscape or choose a photo.",
+    "ContactSheet": "Arrange the sample illustrations on one sheet and change the column count.",
+    "CueCards": "Edit the prompts and present one cue at a time.",
+    "DeskClock": "Open the clock and compare the displayed time with your device.",
+    "DeviceStudio": "Rotate the screen and check the display and battery readings.",
     "FieldGuide": "Search for blue or woodland. Edit FieldGuide/birds.json and run the project again.",
+    "FieldLedger": "Save a copy and record two sightings. Filter the list and edit a count.",
+    "FileDrop": "Try pausing and resuming a practice transfer before downloading the sample CSV.",
+    "FlipbookStudio": "Draw two frames and play the animation.",
     "FocusDial": "Time a short break or send a timer to Clock. Save a copy before adding a Quick Settings tile or a home screen widget.",
     "FolderBoard": "Read a sample first. Save a copy to browse text files in a folder you choose. Disconnect the folder to revoke read access.",
+    "FoldoutRecipeStand": "Step through the recipe and run the timer while the project stays open.",
+    "GeometryPad": "Draw shapes and arrows on the canvas, then undo a stroke.",
+    "IconPairs": "Turn over two cards at a time to match the icons.",
+    "ImageViewer": "Choose several pictures and switch from thumbnails to actual size.",
+    "LightLab": "Measure the light in the sample sunset. Allow camera access to try a live scene.",
+    "LiveWire": "Compare GET and HEAD, then inspect the sample stream offline.",
     "MarbleMaze": "Hold the arrows to steer the marble to the green flag. Try a gamepad if you have one.",
+    "MeetupCard": "Choose a place, check the map and draft a calendar event.",
+    "MotionLab": "Choose a motion sensor and allow access, then tilt your device.",
     "ParticleLab": "Choose a shape, adjust Force and drag through the dots. The project can use Canvas without WebGPU.",
     "PocketBeatPads": "Tap the pads, record four bars and play along with your loop.",
     "PocketConservatory": "Water the plant and check the journal. Return later to see the garden you saved on this device.",
+    "PocketLevel": "Calibrate the level and try a second surface. Live tilt needs a motion sensor.",
+    "PocketLight": "Turn on the rear flashlight on a supported phone. Try a different brightness if available.",
+    "PocketNotes": "Save a copy and import text from a folder or a ZIP archive.",
+    "PrintQuote": "Compare the estimated costs of printing four and five cards.",
+    "QuickCapture": "Save a copy and share text or a link to it from another app. Check the inbox.",
+    "RefreshDesk": "Check refresh status and approve a network request. Android may delay scheduled work.",
+    "Spectrum": "Try the sample tones, then allow microphone access for live readings.",
+    "SubtitleRepair": "Move the sample captions one second earlier and replay the clip.",
     "TeaTimer": "Start a timer. Save the project and allow notifications if you want a reminder.",
+    "TextEditor": "Open a text file and save a new copy to preserve the original.",
+    "TextTidy": "Try removing duplicate lines. Save a copy to process selected text from another app.",
+    "TouchStudio": "Prepare a meeting invitation and choose an action to open a compatible app.",
+    "TurnTable": "Change the score, rotate your device and try the orientation controls.",
+    "VideoPlayer": "Play a local video and change the playback speed.",
+    "VisionDesk": "Decode the sample QR ticket and compare the images.",
     "XORelay": "Pass the device between two players. Take turns placing X and O until someone gets three in a row.",
     "Yearbook": "Choose Sample dates and tap a day to see its agenda. This uses sample events, not your device calendar.",
 }
@@ -92,7 +142,8 @@ class GalleryHead(HTMLParser):
             name = (attributes.get("name") or "").strip().casefold()
             if len(attributes) != len(attrs):
                 raise ValueError(f"{self.stem} has duplicate meta attributes")
-            if name in {"htmltoapp:platforms", "htmltoapp:guid", "htmltoapp:version"}:
+            if name in {"htmltoapp:platforms", "htmltoapp:guid", "htmltoapp:version",
+                        "htmltoapp:author", "htmltoapp:author-url"}:
                 if name in self.values:
                     raise ValueError(f"{self.stem} has more than one {name} declaration")
                 self.values[name] = attributes.get("content") or ""
@@ -108,8 +159,10 @@ class GalleryHead(HTMLParser):
         platforms = set(re.split(r"[,;\s]+", value.strip().lower()))
         if not platforms <= {"macos", "iphone", "ipad", "android"}:
             raise ValueError(f"{self.stem} needs one explicit, valid platform declaration")
-        if "android" in platforms and self.stem not in ANDROID_TIPS:
-            raise ValueError(f"{self.stem} needs Android instructions")
+        if (platforms == {"android"}) != (self.stem in ANDROID_ONLY):
+            raise ValueError(f"{self.stem} has inconsistent Android-only metadata")
+        if ("android" in platforms) != (self.stem in ANDROID_TIPS or self.stem in ANDROID_ONLY):
+            raise ValueError(f"{self.stem} has inconsistent Android support and instructions")
         if ("macos" in platforms) != (self.stem in MAC_GALLERY):
             raise ValueError(f"{self.stem} is in the wrong gallery for its platform declaration")
         return platforms
@@ -161,8 +214,9 @@ def project_files(row):
 
 
 def mobile_record(row):
-    """Match the extra platform-specific topics added during iOS gallery assembly."""
+    """Match the platform-specific topic filtering in build_mobile_gallery.py."""
     record = row.copy()
+    record["topics"] = [t for t in row["topics"] if t not in ("dock", "windows")]
     if "mobileTopics" in record:
         record["topics"] = record["topics"] + record.pop("mobileTopics")
     return record
@@ -174,9 +228,12 @@ def readme(row, platforms):
         tips = f"**Mac App Store edition**\n\n{tips}\n\n**Setapp edition**\n\n{row['setappInstructions']}"
     editing = []
     if "android" in platforms:
-        tips = f"**Android**\n\n{ANDROID_TIPS[Path(row['file']).stem]}\n\n**Apple devices**\n\n{tips}"
-        editing.append("On Android, import the package, open **Source files** in your saved project, "
-                       "save your edits and choose **Run**. Apple companion scripts stay in the package.")
+        android = ("On Android, import the package, open **Source files** in your saved project, "
+                   "save your edits and choose **Run**.")
+        if platforms != {"android"}:
+            tips = f"**Android**\n\n{ANDROID_TIPS[Path(row['file']).stem]}\n\n**Apple devices**\n\n{tips}"
+            android += " Apple companion scripts stay in the package."
+        editing.append(android)
     if platforms & {"iphone", "ipad"}:
         editing.append("On iPhone or iPad, open your copy in **Projects**. Save your edits and choose **Run**. "
                        "Pin the project for quick access or use **Export** to share the editable source.")
@@ -189,16 +246,6 @@ def readme(row, platforms):
             f"## Make it yours\n\n{steps}\n\n"
             "The project icon is `ProjectIcon.png` beside `index.html`. "
             "[Project authoring guide](https://htmltoapp.app/documentation/authoring/).\n").encode()
-
-
-def gallery_readme(row):
-    """English README written by Create Project for an editable gallery copy."""
-    return (f"# {row['name']}\n\n{row['summary']}\n\n## Try it\n\n{row['instructions']}\n\n## Make it yours\n\n"
-            "Open this folder in HTML to App. Edit index.html in Source, save your changes, and choose Run. "
-            "Use Export App to create a standalone app bundle. Open With and permission recommendations "
-            "come from the example's HTML metadata.\n\n"
-            "This is your own copy. Changes here do not modify the bundled example.\n\n"
-            f"{row['sourceLesson']}\n").encode()
 
 
 def archive(members):
@@ -241,7 +288,7 @@ def project_table(rows, platforms=None):
     for row in rows:
         stem = Path(row["file"]).stem
         source = f"[{row['name']}]({row['file']})"
-        if platforms and "android" in platforms[row["file"]]:
+        if platforms and platforms[row["file"]] > {"android"}:
             source += "<br>Also on Android"
         companions = []
         if "widget.js" in row.get("widgetFiles", []):
@@ -260,9 +307,9 @@ def index(rows, platforms):
 
 Choose **Download** to open any of the {len(rows)} projects in [HTML to App](https://htmltoapp.app/). Select a name to read its HTML or a companion link to see how it works outside the player. Every package includes a lesson in `README.md` with an edit you can try.
 
-[iPhone and iPad](#iphone-and-ipad) | [Mac, iPhone and iPad](#mac-iphone-and-ipad) | [Mac](#mac) | [Android](../README.md#android)
+[iPhone and iPad](#iphone-and-ipad) | [Mac, iPhone and iPad](#mac-iphone-and-ipad) | [Mac](#mac) | [Android](#android)
 
-The tables group downloads by Apple device. **Also on Android** means you can import that same file in the Android player. Its README includes separate Android instructions. Apple companion scripts only run on supported Apple devices.
+**Also on Android** means you can import that same file in the Android player. Its README includes separate Android instructions. Apple companion scripts only run on supported Apple devices.
 
 Open the downloaded file in HTML to App. Review **Set Up Project**, agree to copy the files to Projects and choose whether to pin or run your copy. Check the access each feature requests. Your edits stay in your copy.
 
@@ -301,11 +348,14 @@ You can read the [public catalog](Catalog.plist) to see the built-in examples' t
     def table_for(devices):
         return project_table([r for r in rows if apple[r["file"]] == devices], platforms)
 
-    groups = [{"iphone", "ipad"}, {"macos", "iphone", "ipad"}, {"macos"}]
+    android_intro = """## Android
+
+These two projects are exclusive to Android. See [all Android downloads](../README.md#android) for projects that also work on Apple devices."""
+    groups = [{"iphone", "ipad"}, {"macos", "iphone", "ipad"}, {"macos"}, set()]
     if any(devices not in groups for devices in apple.values()):
         raise ValueError("Add a gallery heading for the new combination of supported devices")
     sections = [intro.rstrip(), table_for(groups[0]), shared_intro.strip(), table_for(groups[1]),
-                mac_intro.strip(), table_for(groups[2])]
+                mac_intro.strip(), table_for(groups[2]), android_intro, table_for(groups[3])]
     return ("\n\n".join(sections) + extras + end).encode()
 
 
@@ -328,15 +378,29 @@ def output(path, data, write):
     path.write_bytes(data)
 
 
+def android_sources(origin, row, license_text):
+    """Read only declared files, even if the Android gallery contains Apple previews."""
+    stem = Path(row["file"]).stem
+    with ZipFile(BytesIO(read_file(origin, stem + ".htmltoapp"))) as package:
+        files = project_files(row)
+        expected = [*files, "LICENSE"]
+        if stem not in ANDROID_ONLY:
+            expected.append("README.md")
+        if sorted(package.namelist()) != sorted(expected) or package.read("LICENSE") != license_text:
+            raise ValueError(f"Review Android package contents and license for {stem}")
+        return {dest: (src, package.read(dest)) for dest, src in files.items()}
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--upstream", type=Path, metavar="EXAMPLES", help="compare with a released gallery or use it as the source with --write")
     parser.add_argument("--mobile-upstream", type=Path, metavar="EXAMPLES", help="the assembled iPhone and iPad app's Examples directory, including shared resources")
+    parser.add_argument("--android-upstream", type=Path, metavar="GALLERY", help="import Android-only packages and verify all shared Android files")
     parser.add_argument("--example", choices=sorted(PUBLIC), metavar="NAME", help="sync only this upstream example, keeping other public projects unchanged")
     parser.add_argument("--write", action="store_true", help="refresh public sources from upstream if supplied, the index and packages")
     args = parser.parse_args()
     origins = {stem: EXAMPLES for stem in PUBLIC}
-    for names, upstream in [(MAC_GALLERY, args.upstream), (MOBILE_LESSONS, args.mobile_upstream)]:
+    for names, upstream in [(MAC_GALLERY, args.upstream), (MOBILE_LESSONS, args.mobile_upstream),
+                            (ANDROID_ONLY, args.android_upstream)]:
         if upstream:
             for stem in names:
                 if not args.example or stem == args.example:
@@ -346,7 +410,11 @@ def main():
     rows = []
     for origin in sorted(set(origins.values())):
         names = {name for name, directory in origins.items() if directory == origin}
-        rows.extend(read_catalog(origin, origin != EXAMPLES or names != PUBLIC, names))
+        if origin != EXAMPLES:
+            rows.extend(dict(file=stem + ".html", **ANDROID_ONLY[stem]) for stem in sorted(names & ANDROID_ONLY.keys()))
+            names -= ANDROID_ONLY.keys()
+        if names:
+            rows.extend(read_catalog(origin, origin != EXAMPLES or names != PUBLIC, names))
     rows.sort(key=lambda row: row["name"].casefold())
     files, packages, platforms = {}, {}, {}
     guid_owners = {}
@@ -354,7 +422,10 @@ def main():
     for row in rows:
         stem = Path(row["file"]).stem
         origin = origins[stem]
-        sources = {dest: (src, read_file(origin, src)) for dest, src in project_files(row).items()}
+        if origin != EXAMPLES and stem in ANDROID_ONLY:
+            sources = android_sources(origin, row, license_text)
+        else:
+            sources = {dest: (src, read_file(origin, src)) for dest, src in project_files(row).items()}
         head = GalleryHead(stem, sources["index.html"][1])
         devices = platforms[row["file"]] = head.target_platforms()
         previous = None
@@ -365,10 +436,14 @@ def main():
             mobile_row, = read_catalog(args.mobile_upstream, True, {stem})
             if mobile_record(row) != mobile_row or any(read_file(args.mobile_upstream, src) != data for src, data in sources.values()):
                 raise ValueError(f"Mac and mobile releases disagree on the shared example {stem}")
-        # The Aquarium download is also distributed directly from the gallery. Keep the
-        # gallery README and its declared license so both channels deliver the same files.
+        if (args.android_upstream and stem in ANDROID_TIPS and (not args.example or args.example == stem)
+                and android_sources(args.android_upstream, row, license_text) != sources):
+            raise ValueError(f"Android and Apple releases disagree on the shared example {stem}")
+        # Aquarium Launchpad carries its MIT license in its own resource folder.
         mirror_download = stem == "AquariumLaunchpad"
-        members = {"README.md": gallery_readme(row)} if mirror_download else {"README.md": readme(row, devices), "LICENSE": license_text}
+        members = {"README.md": readme(row, devices)}
+        if not mirror_download:
+            members["LICENSE"] = license_text
         for dest, (src, content) in sources.items():
             if src in files and files[src] != content:
                 raise ValueError(f"Shared resource differs between galleries: {src}")
@@ -397,5 +472,5 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except (OSError, ValueError, KeyError) as error:
+    except (OSError, ValueError, KeyError, BadZipFile) as error:
         sys.exit(str(error))

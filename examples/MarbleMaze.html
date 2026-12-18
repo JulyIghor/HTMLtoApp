@@ -3,9 +3,9 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="htmltoapp:platforms" content="iphone, ipad, android">
+    <meta name="htmltoapp:platforms" content="iphone, ipad, macos, android">
     <meta name="htmltoapp:guid" content="00d989d8-89c6-49b3-b5a0-8c4ede030cc4">
-    <meta name="htmltoapp:version" content="1.1">
+    <meta name="htmltoapp:version" content="1.3">
     <meta name="htmltoapp:author" content="Ihor July">
     <meta name="htmltoapp:author-url" content="https://reverseeverything.com">
     <meta name="htmltoapp:fullscreen" content="true">
@@ -15,6 +15,14 @@
     <link rel="stylesheet" href="GalleryKit/interaction.css">
     <link rel="stylesheet" href="GalleryKit/workshop.css">
     <style>
+      /* Give wrapped controls their natural height before sizing the board.
+         Short landscape players use the shared side-by-side layout. */
+      @media (orientation: portrait), (height > 36rem) {
+        .play-surface .play-panel {
+          grid-template-rows: minmax(min(34%, 7rem), 1fr) auto;
+        }
+      }
+
       #board {
         /* Keep the drawing and its hit area in the same 10 by 7 proportions. */
         width: min(100%, 36rem, 142.85cqh);
@@ -58,8 +66,9 @@
         <h1>Marble Maze</h1>
         <p>Guide the brass marble to the green flag. Hold an arrow to steer. Use the on-screen buttons, a keyboard
           or a gamepad. <span id="tilt-guide" hidden>Tap <strong>Use tilt</strong> to steer by tipping your device.</span></p>
-        <p id="browser-guide" hidden>Open this project in <a href="https://htmltoapp.app/">HTML to App</a>
-          to try tilt on a supported device.</p>
+        <p id="browser-guide">Open in <a href="https://htmltoapp.app/">HTML to App</a> on Mac, iPhone, iPad or Android.
+          Tilt needs an accelerometer.</p>
+        <script>document.getElementById("browser-guide").hidden = !!window.HTMLtoApp;</script>
       </header>
       <section class="panel stack play-panel" aria-label="Maze">
         <div class="play-art"><canvas id="board" width="600" height="420"
@@ -84,7 +93,7 @@
         <summary>Design a maze</summary>
         <div>
           <p id="pad-status" class="hint">Pair a gamepad and press a button. Steer with its left stick or D-pad.</p>
-          <p id="tilt-note" class="hint" hidden>Hold the arrows to play either maze.</p>
+          <p id="tilt-note" class="hint" hidden>Hold the arrow keys or the on-screen arrows to steer without tilt.</p>
           <p>Open <code>MarbleMaze/levels.js</code>. Each character is one tile. A # is a wall, a dot is floor, S is the
             start, and G is the goal. Move one wall, save, and run again.</p>
           <p>The left stick gives gentle or full acceleration. The D-pad steers at full strength. After reaching the goal,

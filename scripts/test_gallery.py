@@ -5,6 +5,7 @@ import re
 import unittest
 from collections import Counter
 from pathlib import PurePosixPath
+from unittest.mock import patch
 from urllib.parse import unquote, urlsplit
 from zipfile import ZipFile
 
@@ -13,19 +14,24 @@ import gallery
 
 class PublicGalleryTests(unittest.TestCase):
     def test_public_gallery_platform_groups(self):
-        self.assertEqual(len(gallery.MAC_GALLERY), 40)
-        self.assertEqual(len(gallery.MOBILE_LESSONS), 16)
+        self.assertEqual(len(gallery.MAC_GALLERY), 49)
+        self.assertEqual(len(gallery.MOBILE_LESSONS), 12)
+        self.assertEqual(len(gallery.PUBLIC), 63)
         self.assertTrue(gallery.MAC_GALLERY.isdisjoint(gallery.MOBILE_LESSONS))
         rows = gallery.read_catalog(gallery.EXAMPLES, False)
         groups = Counter()
         for row in rows:
             stem = PurePosixPath(row["file"]).stem
             head = gallery.GalleryHead(stem, gallery.read_file(gallery.EXAMPLES, row["file"]))
-            groups[frozenset(head.target_platforms() - {"android"})] += 1
+            groups[frozenset(head.target_platforms())] += 1
         self.assertEqual(groups, {
-            frozenset({"iphone", "ipad"}): 16,
-            frozenset({"macos", "iphone", "ipad"}): 21,
-            frozenset({"macos"}): 19,
+            frozenset({"iphone", "ipad"}): 5,
+            frozenset({"iphone", "ipad", "android"}): 7,
+            frozenset({"macos", "iphone", "ipad"}): 6,
+            frozenset({"macos", "iphone", "ipad", "android"}): 36,
+            frozenset({"macos"}): 6,
+            frozenset({"macos", "android"}): 1,
+            frozenset({"android"}): 2,
         })
 
     def test_android_downloads_match_the_declared_platforms_and_lessons(self):
@@ -35,12 +41,31 @@ class PublicGalleryTests(unittest.TestCase):
                 head = gallery.GalleryHead(stem, package.read("index.html"))
                 if "android" in head.target_platforms():
                     declared.add(stem)
-                    self.assertIn(gallery.ANDROID_TIPS[stem], package.read("README.md").decode())
-        self.assertEqual(declared, set(gallery.ANDROID_TIPS))
+                    lesson = package.read("README.md").decode()
+                    if stem in gallery.ANDROID_ONLY:
+                        self.assertIn(gallery.ANDROID_ONLY[stem]["instructions"], lesson)
+                        self.assertNotIn("Apple devices", lesson)
+                    else:
+                        self.assertIn(gallery.ANDROID_TIPS[stem], lesson)
+        self.assertEqual(declared, gallery.ANDROID_TIPS.keys() | gallery.ANDROID_ONLY.keys())
         readme = (gallery.ROOT / "README.md").read_text(encoding="utf-8")
         section = readme.split("### Android\n", 1)[1].split("\n### ", 1)[0]
         links = re.findall(re.escape(gallery.RAW) + r"/(\w+)\.htmltoapp", section)
         self.assertCountEqual(links, declared)
+
+    def test_android_import_keeps_declared_files_and_checks_the_license(self):
+        row = {"file": "FieldKit.html"}
+        files = {"index.html": b"source", "ProjectIcon.png": b"icon", "LICENSE": b"MIT"}
+        with patch.object(gallery, "read_file", return_value=gallery.archive(files)) as read:
+            self.assertEqual(gallery.android_sources("native", row, b"MIT"), {
+                "index.html": ("FieldKit.html", b"source"),
+                "ProjectIcon.png": ("FieldKit/ProjectIcon.png", b"icon"),
+            })
+            read.assert_called_once_with("native", "FieldKit.htmltoapp")
+        for change in ({"LICENSE": b"different"}, {"unexpected.txt": b"extra"}):
+            with patch.object(gallery, "read_file", return_value=gallery.archive({**files, **change})):
+                with self.assertRaises(ValueError):
+                    gallery.android_sources("native", row, b"MIT")
 
     def test_links_point_to_the_right_files_and_sections(self):
         index = gallery.EXAMPLES / "README.md"
@@ -77,6 +102,8 @@ class PublicGalleryTests(unittest.TestCase):
                 self.assertEqual(len(package.namelist()), len(set(package.namelist())))
                 head = gallery.GalleryHead(stem, package.read("index.html"))
                 head.register_identity(owners)
+                self.assertEqual(head.values["htmltoapp:author"], "Ihor July")
+                self.assertEqual(head.values["htmltoapp:author-url"], "https://reverseeverything.com")
                 self.assertEqual(package.read("index.html"), (gallery.EXAMPLES / row["file"]).read_bytes())
                 self.assertTrue(package.read("ProjectIcon.png").startswith(b"\x89PNG\r\n\x1a\n"))
                 self.assertIn(row["sourceLesson"], package.read("README.md").decode("utf-8"))
@@ -115,10 +142,10 @@ class PublicGalleryTests(unittest.TestCase):
         mobile_tag = b'<meta name="htmltoapp:platforms" content="iphone, ipad">'
         mac_tag = b'<meta name="htmltoapp:platforms" content="macos">'
         html = b"<head><!--" + mac_tag + b"-->" + mobile_tag + b"</head><body>" + mac_tag + b"</body>"
-        self.assertEqual(gallery.GalleryHead("MarbleMaze", html).target_platforms(), {"iphone", "ipad"})
+        self.assertEqual(gallery.GalleryHead("CloudJournal", html).target_platforms(), {"iphone", "ipad"})
         for invalid in (b"<head></head><body>" + mobile_tag, b"<head>" + mobile_tag * 2, b"<head>" + mac_tag):
             with self.assertRaises(ValueError):
-                gallery.GalleryHead("MarbleMaze", invalid).target_platforms()
+                gallery.GalleryHead("CloudJournal", invalid).target_platforms()
 
 
 class GalleryIdentityTests(unittest.TestCase):

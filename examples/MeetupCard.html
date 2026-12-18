@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="htmltoapp:platforms" content="iphone, ipad, macos, android">
+<meta name="htmltoapp:guid" content="ad7acb7d-119b-4f89-bb4c-be1124fccbda">
+<meta name="htmltoapp:version" content="1.1.0">
+<meta name="htmltoapp:author" content="Ihor July">
+<meta name="htmltoapp:author-url" content="https://reverseeverything.com">
+<meta name="htmltoapp:fullscreen" content="true">
+<title>Meetup Card</title>
+<link rel="stylesheet" href="GalleryKit/spacing.css">
+<link rel="stylesheet" href="GalleryKit/interaction.css">
+<style>
+:root {
+  color-scheme:light dark;
+  --paper:#f9f2ed; --ink:#381e37; --soft:#735867; --panel:white; --edge:#d9c5be;
+  --tint:#ffe0cf; --accent:#852f1c; --primary:#542243; --on-primary:white;
+}
+@media (prefers-color-scheme:dark) {
+  :root {
+    --paper:#211620; --ink:#fff1ea; --soft:#dfbfca; --panel:#332431; --edge:#715263;
+    --tint:#5b302e; --accent:#ffccb3; --primary:#ffc0a5; --on-primary:#42162d;
+  }
+}
+* { box-sizing:border-box; min-width:0 }
+[hidden], output:empty { display:none !important }
+body {
+  margin:0; background:var(--paper); color:var(--ink); font:16px/1.4 system-ui,sans-serif;
+  padding:max(var(--page-inset),env(safe-area-inset-top)) max(var(--page-inset),env(safe-area-inset-right))
+          max(var(--page-inset),env(safe-area-inset-bottom)) max(var(--page-inset),env(safe-area-inset-left));
+}
+body :not(input) { -webkit-user-select:none; user-select:none }
+main { margin:auto; max-width:36rem; display:grid; grid-auto-rows:max-content; gap:var(--section-gap); overflow-wrap:anywhere }
+h1,h2,p { margin:0; overflow-wrap:anywhere }
+h1 { font-size:1.5rem; font-weight:750; letter-spacing:-.04em; padding-inline-end:52px }
+h2 { font-size:1.1rem; letter-spacing:-.02em }
+article { background:#401e3b; color:#fff8ed; border-radius:20px; overflow:hidden }
+.scene { display:block; width:100% }
+.details { padding:var(--panel-inset); display:grid; gap:6px }
+#cardTitle { font-size:1.8rem; line-height:1.14; letter-spacing:-.045em }
+#cardPlace { color:#ffdbc7; font-size:.95rem }
+.stub { position:relative; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center;
+  gap:8px; padding:14px 16px; border-top:2px dashed #995e77; font-weight:650; font-size:.92rem }
+.stub::before,.stub::after { content:""; position:absolute; background:var(--paper); width:16px;
+  height:16px; border-radius:50%; top:-9px }
+.stub::before { left:-8px }
+.stub::after { right:-8px }
+#cardTime { font-variant-numeric:tabular-nums; color:#ffc496 }
+section { padding:var(--panel-inset); background:var(--panel); border-radius:18px; display:grid; gap:var(--group-gap) }
+.row { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr)); gap:8px; align-items:stretch }
+label { display:grid; gap:6px; align-content:end; font-size:.88rem; font-weight:650 }
+input,select,button { width:100%; max-width:100%; min-height:48px; border-radius:12px; color:inherit; font:400 1rem system-ui;
+  padding:10px; background:var(--panel); border:1px solid var(--edge) }
+button { border:0; cursor:pointer; background:var(--tint); color:var(--accent); font-size:.94rem; font-weight:680;
+  overflow-wrap:anywhere }
+#map,#calendar { background:var(--primary); color:var(--on-primary) }
+button:enabled:active { filter:brightness(.9) }
+button:disabled { opacity:.6; cursor:default }
+:focus-visible { outline:3px solid var(--accent); outline-offset:2px }
+.row button:focus-visible { outline-offset:-5px; outline-color:var(--on-primary) }
+.note,output { font-size:.89rem; color:var(--soft); overflow-wrap:anywhere }
+.schedule { display:grid; gap:var(--group-gap) }
+@media (min-width:32rem) { .schedule { grid-template-columns:2fr 1fr; gap:8px } }
+</style>
+</head>
+<body data-tool="meetup-card">
+<main data-gallery-scroll>
+  <h1>Meetup Card</h1>
+  <p id="browser-guide" class="note" hidden>Make a card here or open it in <a href="https://htmltoapp.app/" target="_blank" rel="noopener noreferrer">HTML to App</a> to use the actions available on your device.</p>
+  <script>
+    document.getElementById("browser-guide").hidden =
+      typeof window.HTMLtoApp?.device?.getInfo === "function" ||
+      typeof window.HTMLtoApp?.consumeLaunchItems === "function";
+  </script>
+  <article aria-label="Meetup preview">
+    <svg class="scene" viewBox="0 0 360 106" aria-hidden="true">
+      <defs>
+        <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1">
+          <stop stop-color="#ff845e"/><stop offset="1" stop-color="#ffd692"/>
+        </linearGradient>
+      </defs>
+      <path fill="url(#dusk)" d="M0 0H360V106H0Z"/>
+      <circle fill="#fff3bf" cx="238" cy="52" r="34"/>
+      <path fill="#e77660" d="M0 61Q40 32 92 57T193 59Q236 42 296 59L360 42V97H0Z"/>
+      <path fill="#a4455c" d="M0 74Q62 49 117 64T211 71H260V58H270V45H276V62H283V54H294V74H360V92H0Z"/>
+      <g fill="none" stroke="#6c2b50" stroke-width="2">
+        <path d="M-5 54Q30 50 67 13Q113 62 161 35Q181 60 226 61M0 59L235 64" stroke-width="3"/>
+        <path d="M67 10V86M161 32V86" stroke-width="7"/>
+        <path d="M12 49V59M25 44V59M38 37V59M51 27V60M81 26V60M94 35V61M107 41V61M120 44V61M133 45V62M146 42V62M175 48V63M189 55V63M203 59V64"/>
+        <path d="M124 18q5 -1 8 3q3 -5 9 -6m18 0q3 0 5 2q2 -3 6 -4" stroke-linecap="round"/>
+      </g>
+      <path fill="#f88a68" d="M0 75H360V106H0Z"/>
+      <path stroke="#ffe999" stroke-width="3" stroke-linecap="round" d="M220 78H255M209 83H243M232 88H248M217 93H231"/>
+      <path fill="#401e3b" d="M0 78L35 84L65 97H264L285 86V71H301V34H304L310 14L316 34H319V71H332V59H341V74H360V106H0Z"/>
+      <circle fill="#ffcf86" cx="310" cy="43" r="6"/>
+      <path fill="none" stroke="#401e3b" stroke-width="1.5" d="M310 39V43L313 45"/>
+      <path fill="#fff2d1" d="M120 74L133 55V74ZM136 63L144 74H136Z"/>
+      <path fill="#401e3b" d="M115 76H148L142 82H123Z"/>
+      <path stroke="#a4455c" stroke-width="2" stroke-linecap="round" d="M77 81H105M128 86H154M159 82H180M87 90H113"/>
+    </svg>
+    <div class="details">
+      <h2 id="cardTitle"></h2>
+      <p id="cardPlace"></p>
+    </div>
+    <div class="stub"><span id="cardDate"></span><span id="cardTime"></span></div>
+  </article>
+  <div class="row">
+    <button id="map" disabled>Open map</button>
+    <button id="calendar" disabled>Export event</button>
+  </div>
+  <output id="status" role="status"></output>
+  <section>
+    <h2>Edit meetup</h2>
+    <label>Title<input id="title" maxlength="40" value="Harbor walk"></label>
+    <label>Place<input id="place" maxlength="80" value="Ferry Building, San Francisco"></label>
+    <div class="schedule">
+      <label>Start in local time<input id="start" type="datetime-local" max="2099-12-31T23:59"></label>
+      <label>Duration<select id="minutes">
+        <option value="30">30 minutes</option><option value="45">45 minutes</option>
+        <option value="60" selected>1 hour</option><option value="90">90 minutes</option>
+        <option value="120">2 hours</option>
+      </select></label>
+    </div>
+    <p class="note" id="hint">Export an .ics file to keep the event. Open it in a calendar app to review and add it.</p>
+  </section>
+  <section hidden>
+    <h2>Leave 30 minutes early</h2>
+    <p class="note" id="alarmHint"></p>
+    <button id="alarm">Set alarm</button>
+    <output role="status"></output>
+  </section>
+  <section hidden>
+    <h2>Contact</h2>
+    <label>Phone number (optional)<input id="phone" type="tel" autocomplete="off" maxlength="28" placeholder="7 to 15 digits"></label>
+    <button id="dial">Open dialer</button>
+    <output role="status"></output>
+  </section>
+  <section hidden>
+    <h2>Home screen</h2>
+    <p class="note" id="widgetHint">Pin a public snapshot of this title, place and start time. The widget stays as it was when pinned.</p>
+    <button id="widget">Pin snapshot</button>
+    <output role="status"></output>
+  </section>
+</main>
+<script type="module">
+const api = window.HTMLtoApp, android = api?.android;
+const get = id => document.getElementById(id);
+const nativeMap = typeof android?.intents?.openMap === "function";
+const nativeEvent = typeof android?.intents?.calendarEvent === "function";
+const nativeDial = typeof android?.intents?.dial === "function";
+const openLink = !android && typeof api?.links?.open === "function";
+const canAlarm = typeof android?.clock?.setAlarm === "function";
+const canPin = typeof android?.widgets?.pin === "function";
+
+if (nativeEvent) {
+  get("calendar").textContent = "Draft event";
+  get("hint").textContent = "Edits last until you close the card. Save the event in Calendar to keep it.";
+}
+if (!nativeMap) get("map").textContent = "Open Apple Maps";
+get("dial").closest("section").hidden = !nativeDial && !openLink;
+if (openLink) get("dial").textContent = "Call number";
+get("alarm").closest("section").hidden = !canAlarm;
+get("widget").closest("section").hidden = !android;
+if (!canPin) get("widgetHint").textContent = "Save the project on Android to pin a public snapshot on a compatible launcher.";
+
+const minute = 60000;
+const stamp = date => new Date(+date - date.getTimezoneOffset() * minute).toISOString().slice(0, 16);
+const time = date => stamp(date).slice(11);
+const day = new Intl.DateTimeFormat(undefined, {weekday:"short", month:"short", day:"numeric", year:"numeric"});
+const editHint = get("hint").textContent;
+let busy = false;
+
+// Clock accepts only the hour and minute. Check the next occurrence before handing off.
+function nextTime(hour, minutes) {
+  const date = new Date();
+  date.setHours(hour, minutes, 0, 0);
+  if (+date <= Date.now()) date.setDate(date.getDate() + 1);
+  return date;
+}
+get("start").value = stamp(new Date(+nextTime(17, 0) + 30 * minute));
+
+function update() {
+  const title = get("title").value.trim(), place = get("place").value.trim();
+  const phone = get("phone").value.replace(/[ ().-]/g, "");
+  const value = get("start").value;
+  const start = new Date(value);
+  const valid = Number.isFinite(+start) && get("start").validity.valid && stamp(start) === value;
+  const end = new Date(+start + Number(get("minutes").value) * minute);
+  const leave = new Date(+start - 30 * minute);
+  const ready = valid && +start > Date.now() && title && place;
+  const next = valid && +leave === +nextTime(leave.getHours(), leave.getMinutes());
+
+  get("cardTitle").textContent = title || "Your meetup";
+  get("cardPlace").textContent = place || "Choose a meeting place";
+  get("cardDate").textContent = valid ? day.format(start) : "Choose a date";
+  get("cardTime").textContent = valid ? time(start) + " - " + time(end) +
+    (start.getDate() === end.getDate() ? "" : " (+1 day)") : "";
+  get("hint").textContent = !valid || +start <= Date.now() ? "Choose a valid future time."
+    : !title || !place ? "Enter a title and place to complete the card." : editHint;
+  get("alarm").textContent = valid ? "Set alarm for " + time(leave) : "Set alarm";
+  get("alarmHint").textContent = !valid || +leave <= Date.now() ? "Choose a start time more than 30 minutes from now."
+    : next ? "Clock uses the next occurrence of this time. It receives no date."
+    : "Clock takes a time only. Try again when the departure is within the next 24 hours.";
+
+  get("map").disabled = busy || !place;
+  get("calendar").disabled = busy || !ready;
+  get("alarm").disabled = busy || !canAlarm || !ready || !next;
+  get("widget").disabled = busy || !canPin || !ready;
+  get("dial").disabled = busy || !(nativeDial || openLink) || !/^(?:\+[1-9][0-9]{6,14}|[0-9]{7,15})$/.test(phone) || !/[1-9]/.test(phone);
+  return {title, place, phone, start, end, leave};
+}
+
+// Calendar text uses escaped punctuation and folded lines of at most 75 UTF-8 bytes.
+function calendarText(name, value) {
+  const encoder = new TextEncoder();
+  const escaped = value.replace(/[\\;,]/g, "\\$&").replace(/\r\n?|\n/g, "\\n");
+  let line = name + ":", bytes = line.length;
+  for (const char of escaped) {
+    const size = encoder.encode(char).length;
+    if (bytes + size > 75) {
+      line += "\r\n ";
+      bytes = 1;
+    }
+    line += char;
+    bytes += size;
+  }
+  return line;
+}
+
+function exportEvent({title, place, start, end}) {
+  // Keep both instants unambiguous even across midnight or a change in local time.
+  const utc = date => date.toISOString().slice(0, 19).replace(/[-:]/g, "") + "Z";
+  const uid = crypto.getRandomValues(new Uint32Array(4)).join("-");
+  const event = [
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//HTML to App//Meetup Card//EN",
+    "BEGIN:VEVENT", "UID:" + uid + "@meetup-card", "DTSTAMP:" + utc(new Date()),
+    "DTSTART:" + utc(start), "DTEND:" + utc(end),
+    calendarText("SUMMARY", title), calendarText("LOCATION", place),
+    "END:VEVENT", "END:VCALENDAR", ""
+  ].join("\r\n");
+  const url = URL.createObjectURL(new Blob([event], {type:"text/calendar;charset=utf-8"}));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "Meetup.ics";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  return "Export requested. Open Meetup.ics in a calendar app to add the event.";
+}
+
+const actions = {
+  map: ({place}) => {
+    if (nativeMap) return android.intents.openMap({query:place});
+    const query = "maps.apple.com/?q=" + encodeURIComponent(place);
+    if (openLink) return api.links.open("maps://" + query);
+    const link = document.createElement("a");
+    link.href = "https://" + query;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.click();
+    return "Apple Maps requested.";
+  },
+  calendar: nativeEvent ? ({title, place, start, end}) =>
+    android.intents.calendarEvent({title, location:place, start:+start, end:+end}) : exportEvent,
+  alarm: ({title, leave}) => android.clock.setAlarm({label:title, hour:leave.getHours(), minute:leave.getMinutes()}),
+  dial: ({phone}) => nativeDial ? android.intents.dial(phone) : api.links.open("tel:" + phone),
+  widget: ({title, place, start}) => android.widgets.pin({title, text:day.format(start) + " " + time(start) + " / " + place})
+};
+
+for (const [id, request] of Object.entries(actions)) {
+  const button = get(id);
+  const output = button.closest("section")?.querySelector("output") || get("status");
+  button.onclick = async () => {
+    const card = update();
+    if (button.disabled) return;
+    busy = true;
+    update();
+    output.textContent = "Waiting for your choice...";
+    try {
+      const opened = await request(card);
+      output.textContent = typeof opened === "string" ? opened
+        : openLink ? (opened ? "Link opened." : "Link not opened.")
+        : !opened ? "Cancelled."
+        : id === "widget" ? "Request sent to your launcher." : "Request sent to Android.";
+    } catch (error) {
+      output.textContent = error.message;
+    } finally {
+      busy = false;
+      update();
+    }
+  };
+}
+document.addEventListener("input", () => {
+  if (!busy) document.querySelectorAll("output").forEach(output => output.textContent = "");
+  update();
+});
+document.addEventListener("visibilitychange", update);
+update();
+</script>
+</body>
+</html>
+<!--
+MIT License
+
+Copyright (c) 2026 Ihor July
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->

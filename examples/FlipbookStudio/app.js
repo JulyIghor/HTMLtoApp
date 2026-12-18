@@ -11,8 +11,14 @@ const key = "flipbook-studio.v1",
   paper = $("paper"),
   ctx = paper.getContext("2d");
 const output = window.HTMLtoApp;
-$("photos").hidden = !output?.photos?.saveImage;
-$("share").hidden = !output?.share?.file;
+const saveToFile = !!output?.android;
+// Android's native image save and a regular download both open the document picker.
+$("photos").hidden = typeof output?.photos?.saveImage !== "function";
+$("share").hidden = typeof output?.share?.file !== "function";
+if (saveToFile && !$("photos").hidden) {
+  $("photos").textContent = "Save PNG strip";
+  $("save").hidden = true;
+}
 let frames = [
     []
   ],
@@ -195,8 +201,9 @@ $("undo").onclick = () => {
   persist();
 };
 $("remove").onclick = () => {
-  finish();
   const dialog = $("confirm-delete");
+  if (dialog.open) return;
+  finish();
   dialog.returnValue = "";
   dialog.showModal();
 };
@@ -283,7 +290,8 @@ async function exportStrip(action) {
       const completed = action === "photos"
         ? await output.photos.saveImage(png, "Flipbook-strip.png")
         : await output.share.file(png, "Flipbook-strip.png");
-      $("status").textContent = !completed ? "Cancelled." : action === "photos" ? "Strip saved to Photos." : "Strip shared.";
+      $("status").textContent = !completed ? "Cancelled." : action === "share" ? "Strip shared." :
+        saveToFile ? "PNG strip saved." : "Strip saved to Photos.";
     }
   } catch (error) {
     $("status").textContent = error.message || String(error);

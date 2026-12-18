@@ -1,3 +1,5 @@
+import { bindFilePicker, saveCopy } from "../GalleryKit/files.js";
+
 const TEXT_EXTENSIONS = new Set([
   "txt",
   "md",
@@ -45,6 +47,8 @@ const editorMeta = document.getElementById("editorMeta");
 const roleBadge = document.getElementById("roleBadge");
 const writeBadge = document.getElementById("writeBadge");
 const saveButton = document.getElementById("saveButton");
+const copyButton = document.getElementById("copyButton");
+const openButton = document.getElementById("openFile");
 const reloadButton = document.getElementById("reloadButton");
 const editor = document.getElementById("editor");
 const emptyEditor = document.getElementById("emptyEditor");
@@ -152,8 +156,13 @@ function resetEditor(message) {
 // For Finder items, ask the runtime whether this export can write changes back.
 function canMutate() {
   const root = currentRoot();
-  if (root && root.droppedFile) return false;
-  return !!state.runtime.canWriteBack;
+  return !!(root && !root.droppedFile && root.writable && state.runtime.canWriteBack);
+}
+
+function canSave() {
+  const doc = state.currentDocument;
+  return !!(doc?.writable && doc.itemId === currentRoot()?.id && canMutate() &&
+    typeof bridge()?.writeText === "function");
 }
 
 function canCreateInsideCurrentFolder() {
@@ -224,9 +233,11 @@ function hideDropOverlay() {
 
 function updateRuntime(runtime) {
   state.runtime = Object.assign(defaultRuntime(), runtime || {});
-  roleBadge.textContent = state.runtime.role === "editor" ? "Editor" : "Viewer";
-  writeBadge.textContent = state.runtime.canWriteBack ? "Write Back" : "Read Only";
-  writeBadge.className = `badge ${state.runtime.canWriteBack ? "success" : "warning"}`;
+  const folders = state.runtime.allowFolders && typeof bridge()?.list === "function";
+  document.querySelector(".app").classList.toggle("files-only", !folders);
+  document.querySelector(".lead").textContent = folders
+    ? "Choose text files or drop a folder. Choose Export App for Finder support on Mac."
+    : "Choose text files to edit and save as copies.";
   renderButtons();
 }
 
@@ -237,8 +248,7 @@ function renderRoots() {
   if (!state.roots.length) {
     const empty = document.createElement("div");
     empty.className = "empty-panel";
-    empty.textContent =
-      "Drop a text file or folder into this preview. Use a disposable copy because Save changes the original file. Choose Export App to use Finder Open With.";
+    empty.textContent = "Opened files appear here.";
     rootList.appendChild(empty);
     return;
   }
@@ -275,7 +285,7 @@ function renderBrowser() {
     entryList.innerHTML = "";
     const empty = document.createElement("div");
     empty.className = "empty-panel";
-    empty.textContent = "Open the exported app from Finder with a matching file or folder.";
+    empty.textContent = "Drop a folder here to browse its files.";
     entryList.appendChild(empty);
     renderButtons();
     return;
@@ -288,9 +298,9 @@ function renderBrowser() {
     entryList.innerHTML = "";
     const empty = document.createElement("div");
     empty.className = "empty-panel";
-    empty.innerHTML = root.droppedFile
-      ? "This file was opened read-only by the web file API, so Save is disabled. Choose Export App with the Editor role and Open With enabled, then open a disposable text file with the exported app to test native write-back."
-      : "This launch item is a file. Save writes directly back to that same path when the app role is <code>Editor</code>.";
+    empty.textContent = canSave() && !state.runtime.saveAsOnly
+      ? "Save replaces the original file."
+      : "Save a separate copy to keep your changes.";
     entryList.appendChild(empty);
     renderButtons();
     return;
@@ -353,8 +363,17 @@ function renderButtons() {
   const root = currentRoot();
   const hasDocument = !!state.currentDocument;
   const canRefresh = !!root && !state.busy;
-
-  saveButton.disabled = !hasDocument || !canMutate() || state.busy;
+  const nativeSave = canSave();
+  const copyOnly = !nativeSave || state.runtime.saveAsOnly;
+  openButton.disabled = state.busy;
+  saveButton.hidden = hasDocument && !nativeSave;
+  saveButton.disabled = !nativeSave || state.busy;
+  saveButton.textContent = state.runtime.saveAsOnly ? "Save As..." : "Save";
+  copyButton.hidden = !hasDocument || nativeSave;
+  copyButton.disabled = copyButton.hidden || state.busy;
+  roleBadge.textContent = state.runtime.role === "editor" && !root?.droppedFile ? "Editor" : "Viewer";
+  writeBadge.textContent = !hasDocument ? "No file" : copyOnly ? "Copy only" : "Write Back";
+  writeBadge.className = `badge ${copyOnly ? "warning" : "success"}`;
   reloadButton.disabled = !hasDocument || !canRefresh;
   upButton.disabled = !(root && root.isDirectory && state.currentFolderPath) || state.busy;
   refreshButton.disabled = !(root && root.isDirectory) || state.busy;
@@ -370,7 +389,9 @@ function renderButtons() {
       state.currentDocument.name ||
       basename(state.currentDocument.relativePath || "") ||
       "Untitled";
-    editorMeta.textContent = state.currentDocument.path || "Opened from Finder";
+    editorMeta.textContent = copyOnly
+      ? "Save a separate UTF-8 copy. The original stays unchanged."
+      : "Save replaces " + (state.currentDocument.path || state.currentDocument.name);
     footMeta.textContent = `Encoding: ${state.currentDocument.encoding || "utf-8"}${state.dirty ? "  •  Unsaved changes" : "  •  Saved"}`;
   } else {
     editor.hidden = true;
@@ -382,6 +403,7 @@ function renderButtons() {
 async function handleLaunchItems(items, replaceExisting) {
   const normalized = normalizeRoots(items);
   if (!normalized.length && !replaceExisting) return;
+  if (replaceExisting && !confirmDiscardIfNeeded("opening another selection")) return;
 
   const previousKey = state.rootKey;
   state.roots = replaceExisting ? normalized : dedupeRoots(state.roots.concat(normalized));
@@ -496,7 +518,9 @@ async function openDocument(root, relativePath, fallbackName, confirmDiscard = t
     setStatus(`Opening ${label}...`);
 
     try {
+      if (root.droppedFile.size > 8 * 1024 * 1024) throw Error("Choose a text file up to 8 MiB.");
       const text = await GalleryActivity.run("Reading " + label + "...", () => root.droppedFile.text());
+      if (currentRoot() !== root) return;
       state.currentDocument = {
         itemId: root.id,
         relativePath: "",
@@ -527,7 +551,10 @@ async function openDocument(root, relativePath, fallbackName, confirmDiscard = t
   }
 
   const fs = bridge();
-  if (!fs) return;
+  if (typeof fs?.readText !== "function") {
+    setStatus("Use Open text files to choose a document.", "warning");
+    return;
+  }
 
   state.busy = true;
   renderButtons();
@@ -535,8 +562,10 @@ async function openDocument(root, relativePath, fallbackName, confirmDiscard = t
 
   try {
     const opened = await GalleryActivity.run("Reading " + label + "...", () => fs.readText(root.id, targetPath));
+    if (currentRoot() !== root) return;
     state.currentDocument = {
       itemId: opened.itemId || root.id,
+      writable: opened.writable ?? root.writable,
       relativePath: opened.relativePath || targetPath,
       name: opened.name || fallbackName || basename(targetPath) || root.name || "Untitled",
       path: opened.path || root.path || "",
@@ -559,10 +588,11 @@ async function openDocument(root, relativePath, fallbackName, confirmDiscard = t
   }
 }
 
-// Write back to the same item that was opened. Keep the editor dirty until the write succeeds.
+// The host chooses between an authorized write-back and a confirmed Save As.
 async function saveDocument() {
   const fs = bridge();
-  if (!fs || !state.currentDocument || !canMutate()) return;
+  if (state.busy || !canSave()) return;
+  const doc = state.currentDocument, text = editor.value;
 
   state.busy = true;
   renderButtons();
@@ -570,22 +600,21 @@ async function saveDocument() {
 
   try {
     const result = await fs.writeText(
-      state.currentDocument.itemId,
-      editor.value,
-      state.currentDocument.relativePath || "",
+      doc.itemId,
+      text,
+      doc.relativePath || "",
       {
-        encoding: state.currentDocument.encoding || "utf-8",
+        encoding: state.runtime.saveAsOnly ? "utf-8" : doc.encoding || "utf-8",
         atomic: true,
         createIntermediates: true
       }
     );
-    state.currentDocument.encoding =
-      result.encoding || state.currentDocument.encoding || "utf-8";
-    state.currentDocument.path = result.path || state.currentDocument.path;
-    state.savedText = editor.value;
-    state.dirty = false;
-    setStatus(`Saved ${state.currentDocument.name}`, "success");
-    footMeta.textContent = `Encoding: ${state.currentDocument.encoding || "utf-8"}  •  Saved`;
+    if (doc !== state.currentDocument) return;
+    doc.encoding = result.encoding || doc.encoding || "utf-8";
+    doc.path = result.path || doc.path;
+    state.savedText = text;
+    state.dirty = editor.value !== text;
+    setStatus(`Saved ${doc.name}${result.savedCopy ? " as a copy" : ""}`, "success");
     if (currentRoot() && currentRoot().isDirectory)
       await loadFolder(state.currentFolderPath || "");
   } catch (error) {
@@ -732,6 +761,20 @@ editor.addEventListener("input", () => {
   renderButtons();
 });
 
+bindFilePicker(openButton, document.getElementById("files"), files => {
+  const roots = files.filter(file => isProbablyText(file.name)).map(file => makeDroppedRoot(file));
+  if (roots.length) handleLaunchItems(roots, true);
+  else setStatus("Choose a supported text file.", "warning");
+});
+
+copyButton.addEventListener("click", () => {
+  if (!state.currentDocument || copyButton.disabled) return;
+  const name = state.currentDocument.name || "Document.txt";
+  saveCopy(new Blob([editor.value], { type: "text/plain;charset=utf-8" }), name.replace(/(\.[^.]+)?$/, " copy$1"));
+  // The native picker can be cancelled. A download request is not proof of a save.
+  setStatus("Copy requested. Finish saving in the file picker.");
+});
+
 saveButton.addEventListener("click", async () => {
   await saveDocument();
 });
@@ -765,7 +808,8 @@ window.addEventListener("keydown", async (event) => {
     (event.metaKey || event.ctrlKey) && !event.shiftKey && event.key.toLowerCase() === "s";
   if (!pressedSave) return;
   event.preventDefault();
-  await saveDocument();
+  if (canSave()) await saveDocument();
+  else copyButton.click();
 });
 
 window.addEventListener("dragenter", (event) => {
@@ -807,16 +851,10 @@ window.addEventListener("htmltoapp-open", async (event) => {
 
 window.addEventListener("htmltoapp-runtime", (event) => {
   updateRuntime(event.detail || defaultRuntime());
-  const message = state.runtime.canWriteBack
-    ? "Editor role is active. Save replaces the opened file, and folder actions stay scoped to the opened folder."
-    : "Viewer mode is active. The bridge is read-only until the generated app role is set to Editor.";
-  if (!state.currentDocument) editorMeta.textContent = message;
 });
 
 updateRuntime((window.HTMLtoApp && window.HTMLtoApp.runtime) || defaultRuntime());
 renderRoots();
 renderBrowser();
-resetEditor(
-  "Package this file with HTML to App and launch it on a Finder-selected text file or folder."
-);
+resetEditor("Open a file to begin.");
 handleLaunchItems((window.HTMLtoApp && window.HTMLtoApp.launchItems) || [], true);

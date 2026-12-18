@@ -3,9 +3,9 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="htmltoapp:platforms" content="iphone, ipad">
+    <meta name="htmltoapp:platforms" content="iphone, ipad, android">
     <meta name="htmltoapp:guid" content="7d15e73f-fa42-4d6e-acfa-926272d74941">
-    <meta name="htmltoapp:version" content="1.0">
+    <meta name="htmltoapp:version" content="1.1">
     <meta name="htmltoapp:author" content="Ihor July">
     <meta name="htmltoapp:author-url" content="https://reverseeverything.com">
     <meta name="htmltoapp:fullscreen" content="true">
@@ -15,6 +15,8 @@
     <link rel="stylesheet" href="GalleryKit/interaction.css">
     <link rel="stylesheet" href="GalleryKit/workshop.css">
     <style>
+      body :is(h1, p, output) { -webkit-user-select: none; user-select: none; }
+
       #dial {
         position: relative;
         width: min(100%, 15rem);
@@ -56,8 +58,8 @@
         <p class="kicker">Field instruments / 01</p>
         <h1>Pocket Level</h1>
         <p>Set a reference on one surface, then see how closely another matches it.</p>
-        <p id="browser-guide" hidden>Open this project in <a href="https://htmltoapp.app/">HTML to App</a> on iPhone
-          or iPad for the mobile player.</p>
+        <p id="browser-guide">For live readings, open <a href="https://htmltoapp.app/">HTML to App</a> on an iPhone, iPad or Android device with an accelerometer.</p>
+        <script>document.getElementById("browser-guide").hidden = !!window.HTMLtoApp;</script>
       </header>
       <section class="panel stack play-panel" aria-label="Level">
         <div class="play-art"><div id="dial" aria-hidden="true"><i id="bubble"></i></div></div>

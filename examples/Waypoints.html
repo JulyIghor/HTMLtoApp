@@ -5,15 +5,28 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="htmltoapp:platforms" content="iphone, ipad, macos">
     <meta name="htmltoapp:guid" content="b3c04779-8175-4403-ad2d-77f5bced7c02">
-    <meta name="htmltoapp:version" content="1.0">
+    <meta name="htmltoapp:version" content="1.1">
     <meta name="htmltoapp:author" content="Ihor July">
     <meta name="htmltoapp:author-url" content="https://reverseeverything.com">
     <meta name="htmltoapp:fullscreen" content="true">
     <meta name="htmltoapp:open-with" content="permissions=location">
+    <meta name="htmltoapp:private" content="true">
     <title>Waypoints</title>
     <link rel="stylesheet" href="GalleryKit/spacing.css">
     <link rel="stylesheet" href="GalleryKit/interaction.css">
     <link rel="stylesheet" href="GalleryKit/instruments.css">
+    <style>
+        main { overflow-wrap: anywhere; }
+        canvas { height: auto; }
+        .actions { align-items: stretch; }
+        .actions button { flex: 1 1 80px; min-width: 0; }
+        #tracking, #maps { display: grid; gap: var(--copy-gap); }
+        #track-note, #map-note, #summary { font-size: .9rem; }
+        #summary { color: var(--accent); font-variant-numeric: tabular-nums; }
+        /* Keep the scrollable instrument above the player's native Stop Tracking button. */
+        body.tracking { padding-bottom: calc(max(var(--page-inset), env(safe-area-inset-bottom)) + 64px); }
+        body.tracking canvas { max-height: 32vh; }
+    </style>
     <script defer src="Waypoints/app.js"></script>
 </head>
 <body class="location">
@@ -21,7 +34,7 @@
     <header>
         <small>FIELD NOTES / LOCATION</small>
         <h1>Waypoints</h1>
-        <p>Measure a straight-line distance between two locations.</p>
+        <p id="intro">Measure a straight-line distance between two locations.</p>
     </header>
     <p id="browser-guide">Open this project in <a href="https://htmltoapp.app/">HTML to App</a> for native features.</p>
     <section>
@@ -31,14 +44,28 @@
             <div>Bearing<strong id="bearing">-</strong></div>
             <div>Accuracy<strong id="accuracy">-</strong></div>
         </div>
+        <p id="summary" hidden></p>
         <p id="points" data-copyable></p>
     </section>
-    <div class="actions">
-        <button id="read">Set origin</button>
+    <p id="status" role="status">Take two readings or try a sample. Nothing is saved.</p>
+    <div class="actions" id="measure">
+        <button id="read" disabled>Set origin</button>
         <button id="demo">Try sample</button>
         <button id="clear">Reset</button>
     </div>
-    <p id="status" role="status">Use two readings or try a sample route. No background tracking.</p>
+    <div id="tracking" hidden>
+        <div class="actions">
+            <button id="track" aria-describedby="track-note">Start trail</button>
+        </div>
+        <p id="track-note">Tracking stops when you leave the app.</p>
+    </div>
+    <div id="maps" hidden>
+        <div class="actions">
+            <button id="map" aria-describedby="map-note" hidden>Show map</button>
+            <button id="walk" aria-describedby="map-note" hidden>Walking route</button>
+        </div>
+        <p id="map-note"></p>
+    </div>
 </main>
 </body>
 </html>

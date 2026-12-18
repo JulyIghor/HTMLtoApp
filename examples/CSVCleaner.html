@@ -2,9 +2,9 @@
 <html lang="en" data-theme="leaf">
   <head>
     <meta charset="utf-8">
-    <meta name="htmltoapp:platforms" content="macos, iphone, ipad">
+    <meta name="htmltoapp:platforms" content="iphone, ipad, macos, android">
     <meta name="htmltoapp:guid" content="ba97009c-e039-4e19-9f06-589cfb4d46bb">
-    <meta name="htmltoapp:version" content="1.0">
+    <meta name="htmltoapp:version" content="1.1">
     <meta name="htmltoapp:author" content="Ihor July">
     <meta name="htmltoapp:author-url" content="https://reverseeverything.com">
     <meta name="htmltoapp:fullscreen" content="true">
@@ -19,6 +19,7 @@
     <script defer src="GalleryKit/activity.js"></script>
     <style>
       td { white-space: pre-wrap; }
+      #queue { min-width: 0; max-width: 100%; }
     </style>
     <script type="module" src="CSVCleaner/app.js"></script>
     <!-- Folder projects use ProjectIcon.png beside index.html for their app icon. -->
@@ -40,7 +41,7 @@
       <section class="panel stack">
         <div class="bar">
           <button type="button" id="openFile" aria-haspopup="dialog" aria-controls="file">Open CSV or TSV...</button>
-          <input hidden type="file" id="file" accept=".csv,.tsv" multiple>
+          <input hidden type="file" id="file" accept=".csv,.tsv,text/csv,text/tab-separated-values" multiple>
           <button id="sample">Use sample CSV</button>
           <label id="queueLabel" hidden>Opened files <select id="queue"></select></label>
         </div>

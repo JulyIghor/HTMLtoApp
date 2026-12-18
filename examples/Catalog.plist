@@ -67,9 +67,9 @@
 		<key>category</key>
 		<string>Audio</string>
 		<key>summary</key>
-		<string>Play local audio files and browse tracks from folders using native file-opening integration.</string>
+		<string>Play local audio files in a queue.</string>
 		<key>instructions</key>
-		<string>Run the project and drop compatible audio files into the preview. Media files are not bundled with this example. Export the app to open tracks directly from Finder.</string>
+		<string>Choose tracks and press Play.</string>
 	</dict>
 	<dict>
 		<key>name</key>
@@ -93,7 +93,12 @@
 		<key>summary</key>
 		<string>A camera viewer with still capture, mirroring, frame guides, and image export.</string>
 		<key>instructions</key>
-		<string>Choose Run, then Start Camera. Allow camera access when WebKit and macOS ask. Connect a camera to capture stills. Export App creates a separate app with its own camera permission.</string>
+		<string>Start the camera, allow access and take a photo.</string>
+		<key>sharedResources</key>
+		<array>
+			<string>spacing.css</string>
+			<string>interaction.css</string>
+		</array>
 	</dict>
 	<dict>
 		<key>file</key>
@@ -136,6 +141,10 @@
 		<array>
 			<string>media</string>
 		</array>
+		<key>mobileTopics</key>
+		<array>
+			<string>photos</string>
+		</array>
 		<key>name</key>
 		<string>Color Walk</string>
 		<key>category</key>
@@ -158,8 +167,6 @@
 			<string>workshop.css</string>
 			<string>workshop.js</string>
 		</array>
-		<key>mobileLesson</key>
-		<true/>
 	</dict>
 	<dict>
 		<key>name</key>
@@ -182,7 +189,7 @@
 		<key>summary</key>
 		<string>Arrange pictures and filenames on a single PNG sheet.</string>
 		<key>instructions</key>
-		<string>Try the sample prints, change the columns, then save a PNG or drop your own folder.</string>
+		<string>Try the samples, change the columns and save a PNG.</string>
 		<key>resources</key>
 		<array>
 			<string>app.js</string>
@@ -242,9 +249,9 @@
 		<key>file</key>
 		<string>CueCards.html</string>
 		<key>sourceLesson</key>
-		<string>Advance a card, then use Edit to see the text behind it. The `deck` block in [index.html](index.html) is JSON data. `paint` reads the current card; `portable` prepares a separate file with the deck and its icon.
+		<string>Advance a card, then choose Edit cues to see the text behind it. The `deck` block in [index.html](index.html) stores the cues as a JSON array. The `paint` function displays the current cue and updates the count.
 
-**Experiment.** Append one quoted sentence to the JSON array, separated by a comma. Reload and advance to the last card. Save a portable deck and check that the new sentence is in that copy too.</string>
+**Experiment.** Add a comma and a new quoted sentence after the last cue in `deck`. Reload, check the count and advance to the new card.</string>
 		<key>topics</key>
 		<array>
 			<string>windows</string>
@@ -255,9 +262,9 @@
 		<key>category</key>
 		<string>Presentations</string>
 		<key>summary</key>
-		<string>Rehearse a talk one cue at a time, present on multiple displays, and share an editable, self-contained deck.</string>
+		<string>Rehearse a talk one cue at a time.</string>
 		<key>instructions</key>
-		<string>Edit a few cues, then choose Present. Use the arrow keys to advance and Escape to finish. Save Portable Deck creates a .htmltoapp file. Open it in HTML to App to convert the deck with its cues and icon intact.</string>
+		<string>Edit a few cues, then start presenting.</string>
 	</dict>
 	<dict>
 		<key>name</key>
@@ -265,9 +272,9 @@
 		<key>file</key>
 		<string>DeskClock.html</string>
 		<key>sourceLesson</key>
-		<string>Watch the second hand, then find `draw` in [index.html](index.html). The clock reuses a painted dial and adds hands for the current time. A visible Dock icon in an exported app can reuse that same finished picture.
+		<string>Watch the second hand, then find `draw` in [index.html](index.html). The clock reuses the dial and draws the hands for the current time. On Mac, an exported app can show the same clock on its Dock icon.
 
-**Experiment.** In the `hand(s / 60, ...)` call, shorten the second hand from 208 to 155. Reload. Only the second hand gets shorter; the hour and minute hands still show the same time.</string>
+**Experiment.** In the `hand(s / 60, ...)` call, change 208 to 155 and reload. Which hand gets shorter?</string>
 		<key>topics</key>
 		<array>
 			<string>time</string>
@@ -279,9 +286,9 @@
 		<key>category</key>
 		<string>Focus and time</string>
 		<key>summary</key>
-		<string>A round analog clock that shows the same local time in its window and on its Dock icon.</string>
+		<string>Watch a live analog clock.</string>
 		<key>instructions</key>
-		<string>Drag the face to move the clock. Press Escape for window controls. Export with a visible Dock icon to see both clocks run together.</string>
+		<string>Check local time. On Mac, try the Dock clock.</string>
 	</dict>
 	<dict>
 		<key>file</key>
@@ -417,6 +424,27 @@
 	</dict>
 	<dict>
 		<key>file</key>
+		<string>FieldKit.html</string>
+		<key>name</key>
+		<string>Field Kit</string>
+		<key>category</key>
+		<string>Device</string>
+		<key>topics</key>
+		<array>
+			<string>device</string>
+			<string>share</string>
+			<string>files</string>
+			<string>widget</string>
+		</array>
+		<key>summary</key>
+		<string>Plan a walk and explore Android actions, sharing, folders and shortcuts in one project.</string>
+		<key>instructions</key>
+		<string>Try the map and calendar actions for a walk. Save a copy to explore the share inbox and home screen widgets.</string>
+		<key>sourceLesson</key>
+		<string>In [index.html](index.html), follow a button through `bind` to its Android action. Change the meeting place and check the map request.</string>
+	</dict>
+	<dict>
+		<key>file</key>
 		<string>FieldLedger.html</string>
 		<key>sourceLesson</key>
 		<string>Bound values keep text separate from SQL in `database.execute`. A transaction applies all its changes or rolls them all back. See [index.html](index.html).
@@ -446,6 +474,35 @@
 	</dict>
 	<dict>
 		<key>file</key>
+		<string>FileDrop.html</string>
+		<key>sourceLesson</key>
+		<string>In [index.html](index.html), try the offline practice run and pause it. The live sample is a small CSV served as plain text. Save it as `sample.txt` or cancel the picker. The project learns the result, not your destination path.
+
+**Experiment.** Compare a completed transfer with cancelling in the save dialog. Only a successful `done` result means the file was saved.</string>
+		<key>topics</key>
+		<array>
+			<string>network</string>
+			<string>files</string>
+		</array>
+		<key>name</key>
+		<string>File Drop</string>
+		<key>category</key>
+		<string>Networking</string>
+		<key>summary</key>
+		<string>Save a file from a direct HTTPS link.</string>
+		<key>instructions</key>
+		<string>Approve the download, follow its progress and choose where to save the file.</string>
+		<key>symbol</key>
+		<string>arrow.down.doc</string>
+		<key>sharedResources</key>
+		<array>
+			<string>spacing.css</string>
+			<string>interaction.css</string>
+			<string>lesson.css</string>
+		</array>
+	</dict>
+	<dict>
+		<key>file</key>
 		<string>FlipbookStudio.html</string>
 		<key>sourceLesson</key>
 		<string>Draw a mark, add a frame, and draw the next mark nearby. The faded old mark is a guide, not part of the second frame. Compare `paint` and `strokes` in [app.js](FlipbookStudio/app.js).
@@ -454,6 +511,10 @@
 		<key>topics</key>
 		<array>
 			<string>media</string>
+		</array>
+		<key>mobileTopics</key>
+		<array>
+			<string>photos</string>
 		</array>
 		<key>name</key>
 		<string>Flipbook Studio</string>
@@ -477,8 +538,6 @@
 			<string>workshop.css</string>
 			<string>workshop.js</string>
 		</array>
-		<key>mobileLesson</key>
-		<true/>
 	</dict>
 	<dict>
 		<key>name</key>
@@ -488,7 +547,7 @@
 		<key>sourceLesson</key>
 		<string>Start a timer, pause it, and resume it. In [index.html](index.html), compare `remaining` with `render`. The remaining time comes from the deadline, not from counting how many times a timer callback ran.
 
-**Experiment.** Add a 1-minute option to the duration selector, choose it, and start. Reload the same project before the minute is up. The timer should continue toward its original deadline.</string>
+**Experiment.** Start a 1-minute break. Reload the same project before the minute is up. The timer should continue toward its original deadline.</string>
 		<key>topics</key>
 		<array>
 			<string>time</string>
@@ -499,9 +558,14 @@
 		<key>category</key>
 		<string>Focus and time</string>
 		<key>summary</key>
-		<string>Run a focus timer and see the remaining minutes and seconds on the exported app's Dock icon.</string>
+		<string>A timer for focus sessions and short breaks.</string>
 		<key>instructions</key>
-		<string>Start a session in Preview. Choose Export App with a visible Dock icon, then turn on Dock progress. You can also let a Dock click pause or resume the timer.</string>
+		<string>Choose a duration, then start the timer.</string>
+		<key>sharedResources</key>
+		<array>
+			<string>spacing.css</string>
+			<string>interaction.css</string>
+		</array>
 	</dict>
 	<dict>
 		<key>name</key>
@@ -509,9 +573,9 @@
 		<key>file</key>
 		<string>FolderBoard.html</string>
 		<key>sourceLesson</key>
-		<string>Drop a folder containing a picture and a text file, then select each. In [index.html](index.html), `gatherEntries` builds the list and `renderPreview` chooses a viewer. Text is displayed as text, even if it looks like HTML.
+		<string>Choose a picture and a text file, then select each. In [index.html](index.html), `gatherEntries` builds the list and `renderPreview` chooses a viewer. Text is displayed as text, even if it looks like HTML.
 
-**Experiment.** Add `ini` to the `TEXT` extension set. Drop a small settings.ini file. Its contents should appear as plain text instead of the unsupported-file message.</string>
+**Experiment.** Add `ini` to the `TEXT` extension set. Choose a small settings.ini file. Its contents should appear as plain text instead of the unsupported-file message.</string>
 		<key>topics</key>
 		<array>
 			<string>files</string>
@@ -522,15 +586,16 @@
 			<string>interaction.css</string>
 			<string>activity.css</string>
 			<string>activity.js</string>
+			<string>files.js</string>
 		</array>
 		<key>symbol</key>
 		<string>folder</string>
 		<key>category</key>
 		<string>Folders and files</string>
 		<key>summary</key>
-		<string>Explore a folder and preview its images, audio, video, and text files through the local file bridge.</string>
+		<string>Preview text, images, audio and video.</string>
 		<key>instructions</key>
-		<string>Run the project and drop a folder into the preview. Export the app to open folders directly from Finder.</string>
+		<string>Try a sample or choose files to preview.</string>
 	</dict>
 	<dict>
 		<key>file</key>
@@ -569,8 +634,6 @@
 			<string>workshop.css</string>
 			<string>workshop.js</string>
 		</array>
-		<key>mobileLesson</key>
-		<true/>
 	</dict>
 	<dict>
 		<key>name</key>
@@ -592,6 +655,7 @@
 			<string>interaction.css</string>
 			<string>activity.css</string>
 			<string>activity.js</string>
+			<string>files.js</string>
 		</array>
 		<key>symbol</key>
 		<string>pencil.and.outline</string>
@@ -600,7 +664,7 @@
 		<key>summary</key>
 		<string>Draw lines, shapes, arrows, and labels on a blank canvas or an image. Export your composition as a PNG.</string>
 		<key>instructions</key>
-		<string>Run the project and draw on the canvas. Drop an image into the preview to annotate it, then use Export PNG to save a copy.</string>
+		<string>Draw on a photo or blank canvas, then export a PNG.</string>
 	</dict>
 	<dict>
 		<key>name</key>
@@ -650,9 +714,9 @@
 		<key>category</key>
 		<string>Native integration</string>
 		<key>summary</key>
-		<string>Match pairs using sample artwork or installed app icons.</string>
+		<string>A memory game with six pairs of icons.</string>
 		<key>instructions</key>
-		<string>Turn over two cards. Try your app icons with listing access. No app is launched.</string>
+		<string>Turn over two cards at a time to find matching icons.</string>
 		<key>resources</key>
 		<array>
 			<string>app.js</string>
@@ -686,15 +750,16 @@
 			<string>interaction.css</string>
 			<string>activity.css</string>
 			<string>activity.js</string>
+			<string>files.js</string>
 		</array>
 		<key>symbol</key>
 		<string>photo.on.rectangle</string>
 		<key>category</key>
 		<string>Images</string>
 		<key>summary</key>
-		<string>Browse images from a file or folder with a focused image viewer and native launch-item support.</string>
+		<string>Browse local images using thumbnails.</string>
 		<key>instructions</key>
-		<string>Run the project and drop images or an image folder into the preview. Export the app to register the supported image formats with Finder.</string>
+		<string>Choose a picture and try all three views.</string>
 	</dict>
 	<dict>
 		<key>name</key>
@@ -740,7 +805,7 @@
 		<key>file</key>
 		<string>LiveWire.html</string>
 		<key>sourceLesson</key>
-		<string>Compare GET with HEAD using `http.fetch`. On mobile, `http.stream` exposes a readable body and `http.webSocket` sends separate messages. See [index.html](index.html).
+		<string>Follow the local examples in [index.html](index.html). Compare a message with its UTF-8 bytes, then see how a stream decoder handles a record split across chunks. No network request is made.
 
 **Experiment.** Compare the offline traces. Why does only GET include JSON?</string>
 		<key>topics</key>
@@ -752,9 +817,9 @@
 		<key>category</key>
 		<string>Networking</string>
 		<key>summary</key>
-		<string>Try HTTPS requests.</string>
+		<string>Explore HTTP offline.</string>
 		<key>instructions</key>
-		<string>Start offline. Use only sample text for live requests to public test services.</string>
+		<string>Compare GET and HEAD without sending data.</string>
 		<key>symbol</key>
 		<string>antenna.radiowaves.left.and.right</string>
 		<key>sharedResources</key>
@@ -800,8 +865,34 @@
 			<string>motion.js</string>
 			<string>gamepad.js</string>
 		</array>
-		<key>mobileLesson</key>
-		<true/>
+	</dict>
+	<dict>
+		<key>name</key>
+		<string>Meetup Card</string>
+		<key>file</key>
+		<string>MeetupCard.html</string>
+		<key>sourceLesson</key>
+		<string>Follow the form in [index.html](index.html) from a local date and time to the event draft. Check for a supported action before offering it.
+
+**Experiment.** Change the event duration. What happens when a meeting crosses midnight?</string>
+		<key>topics</key>
+		<array>
+			<string>time</string>
+			<string>device</string>
+		</array>
+		<key>symbol</key>
+		<string>calendar</string>
+		<key>category</key>
+		<string>Focus and time</string>
+		<key>summary</key>
+		<string>Plan a meetup.</string>
+		<key>instructions</key>
+		<string>Choose a place and draft an event.</string>
+		<key>sharedResources</key>
+		<array>
+			<string>spacing.css</string>
+			<string>interaction.css</string>
+		</array>
 	</dict>
 	<dict>
 		<key>name</key>
@@ -991,6 +1082,10 @@
 		<array>
 			<string>media</string>
 		</array>
+		<key>mobileTopics</key>
+		<array>
+			<string>midi</string>
+		</array>
 		<key>name</key>
 		<string>Pocket Beat Pads</string>
 		<key>category</key>
@@ -1014,8 +1109,6 @@
 			<string>workshop.css</string>
 			<string>workshop.js</string>
 		</array>
-		<key>mobileLesson</key>
-		<true/>
 	</dict>
 	<dict>
 		<key>name</key>
@@ -1204,11 +1297,12 @@
 		<key>sourceLesson</key>
 		<string>In [index.html](index.html), `inbox.list` shows pending shares and `inbox.read` opens one without deleting it. Quick Capture calls `inbox.remove` only after confirmation. Notes keep file names, not file contents. Shortcuts use a separate one-time request from `actions.take`.
 
-**Experiment.** Edit the title formatter in [share.js](share.js). Share a Safari page and compare the short inbox title with the full link in the note.</string>
+**Experiment.** Share a link with your saved project and compare the inbox title with the full link in the note. On iPhone and iPad, edit the title formatter in [share.js](share.js) and share the same link again.</string>
 		<key>topics</key>
 		<array>
 			<string>actions</string>
 			<string>files</string>
+			<string>contacts</string>
 		</array>
 		<key>name</key>
 		<string>Quick Capture</string>
@@ -1270,9 +1364,9 @@
 		<key>file</key>
 		<string>RefreshDesk.html</string>
 		<key>sourceLesson</key>
-		<string>`background.schedule` queues one native download. `background.enqueue` groups downloads and saves progress between runs. iOS controls the timing and no project scripts run while suspended. See [index.html](index.html).
+		<string>`background.schedule` queues one native download. The system controls the timing and no project scripts run while suspended. See [index.html](index.html).
 
-**Experiment.** Queue the weather comparison and read `background.jobStatus` on your next visit. Clear the batch when you are done.</string>
+**Experiment.** Schedule a refresh and check its status when you return. On iPhone and iPad, compare it with a batch queued by `background.enqueue`. Read `background.jobStatus` on your next visit.</string>
 		<key>topics</key>
 		<array>
 			<string>background</string>
@@ -1355,6 +1449,25 @@
 		<string>Choose a size, display, and window level, then place the ruler. Drag either arm or use arrow keys to nudge it. Hold Shift to resize. Edit returns to setup. Share Project keeps its separate artwork, stylesheet, and script together.</string>
 	</dict>
 	<dict>
+		<key>file</key>
+		<string>SensorPlot.html</string>
+		<key>name</key>
+		<string>Sensor Plot</string>
+		<key>category</key>
+		<string>Device</string>
+		<key>topics</key>
+		<array>
+			<string>device</string>
+			<string>usb</string>
+		</array>
+		<key>summary</key>
+		<string>Chart sample readings or connect a compatible USB sensor.</string>
+		<key>instructions</key>
+		<string>Choose a channel and tap Next demo. With a streaming CDC ACM sensor connected, tap Read USB for one sample.</string>
+		<key>sourceLesson</key>
+		<string>Edit `generate` in [index.html](index.html) to change the sample readings. Follow each new point through `add` and `render` to the chart.</string>
+	</dict>
+	<dict>
 		<key>name</key>
 		<string>Shopping List</string>
 		<key>file</key>
@@ -1382,6 +1495,34 @@
 			<string>spacing.css</string>
 			<string>groceries.css</string>
 			<string>groceries.js</string>
+		</array>
+	</dict>
+	<dict>
+		<key>file</key>
+		<string>SlideRemote.html</string>
+		<key>sourceLesson</key>
+		<string>Run [index.html](index.html) as a remote on your iPhone or iPad and a screen on your Mac. Both copies already contain the slides. After pairing, only validated slide numbers need to travel over the network.
+
+**Experiment.** Pair the devices and advance one slide. Disconnect, turn another page and check that the other device stays on its last slide. Reconnect and compare the pages.</string>
+		<key>topics</key>
+		<array>
+			<string>nearby</string>
+		</array>
+		<key>name</key>
+		<string>Slide Remote</string>
+		<key>category</key>
+		<string>Local Network</string>
+		<key>summary</key>
+		<string>Control a presentation on a nearby Mac from your phone.</string>
+		<key>instructions</key>
+		<string>Start the remote on your phone. Join from the Mac and compare the pairing codes before you approve.</string>
+		<key>symbol</key>
+		<string>rectangle.on.rectangle</string>
+		<key>sharedResources</key>
+		<array>
+			<string>spacing.css</string>
+			<string>interaction.css</string>
+			<string>lesson.css</string>
 		</array>
 	</dict>
 	<dict>
@@ -1577,7 +1718,7 @@
 		<key>file</key>
 		<string>TextEditor.html</string>
 		<key>sourceLesson</key>
-		<string>Use a disposable text file. In [app.js](TextEditor/app.js), compare `openDocument` with `saveDocument`. Being able to display a file does not automatically grant write access to it. The Save action can change the actual opened file.
+		<string>Use a disposable text file. In [app.js](TextEditor/app.js), compare `openDocument` with `saveDocument`. Read access alone only lets you save a copy. Android offers Save As for native documents. On Mac, Save can replace a writable original.
 
 **Experiment.** In the `textarea` rule in [style.css](TextEditor/style.css), change `15px/1.65` to `18px/1.65`. Open the same file again. Its letters look larger without changing a byte of the document.</string>
 		<key>resources</key>
@@ -1595,15 +1736,43 @@
 			<string>interaction.css</string>
 			<string>activity.css</string>
 			<string>activity.js</string>
+			<string>files.js</string>
 		</array>
 		<key>symbol</key>
 		<string>doc.text</string>
 		<key>category</key>
 		<string>Files and editing</string>
 		<key>summary</key>
-		<string>A text editor that demonstrates reading, editing, and saving local files through the native file bridge.</string>
+		<string>Edit text files and save copies.</string>
 		<key>instructions</key>
-		<string>Run the project and drop a text file or folder into the preview. Work with a disposable copy when testing Save, because it changes the opened file. Export the app to use it with Finder's Open With menu.</string>
+		<string>Use a test file. On Mac, Save can replace the original.</string>
+	</dict>
+	<dict>
+		<key>name</key>
+		<string>Text Tidy</string>
+		<key>file</key>
+		<string>TextTidy.html</string>
+		<key>sourceLesson</key>
+		<string>Open [index.html](index.html) and follow the text through the spacing and duplicate filters. Each option starts from the original input.
+
+**Experiment.** Paste two identical lines with different spacing. Toggle the spacing filter and compare the results.</string>
+		<key>topics</key>
+		<array>
+			<string>files</string>
+		</array>
+		<key>symbol</key>
+		<string>text.alignleft</string>
+		<key>category</key>
+		<string>Files and editing</string>
+		<key>summary</key>
+		<string>Clean up pasted text.</string>
+		<key>instructions</key>
+		<string>Paste text and remove duplicate lines.</string>
+		<key>sharedResources</key>
+		<array>
+			<string>spacing.css</string>
+			<string>interaction.css</string>
+		</array>
 	</dict>
 	<dict>
 		<key>file</key>
@@ -1673,6 +1842,36 @@
 		</array>
 	</dict>
 	<dict>
+		<key>file</key>
+		<string>TurnTable.html</string>
+		<key>sourceLesson</key>
+		<string>Keep score for two teams in [index.html](index.html). Compare the player shape with the orientation the device reports. Switching between portrait and landscape should not reset the scores.
+
+**Experiment.** Change the entry page's `htmltoapp:orientation` meta tag to `portrait` and run again. Choose Auto to return control to the system. Try a split pane, where only the layout can change.</string>
+		<key>topics</key>
+		<array>
+			<string>device</string>
+		</array>
+		<key>name</key>
+		<string>Turn Table</string>
+		<key>category</key>
+		<string>Device workshop</string>
+		<key>summary</key>
+		<string>Compare the screen orientation with the shape of the player.</string>
+		<key>instructions</key>
+		<string>Try portrait and landscape, then restore automatic rotation.</string>
+		<key>symbol</key>
+		<string>rectangle.landscape.rotate</string>
+		<key>sharedResources</key>
+		<array>
+			<string>spacing.css</string>
+			<string>interaction.css</string>
+			<string>lesson.css</string>
+		</array>
+		<key>mobileLesson</key>
+		<true/>
+	</dict>
+	<dict>
 		<key>name</key>
 		<string>Video Player</string>
 		<key>file</key>
@@ -1700,9 +1899,9 @@
 		<key>category</key>
 		<string>Video</string>
 		<key>summary</key>
-		<string>Play local movies in a dedicated viewer with support for files and folders opened from Finder.</string>
+		<string>Watch local videos in a playlist.</string>
 		<key>instructions</key>
-		<string>Run the project and drop an MP4, MOV, or M4V file into the preview. Media files are not bundled with this example. Playback depends on the codecs supported by macOS.</string>
+		<string>Choose a video and change the playback speed.</string>
 	</dict>
 	<dict>
 		<key>name</key>

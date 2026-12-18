@@ -168,6 +168,7 @@ function animate(now) {
 for (const button of document.querySelectorAll("[data-key]")) {
   const key = button.dataset.key;
   button.onpointerdown = e => {
+    if (e.button !== 0) return;
     button.setPointerCapture(e.pointerId);
     keys.add(key);
     wake();
@@ -184,6 +185,7 @@ for (const button of document.querySelectorAll("[data-key]")) {
   };
 }
 window.addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (arrows.includes(e.key)) {
     e.preventDefault();
     keys.add(e.key);
@@ -206,7 +208,7 @@ $("next").onclick = () => {
 $("tilt").onclick = async () => {
   if (tilt) {
     await sensor.stop();
-    stopTilt("Touch controls are active.");
+    stopTilt("Tilt off. Use the arrows or a gamepad.");
     return;
   }
   if (requested) return;
@@ -229,11 +231,24 @@ $("tilt").onclick = async () => {
 };
 const full = window.HTMLtoApp?.fullscreen;
 if (full?.getState && full.enter && full.exit) {
+  const button = $("fullscreen");
+  function showState(active) {
+    button.textContent = active ? "Exit full screen" : "Full screen";
+  }
+  // A pinned launch may already be full screen before this module loads.
+  let receivedChange = false;
+  window.addEventListener("htmltoapp-fullscreenchange", ({detail}) => {
+    receivedChange = true;
+    showState(detail.fullscreen);
+  });
   // A split workspace has one native control shared by both panes.
-  window.HTMLtoApp.device?.getCapabilities?.().then(capabilities => {
-    $("fullscreen").hidden = !capabilities.fullscreen;
+  window.HTMLtoApp.device?.getCapabilities?.().then(async capabilities => {
+    if (!capabilities.fullscreen) return;
+    const active = await full.getState();
+    if (!receivedChange) showState(active);
+    button.hidden = false;
   }).catch(error => console.warn(error));
-  $("fullscreen").onclick = async () => {
+  button.onclick = async () => {
     try {
       if (await full.getState()) await full.exit();
       else await full.enter();
@@ -241,11 +256,6 @@ if (full?.getState && full.enter && full.exit) {
       $("status").textContent = error.message || String(error);
     }
   };
-  window.addEventListener("htmltoapp-fullscreenchange", ({
-    detail
-  }) => {
-    $("fullscreen").textContent = detail.fullscreen ? "Exit full screen" : "Full screen";
-  });
 }
 loadLevel();
 galleryGamepad({

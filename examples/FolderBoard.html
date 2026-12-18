@@ -2,12 +2,13 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8">
-    <meta name="htmltoapp:platforms" content="macos, android">
+    <meta name="htmltoapp:platforms" content="iphone, ipad, macos, android">
     <meta name="htmltoapp:guid" content="ef2fecb7-4b2c-416a-8c9a-19149a81d2f8">
-    <meta name="htmltoapp:version" content="1.1">
+    <meta name="htmltoapp:version" content="1.2">
     <meta name="htmltoapp:author" content="Ihor July">
     <meta name="htmltoapp:author-url" content="https://reverseeverything.com">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="htmltoapp:fullscreen" content="true">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <!-- This project suggests folder support so Finder can give the exported viewer a directory listing. -->
     <meta name="htmltoapp:open-with" content="role=viewer; folders=true; camera=false; microphone=false; location=false">
     <title>Folder Board</title>
@@ -38,6 +39,8 @@
         background: var(--bg);
       }
       body {
+        padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+                 env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
         background:
           radial-gradient(circle at top left, rgba(11, 122, 120, 0.12), transparent 28%),
           radial-gradient(circle at bottom right, rgba(219, 139, 61, 0.13), transparent 32%),
@@ -111,8 +114,10 @@
         overflow-wrap: anywhere;
         cursor: pointer;
       }
-      #tools #folder, #tools [aria-pressed="true"] {
+      .head { background: var(--bg); }
+      #tools #openFile, #tools #folder, #tools [aria-pressed="true"] {
         background: #096b69;
+        border-color: #096b69;
         color: white;
       }
       button:disabled {
@@ -302,19 +307,19 @@
   <body>
     <div class="app" data-gallery-scroll>
       <aside class="sidebar">
-        <div class="head">
+        <div class="head panel">
           <div class="eyebrow">HTML to App Demo</div>
           <h1>Folder Board</h1>
-          <p id="intro">Drop a folder into this preview to inspect its images, video, audio, and text files.
-            Only the items you provide are accessible. Choose Export App to use Finder Open With in
-            a standalone app.</p>
-          <p id="browser-guide" hidden>Open this project in <a href="https://htmltoapp.app/">HTML to App</a> to work with folders sent from Finder.</p>
+          <p id="intro">Choose files to preview pictures, video, audio and text, or try a sample.</p>
+          <p id="browser-guide" hidden>Open in <a href="https://htmltoapp.app/">HTML to App</a> to browse folders where supported.</p>
           <script>
             document.getElementById("browser-guide").hidden =
               typeof window.HTMLtoApp?.consumeLaunchItems === "function" ||
               typeof window.HTMLtoApp?.device?.getInfo === "function";
           </script>
           <fieldset id="tools" aria-label="Reading tools">
+            <button id="openFile" type="button" aria-haspopup="dialog" aria-controls="files">Choose files...</button>
+            <input id="files" type="file" multiple hidden>
             <div class="actions" id="connections" hidden>
               <button id="folder">Choose folder</button>
               <button id="forget" hidden>Disconnect</button>
@@ -356,8 +361,7 @@
           <div class="stage" id="stage">
             <div class="empty">
               <h2>Waiting for content</h2>
-              <p>Drop a file or folder into this preview to begin. Finder Open With registration
-                is available in an exported app bundle.</p>
+              <p>Choose files or try a sample.</p>
             </div>
           </div>
         </div>
@@ -383,7 +387,6 @@
       const folders = window.HTMLtoApp?.folders;
       const canBrowse = ["status", "connect", "list", "read", "disconnect"]
         .every(key => typeof folders?.[key] === "function");
-      const android = !!window.HTMLtoApp?.android;
       const pageSize = 12, previewBytes = 128 * 1024;
       // A folder grant is separate from the files handed to us by Finder or Open Files.
       const trail = [];
@@ -460,7 +463,7 @@ as far as the sea.`]
         return {
           name: file.name,
           path: rawPath.replace(/^\/+/, "") || file.name,
-          url: URL.createObjectURL(file),
+          file,
           isDirectory: false
         };
       }
@@ -544,7 +547,7 @@ as far as the sea.`]
         });
       }
 
-      let previewRequest = 0, endPreview;
+      let previewRequest = 0, endPreview, localURL;
 
       function updateTools(sample) {
         const browsing = trail.length > 0;
@@ -554,9 +557,8 @@ as far as the sea.`]
         get("browser").hidden = !browsing || inFile;
         get("folder").textContent = !linked ? "Choose folder" : inFile ? "Back to files" :
           browsing ? "Refresh list" : "Open folder";
-        get("samples").hidden = !browsing;
+        get("samples").hidden = !browsing && !state.entries.length;
         get("shelf").hidden = browsing || state.entries.length > 0;
-        get("tools").hidden = !canBrowse && get("shelf").hidden;
         for (const id of Object.keys(samples)) get(id).setAttribute("aria-pressed", String(id === sample));
       }
 
@@ -565,6 +567,8 @@ as far as the sea.`]
         const request = ++previewRequest;
         endPreview?.();
         endPreview = null;
+        if (localURL) URL.revokeObjectURL(localURL);
+        localURL = null;
         updateTools(sample);
         const previous = itemsEl.querySelector('[aria-current="true"]'),
           next = itemsEl.children[state.index];
@@ -611,15 +615,18 @@ as far as the sea.`]
         }
         if (!entry) {
           titleEl.textContent = "No folder loaded";
-          stage.innerHTML = `<div class="empty"><h2>Waiting for content</h2><p>Drop a file or folder into this preview to begin. Choose Export App to use Finder Open With in a standalone app.</p></div>`;
+          stage.textContent = "Choose files or try a sample.";
           return;
         }
 
         titleEl.textContent = entry.name;
         const ext = extensionOf(entry.name || "");
+        // Only the selected picture or recording needs a local object URL.
+        if (entry.file && (IMAGE.has(ext) || VIDEO.has(ext) || AUDIO.has(ext)))
+          localURL = URL.createObjectURL(entry.file);
         if (IMAGE.has(ext)) {
           const image = document.createElement("img");
-          endPreview = GalleryActivity.image(image, entry.url, entry.name);
+          endPreview = GalleryActivity.image(image, localURL || entry.url, entry.name);
           image.alt = entry.name;
           stage.appendChild(image);
           return;
@@ -627,7 +634,7 @@ as far as the sea.`]
         if (VIDEO.has(ext)) {
           const video = document.createElement("video");
           endPreview = GalleryActivity.media(video, () => entry.name);
-          video.src = entry.url;
+          video.src = localURL || entry.url;
           video.controls = true;
           video.playsInline = true;
           stage.appendChild(video);
@@ -636,7 +643,7 @@ as far as the sea.`]
         if (AUDIO.has(ext)) {
           const audio = document.createElement("audio");
           endPreview = GalleryActivity.media(audio, () => entry.name);
-          audio.src = entry.url;
+          audio.src = localURL || entry.url;
           audio.controls = true;
           stage.appendChild(audio);
           return;
@@ -647,6 +654,11 @@ as far as the sea.`]
           try {
             await GalleryActivity.paint();
             if (request !== previewRequest) return;
+            if (entry.file) {
+              const text = await entry.file.text();
+              if (request === previewRequest) showText(text);
+              return;
+            }
             const response = await fetch(entry.url);
             if (!response.ok) throw new Error("File could not be read");
             const text = await response.text();
@@ -655,7 +667,7 @@ as far as the sea.`]
             return;
           } catch (error) {
             if (request !== previewRequest) return;
-            stage.textContent = "This file could not be read. Drop it again to retry.";
+            stage.textContent = "This file could not be read. Choose it again to retry.";
             return;
           } finally { reading.end(); }
         }
@@ -679,7 +691,7 @@ as far as the sea.`]
 
       async function request(action) {
         const tools = get("tools"), status = get("status");
-        if (tools.disabled) return;
+        if (tools.disabled || get("connections").hidden) return;
         const current = state.entries;
         tools.disabled = true;
         status.textContent = "Opening...";
@@ -765,19 +777,23 @@ as far as the sea.`]
       });
 
       async function setupFolders() {
-        if (android) {
-          get("intro").textContent = canBrowse ?
-            "Choose a folder to read TXT and MD files, or use Open Files to preview individual files and media." :
-            "Try a sample or use Open Files to preview text and media. Save this project to choose a folder.";
-        }
+        const host = window.HTMLtoApp;
+        if (host?.isPreview && typeof host.setWindowTitle === "function")
+          get("intro").textContent = "Choose files or drop a folder to preview its contents. Choose Export App for Finder support.";
         if (!canBrowse) return;
-        // Inspect the grant only. Listing and reading start with a user action.
+        // A temporary iOS preview has the methods but cannot connect a folder.
         try {
+          if ((await host.device?.getCapabilities?.())?.folders === false) {
+            if (host.isPreview && !host.android)
+              get("intro").textContent = "Choose files to preview text and media. Save this project to connect a folder.";
+            return;
+          }
           updateGrant(await folders.status());
+          get("intro").textContent = "Choose a folder to read TXT and MD files, or choose individual files to preview text and media.";
+          get("connections").hidden = false;
         } catch (error) {
           get("status").textContent = error.message;
         }
-        get("connections").hidden = false;
       }
 
       async function handleLaunchItems(items, replaceExisting = false) {
@@ -793,7 +809,7 @@ as far as the sea.`]
         state.entries = next;
         if (state.index >= state.entries.length) state.index = 0;
         renderList();
-        renderPreview(!next.length && android ? "story" : "");
+        renderPreview(!next.length && !window.HTMLtoApp?.window ? "story" : "");
       }
 
       window.addEventListener("htmltoapp-open", (event) => {
@@ -831,6 +847,12 @@ as far as the sea.`]
 
       handleLaunchItems((window.HTMLtoApp && window.HTMLtoApp.launchItems) || [], true);
       setupFolders();
+    </script>
+    <script type="module">
+      import { bindFilePicker } from "./GalleryKit/files.js";
+      bindFilePicker(get("openFile"), get("files"), files => {
+        handleLaunchItems(files.map(file => makeDroppedItem(file)), true);
+      });
     </script>
   </body>
 </html>

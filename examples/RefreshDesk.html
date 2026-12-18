@@ -3,9 +3,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-    <meta name="htmltoapp:platforms" content="iphone, ipad">
+    <meta name="htmltoapp:platforms" content="iphone, ipad, android">
     <meta name="htmltoapp:guid" content="c8505f5a-c6b2-4c83-8541-b827e1f7ec5f">
-    <meta name="htmltoapp:version" content="1.0">
+    <meta name="htmltoapp:version" content="1.2">
     <meta name="htmltoapp:author" content="Ihor July">
     <meta name="htmltoapp:author-url" content="https://reverseeverything.com">
     <meta name="htmltoapp:fullscreen" content="true">
@@ -15,6 +15,7 @@
     <style>
         :root { color-scheme: light dark; font: 100%/1.4 system-ui; }
         * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
         body {
             margin: 0; background: #102336; color: #f6f8f9;
             /* Keep the safe area outside the scrolling results on every orientation. */
@@ -40,14 +41,14 @@
             padding: 12px; min-height: 46px; font: inherit; font-weight: 650;
             border-radius: 12px; border: none; color: white; background: #29526b;
         }
-        #fetch, #enqueue { background: #85ebd1; color: #102336; }
+        #fetch, #enqueue, #queue-file { background: #85ebd1; color: #102336; }
         button:disabled, select:disabled { opacity: .6; }
         :focus-visible { outline: 3px solid #85ebd1; outline-offset: 3px; }
         #browser-guide { padding-top: 12px; }
         main { overflow-wrap: anywhere; }
         main :is(h1, h2, p, output, li) { -webkit-user-select: none; user-select: none; }
-        #batch { grid-template-columns: minmax(0, 1fr); }
-        #batch .buttons { margin: 0; }
+        #batch, #export { grid-template-columns: minmax(0, 1fr); }
+        section .buttons { margin: 0; }
         label, #cities li { display: flex; align-items: center; gap: 8px; min-height: 44px; }
         label.choice { display: grid; }
         input { margin: 0; width: 1.25rem; height: 1.25rem; accent-color: #85ebd1; flex-shrink: 0; }
@@ -65,9 +66,9 @@
     <header>
         <small>FIELD REPORT / 01</small>
         <h1>Refresh Desk</h1>
-        <p>Check San Francisco now, schedule one update or compare three cities in a batch.</p>
+        <p>Check San Francisco now or schedule one update.<span id="comparison-hint"> You can also compare three cities in a batch.</span></p>
     </header>
-    <p id="browser-guide" hidden>Open in <a href="https://htmltoapp.app/">HTML to App</a> for iPhone or iPad to schedule a refresh.</p>
+    <p id="browser-guide" hidden>Save this project in <a href="https://htmltoapp.app/">HTML to App</a> on iPhone, iPad or Android to schedule a refresh.</p>
     <section>
         <small id="source">OFFLINE SAMPLE</small>
         <output id="reading">17 °C</output>
@@ -81,8 +82,8 @@
     </div>
     <section>
         <small>BACKGROUND REFRESH</small>
-        <p id="status" role="status">Choose Check now, then Always Allow for api.open-meteo.com.</p>
-        <p>iOS decides when to fetch the next reading. No script runs in the background.</p>
+        <p id="status" role="status">Checking refresh status...</p>
+        <p>The system decides when to fetch the next reading. No script runs in the background.</p>
         <a href="https://open-meteo.com/" style="color: #85ebd1">Weather data by Open-Meteo</a>
     </section>
     <section id="batch" aria-labelledby="batch-title">
@@ -114,20 +115,40 @@
             <li>Seattle<strong>Not checked</strong></li>
         </ul>
         <button id="clear-batch" disabled>Clear batch</button>
-        <p>Keep up to four batches. Clearing a batch stops any remaining downloads and removes its readings.</p>
+        <p>Batches and exports share four slots. Clearing a batch stops any remaining downloads and removes its readings.</p>
+    </section>
+    <section id="export" aria-labelledby="export-title">
+        <small>FIELD REPORT / 03</small>
+        <h2 id="export-title">Weather report ZIP</h2>
+        <p>Prepare the San Francisco reading as text and JSON in private project storage. The offline sample works too. Queue the ZIP, then save it to Files when ready.</p>
+        <div class="buttons">
+            <button id="prepare" disabled>Prepare report</button>
+            <button id="queue-file" disabled>Queue ZIP</button>
+        </div>
+        <p id="file-status" role="status" aria-atomic="true">Open a saved copy on iPhone or iPad for background exports.</p>
+        <div class="buttons">
+            <button id="check-file" disabled>Check export</button>
+            <button id="save-file" disabled>Save to Files</button>
+            <button id="clear-file" disabled>Clear export</button>
+        </div>
+        <p>iOS decides when to run the job. Clear it before preparing another report. A copy saved to Files stays there.</p>
     </section>
 </main>
 <script>
     const api = window.HTMLtoApp;
+    const android = !!api?.android;
     const byId = id => document.getElementById(id);
     const buttons = Array.from(document.querySelectorAll("main > .buttons button"));
     const status = byId("status");
     const url = "https://api.open-meteo.com/v1/forecast?latitude=37.77&longitude=-122.42&current=temperature_2m";
     byId("browser-guide").hidden = !!api;
+    let reading = {temperatureC: 17, measuredUTC: null};
 
     function show(weather, label) {
         const current = weather.current;
         if (!Number.isFinite(current?.temperature_2m)) throw Error("No temperature in this response.");
+        if (typeof current.time !== "string") throw Error("No measurement time in this response.");
+        reading = {temperatureC: current.temperature_2m, measuredUTC: current.time};
         byId("reading").textContent = current.temperature_2m + " °C";
         byId("measured").textContent = "San Francisco / " + current.time.replace("T", " ") + " UTC";
         byId("source").textContent = label;
@@ -142,7 +163,9 @@
             return "Refresh complete.";
         }
         if (job.state === "failed") return job.error;
-        if (job.state === "queued") return "Waiting for iOS. Earliest start " + new Date(job.earliest).toLocaleString();
+        if (job.state === "running") return "Fetching the next reading.";
+        if (job.state === "queued") return "Refresh queued. Earliest start " + new Date(job.earliest).toLocaleString();
+        if (android) return "No refresh queued. Choose Check now or schedule one update for 30 minutes from now or later.";
         return "No refresh queued. Choose Check now and Always Allow for api.open-meteo.com, then schedule a refresh.";
     }
 
@@ -154,11 +177,13 @@
         finally { for (const button of buttons) button.disabled = false; }
     }
 
-    if (api?.background && api.http) {
+    if (typeof api?.http?.fetch === "function" &&
+        ["status", "schedule", "cancel"].every(name => typeof api.background?.[name] === "function")) {
         byId("fetch").onclick = () => run(async () => {
             const response = await api.http.fetch(url);
             if (!response.ok) throw Error("Weather service returned HTTP " + response.status);
             show(await response.json(), "LATEST READING");
+            if (android) return "Reading updated. Scheduling a refresh needs separate approval.";
             return "If you chose Always Allow, you can schedule a refresh or a batch with separate approval.";
         });
         byId("schedule").onclick = () => run(async () => {
@@ -177,19 +202,69 @@
         });
         run(check);
     } else {
-        status.textContent = "Save a project copy on iPhone or iPad to try background requests.";
+        status.textContent = "Save a project copy on iPhone, iPad or Android to try background requests.";
         for (const button of buttons) button.disabled = true;
     }
 
     // The native queue owns both progress and results across launches. Only
     // parse weather data here in the open project. Never render remote markup.
     const background = api?.background;
+    const hasQueue = typeof api?.device?.getCapabilities === "function" &&
+        ["jobs", "jobStatus", "cancelJob"].every(name => typeof background?.[name] === "function");
+    const hasBatches = hasQueue && typeof background.enqueue === "function";
+    const hasFiles = hasQueue && typeof api.storage?.write === "function" &&
+        typeof background.enqueueFile === "function" && typeof background.saveJob === "function";
     const jobs = byId("jobs");
     const progress = byId("progress");
     const readings = Array.from(document.querySelectorAll("#cities strong"));
     const urls = [url, "https://api.open-meteo.com/v1/forecast?latitude=45.52&longitude=-122.68&current=temperature_2m",
                  "https://api.open-meteo.com/v1/forecast?latitude=47.61&longitude=-122.33&current=temperature_2m"];
     let busy = false, available = false, reloadPending = false;
+
+    const fileStatus = byId("file-status");
+    const reportKeys = ["RefreshDesk.txt", "RefreshDesk.json"];
+    let fileJob = null, prepared = "", fileAvailable = false, full = false;
+    let saveMessage = "";
+
+    // Android schedules one approved GET per saved project. It has no batch or file queue.
+    byId("comparison-hint").hidden = !hasBatches;
+    if (android) {
+        byId("batch").hidden = !hasBatches;
+        byId("export").hidden = !hasFiles;
+        if (background && !hasBatches) {
+            progress.textContent = "Android supports single refreshes only. Save the project to schedule one. Each request needs approval and a new schedule replaces the previous one.";
+            status.after(progress);
+        }
+    }
+
+    // Freeze one reading in private storage. The worker reads these keys
+    // later, so leave them alone until the user clears the export.
+    async function prepareReport() {
+        const report = {city: "San Francisco", ...reading, source: byId("source").textContent};
+        const summary = [report.source, byId("measured").textContent, byId("reading").textContent].join(" / ");
+        prepared = "";
+        await api.storage.write(reportKeys[0], summary + "\nWeather data by Open-Meteo https://open-meteo.com/\n");
+        await api.storage.write(reportKeys[1], JSON.stringify(report, null, 2));
+        prepared = summary;
+    }
+
+    function fileSummary(job) {
+        if (!job) {
+            if (!fileAvailable) return "Unlock a saved project and enable Background App Refresh to queue an export.";
+            if (full) return "Clear a batch to make room for an export.";
+            return prepared ? "Ready to queue / " + prepared : "Prepare the displayed reading. No network request is needed.";
+        }
+        const result = job.results?.[0];
+        if (job.state === "failed") return "Export failed. " + (result?.error || "Clear it to try again.");
+        if (job.state === "completed") {
+            if (!job.exportable) return "The completed file is unavailable.";
+            const size = Number.isFinite(result?.bytes) ? result.bytes.toLocaleString() + " bytes. " : "";
+            return job.name + " is ready. " + size + saveMessage;
+        }
+        if (job.state === "running") return "Packing " + job.name + " / " + Math.round(job.progress * 100) + "%";
+        const start = new Date(job.retryAfter ?? job.earliest).toLocaleString();
+        return job.name + " queued. " + (job.retryAfter ? "Retry no earlier than " : "Earliest start ") + start;
+    }
 
     function display(job) {
         const active = job.state === "queued" || job.state === "running";
@@ -214,8 +289,7 @@
             (job.requiresExternalPower ? ". Plugged in only." : ".") + (job.notify ? " Alerts requested." : "");
     }
 
-    async function loadBatches(preferred) {
-        const list = await background.jobs();
+    async function loadBatches(list, preferred) {
         jobs.replaceChildren();
         if (!list.length) jobs.add(new Option("No saved batches", ""));
         for (const [index, job] of list.entries()) {
@@ -230,25 +304,70 @@
     }
 
     function controls() {
-        for (const id of ["enqueue", "power", "notify", "delay"]) byId(id).disabled = busy || !available;
-        byId("reload").disabled = busy;
+        for (const id of ["power", "notify", "delay"]) byId(id).disabled = busy || !available;
+        byId("enqueue").disabled = busy || !available || full;
+        byId("reload").disabled = busy || !hasBatches;
         jobs.disabled = busy || !jobs.value;
         byId("clear-batch").disabled = jobs.disabled;
+        byId("prepare").disabled = busy || !fileAvailable || full || !!fileJob;
+        byId("queue-file").disabled = byId("prepare").disabled || !prepared;
+        byId("check-file").disabled = busy || !hasFiles;
+        byId("save-file").disabled = busy || fileJob?.state !== "completed" || !fileJob.exportable;
+        byId("clear-file").disabled = busy || !fileJob;
+        byId("clear-file").textContent = ["queued", "running"].includes(fileJob?.state) ? "Cancel export" : "Clear export";
     }
 
-    async function update(action) {
+    async function refreshQueue(preferred) {
+        // A failed read doesn't mean the queue is empty. Don't overwrite
+        // a waiting job's input files until we can check the queue again.
+        available = fileAvailable = false;
+        fileJob = null;
+        let caps, list;
+        try {
+            caps = await api.device.getCapabilities();
+            list = await background.jobs();
+        } catch (error) {
+            if (hasFiles) fileStatus.textContent = error?.message || String(error);
+            if (hasBatches) progress.textContent = error?.message || String(error);
+            return;
+        }
+        full = list.length >= 4;
+        // Only file jobs have a kind. Their results are not HTTP responses.
+        if (hasFiles) {
+            try {
+                const archive = list.find(job => job.kind === "archive");
+                const detail = archive && await background.jobStatus(archive.id);
+                if (detail && detail.state !== "idle") fileJob = detail;
+                if (fileJob) prepared = "";
+                fileAvailable = !!caps?.backgroundFiles;
+                fileStatus.textContent = fileSummary(fileJob);
+            } catch (error) {
+                fileStatus.textContent = error?.message || String(error);
+            }
+        }
+        if (hasBatches) {
+            try {
+                const message = await loadBatches(list.filter(job => !job.kind), preferred);
+                available = !!caps?.backgroundProcessing;
+                progress.textContent = available ? message : message + " Enable Background App Refresh to queue a new batch.";
+            } catch (error) {
+                display({state:"idle"});
+                progress.textContent = error?.message || String(error);
+            }
+        }
+    }
+
+    async function update(action, forFile = false) {
         if (busy) { reloadPending = true; return; }
         busy = true;
         controls();
-        progress.textContent = "Checking batches...";
+        const report = forFile ? fileStatus : progress;
+        report.textContent = forFile ? "Checking export..." : "Checking batches...";
         try {
             const preferred = action ? await action() : jobs.value;
-            available = (await api.device.getCapabilities()).backgroundProcessing;
-            const message = await loadBatches(preferred);
-            progress.textContent = available ? message : message + " Enable Background App Refresh to queue a new batch.";
+            await refreshQueue(forFile ? jobs.value : preferred);
         } catch (error) {
-            display({state:"idle"});
-            progress.textContent = error.message || "Could not check batches.";
+            report.textContent = error?.message || String(error);
         } finally {
             busy = false;
             controls();
@@ -256,7 +375,7 @@
         }
     }
 
-    if (background?.enqueue && api.device?.getCapabilities) {
+    if (hasBatches) {
         // Enqueue directly from the tap, before awaiting any other bridge call.
         byId("enqueue").onclick = () => update(async () => {
             const job = await background.enqueue(urls, {
@@ -272,11 +391,41 @@
         });
         byId("reload").onclick = () => update();
         jobs.onchange = () => update();
-        addEventListener("htmltoapp-processing", event => update(() => event.detail?.id));
+    } else if (background && !android) {
+        progress.textContent = "This version supports single refreshes only. Update HTML to App for batches.";
+    }
+
+    if (hasFiles) {
+        byId("prepare").onclick = () => update(prepareReport, true);
+        byId("queue-file").onclick = () => update(async () => {
+            await background.enqueueFile({kind: "archive", keys: reportKeys, name: "RefreshDesk.zip"}, {minutes: 0});
+            prepared = saveMessage = "";
+        }, true);
+        byId("check-file").onclick = () => update(null, true);
+        byId("save-file").onclick = () => update(async () => {
+            const saved = await background.saveJob(fileJob.id);
+            saveMessage = saved ? "Saved to Files." : "Save cancelled.";
+        }, true);
+        byId("clear-file").onclick = () => update(async () => {
+            await background.cancelJob(fileJob.id);
+            saveMessage = "";
+        }, true);
+        addEventListener("htmltoapp-processingprogress", ({detail}) => {
+            if (!busy && fileJob && detail?.id === fileJob.id && !fileJob.finished) {
+                fileStatus.textContent = fileSummary({...fileJob, ...detail});
+            }
+        });
+    } else if (background && !android) {
+        fileStatus.textContent = "Update HTML to App to try background file exports.";
+    }
+
+    if (hasBatches || hasFiles) {
+        addEventListener("htmltoapp-processing", ({detail}) => {
+            if (detail?.kind) update(null, true);
+            else update(() => detail?.id);
+        });
         document.addEventListener("visibilitychange", () => { if (!document.hidden) update(); });
         update();
-    } else if (background) {
-        progress.textContent = "This version supports single refreshes only. Update HTML to App for batches.";
     }
 </script>
 </body>

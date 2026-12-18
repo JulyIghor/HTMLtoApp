@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="htmltoapp:platforms" content="android">
+<meta name="htmltoapp:guid" content="0b878934-e40f-4eba-96aa-430b735953ea">
+<meta name="htmltoapp:version" content="1.0.1">
+<meta name="htmltoapp:author" content="Ihor July">
+<meta name="htmltoapp:author-url" content="https://reverseeverything.com">
+<meta name="htmltoapp:share" content="text,url,image,file">
+<meta name="htmltoapp:process-text" content="true">
+<title>Field Kit</title>
+<style>
+* { box-sizing:border-box; min-width:0 }
+body { margin:0; background:#f1f2e9; color:#163d35; font:16px/1.45 system-ui; user-select:none }
+main { max-width:42rem; margin:auto; padding:16px; display:grid; gap:14px }
+header,section { border-radius:20px; padding:18px; display:grid; gap:12px; min-width:0; background:#fff }
+header { background:#123f36; color:white; position:relative; overflow:hidden }
+header svg { position:absolute; top:0; right:0; height:100%; width:44%; pointer-events:none }
+h1,h2,p,ul { margin:0 }
+h1 { font-size:2.15rem; line-height:1; letter-spacing:-.04em; position:relative }
+h2 { font-size:1.08rem }
+small { font-size:.78rem; letter-spacing:.12em; color:#cdf3a0; font-weight:700 }
+p { font-size:.93rem; overflow-wrap:anywhere }
+label { display:grid; gap:6px; font-size:.9rem; font-weight:600 }
+input,textarea { width:100%; min-width:0; border:1px solid #c0ccc6; border-radius:10px; padding:12px;
+  font:inherit; font-weight:400; font-size:1rem; color:inherit; user-select:text; background:#fcfdf9 }
+button { border:0; border-radius:12px; min-height:48px; padding:10px 12px; color:#154d3d;
+  font:600 .94rem/1.3 system-ui; background:#e0f0e7; overflow-wrap:anywhere }
+button:active { background:#c0e6cd }
+button:disabled { background:#f0f1ef; color:#6c7770 }
+:focus-visible { outline:3px solid #da8a34; outline-offset:2px }
+.actions { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr)); gap:8px }
+output { display:block; font-size:.92rem; color:#436152; overflow-wrap:anywhere }
+output:empty,[hidden] { display:none }
+ul { padding-left:20px; overflow-wrap:anywhere }
+ul:empty { display:none }
+@media (prefers-color-scheme:dark) {
+  :root { color-scheme:dark }
+  body { background:#0d211e; color:#edf7ed }
+  section { background:#19352e }
+  input,textarea { background:#102b24; border-color:#53776a }
+  button { background:#c4e8cc; color:#14372d }
+  button:disabled { background:#314d44; color:#c2cec6 }
+  output { color:#c8e6cf }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <svg viewBox="0 0 172 106" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+    <circle fill="#f9bd6c" cx="127" cy="32" r="17"/>
+    <path fill="#488773" d="M0 106L71 37 144 106Z"/>
+    <path fill="#e5f3d9" d="M56 52L71 37 88 53 71 48 65 53Z"/>
+    <path fill="#76aa80" d="M60 106L139 52 172 78V106Z"/>
+    <path fill="#295f51" d="M24 106Q98 64 172 99V106Z"/>
+  </svg>
+  <small>TRAIL TOOLS</small>
+  <h1>Field Kit</h1>
+</header>
+<p id="intro">Import and save this page in HTML to App on Android to use native tools.</p>
+<section id="selected" hidden>
+  <h2>Selected text</h2>
+  <label>Review the trimmed text<textarea id="revision" rows="4"></textarea></label>
+  <button id="replace">Review replacement</button>
+  <output role="status"></output>
+</section>
+<section>
+  <h2>Plan a walk</h2>
+  <label>Meeting point<input id="place" value="Golden Gate Park" maxlength="120"></label>
+  <div class="actions"><button id="map">Find on map</button><button id="event">Draft event</button></div>
+  <p>The event starts an hour from now and lasts 30 minutes.</p>
+  <output role="status"></output>
+</section>
+<section>
+  <h2>On the trail</h2>
+  <div class="actions"><button id="timer">5 minute break</button><button id="alarm">7 AM alarm</button></div>
+  <label>Contact number<input id="number" type="tel" placeholder="Include the country code"></label>
+  <button id="dial">Open dialer</button>
+  <output role="status"></output>
+</section>
+<section>
+  <h2>Shared items</h2>
+  <p>Use Android Share and choose Field Kit. The list shows names only.</p>
+  <button id="inbox">List inbox</button><ul id="items"></ul>
+  <output role="status"></output>
+</section>
+<section>
+  <h2>Local field notes</h2>
+  <div class="actions"><button id="choose">Choose folder</button><button id="list">List contents</button></div>
+  <button id="forget">Disconnect folder</button>
+  <ul id="files"></ul>
+  <output role="status"></output>
+</section>
+<section>
+  <h2>Quick access</h2>
+  <div class="actions"><button id="tile">Add tile</button><button id="widget">Add widget</button></div>
+  <output role="status"></output>
+</section>
+<section>
+  <h2>Field sensor</h2>
+  <p>Connect a streaming USB CDC ACM sensor that sends lines of comma-separated numbers.</p>
+  <button id="sensor">Read one sample</button>
+  <output role="status"></output>
+</section>
+</main>
+<script type="module">
+const api = window.HTMLtoApp, a = api?.android;
+const get = id => document.getElementById(id);
+if (a) get("intro").textContent = api.inbox
+    ? "Opened from " + ({app:"the player",tile:"Quick Settings",widget:"a widget"}[a.launchSource] || "Android") +
+        ". Each handoff needs your approval."
+    : "Try a map or timer now. Choose Add to Projects in Gallery for sharing, folder access, a tile and a widget.";
+function bind(id, feature, action) {
+    const button = get(id), output = button.closest("section").querySelector("output");
+    button.disabled = !feature;
+    if (!feature) {
+        output.textContent = id === "sensor" ? "This device has no USB host support." :
+            "Unavailable in this session or on this device.";
+        return;
+    }
+    button.onclick = async () => {
+        button.disabled = true;
+        output.textContent = "Waiting for your choice...";
+        try {
+            const result = await action();
+            output.textContent = typeof result === "string" ? result : result ? "Request handed to Android." : "Cancelled.";
+        } catch (error) { output.textContent = error.message; }
+        finally { button.disabled = false; }
+    };
+}
+function show(id, names) {
+    get(id).replaceChildren(...names.map(name => {
+        const row = document.createElement("li");
+        row.textContent = name;
+        return row;
+    }));
+    return names.length ? names.length + " shown." : "Nothing here yet.";
+}
+bind("map", a?.intents, () => a.intents.openMap({query:get("place").value.trim()}));
+bind("event", a?.intents, () => {
+    const start = Date.now() + 3600000;
+    return a.intents.calendarEvent({title:"Trail walk", location:get("place").value.trim(), start, end:start + 1800000});
+});
+bind("timer", a?.clock, () => a.clock.setTimer({seconds:300, label:"Trail break"}));
+bind("alarm", a?.clock, () => a.clock.setAlarm({hour:7,minute:0,label:"Morning walk"}));
+bind("dial", a?.intents, () => a.intents.dial(get("number").value.trim()));
+bind("inbox", api?.inbox, async () => show("items", (await api.inbox.list()).map(item => item.name)));
+bind("choose", api?.folders, async () => {
+    const state = await api.folders.connect();
+    return state.connected ? "Connected. Tap List contents." : "No folder connected.";
+});
+bind("list", api?.folders, async () => show("files", (await api.folders.list()).entries.map(item => item.name)));
+bind("forget", api?.folders, async () => {
+    await api.folders.disconnect();
+    get("files").replaceChildren();
+    return "Disconnected.";
+});
+bind("tile", a?.quickSettings, () => a.quickSettings.request({title:"Field Kit"}));
+bind("widget", a?.widgets, () => a.widgets.pin({title:"Field Kit", text:"Plan the next walk"}));
+bind("sensor", a?.usb, async () => (await a.usb.readSample())?.join(", "));
+if (a?.processText) {
+    const input = await a.processText.take();
+    if (input) {
+        get("selected").hidden = false;
+        get("revision").value = input.text.trim();
+        get("revision").readOnly = input.readOnly;
+        get("replace").hidden = input.readOnly;
+        if (input.requestId) bind("replace", true, async () => {
+            const sent = await a.processText.finish(input.requestId, get("revision").value);
+            get("replace").hidden = true;
+            return sent ? "Sent." : "Replacement cancelled. Select the text again to retry.";
+        });
+    }
+}
+</script>
+</body>
+</html>

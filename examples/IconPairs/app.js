@@ -117,16 +117,18 @@ $("restart").onclick = () => {
   request++; $("installed").disabled = false;
   start(sample, "New sample deck. Find six pairs.");
 };
+const api = window.HTMLtoApp?.apps;
+$("installed").hidden = !["permissions", "list", "icon"].every(key => typeof api?.[key] === "function");
 $("installed").onclick = async () => {
-  const token = ++request, api = window.HTMLtoApp?.apps;
+  if ($("installed").hidden || $("installed").disabled) return;
+  const token = ++request;
   $("installed").disabled = true;
   const job = GalleryActivity.begin("Reading installed apps...");
   try {
-    await GalleryActivity.paint();
-    if (token !== request) return;
-    if (typeof api?.permissions !== "function" || typeof api.list !== "function" || typeof api.icon !== "function" ||
-        !(await api.permissions()).list)
+    // Ask for the Android selection during the tap, before yielding to a paint.
+    if (!(await api.permissions()).list)
       throw Error("Enable List Installed Apps in HTML to App to use your own icons. The sample deck is ready to play.");
+    if (token !== request) return;
     $("status").textContent = "Finding artwork for six cards...";
     const apps = shuffle(await api.list()).slice(0, 24), icons = [];
     for (const app of apps) {

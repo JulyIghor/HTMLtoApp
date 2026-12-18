@@ -3,9 +3,9 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="htmltoapp:platforms" content="iphone, ipad">
+    <meta name="htmltoapp:platforms" content="iphone, ipad, macos, android">
     <meta name="htmltoapp:guid" content="f4178955-7497-4ee2-b901-2e28fe8abca6">
-    <meta name="htmltoapp:version" content="1.0">
+    <meta name="htmltoapp:version" content="1.1">
     <meta name="htmltoapp:author" content="Ihor July">
     <meta name="htmltoapp:author-url" content="https://reverseeverything.com">
     <meta name="htmltoapp:fullscreen" content="true">
@@ -16,14 +16,25 @@
     <link rel="stylesheet" href="GalleryKit/interaction.css">
     <link rel="stylesheet" href="GalleryKit/workshop.css">
     <style>
+      body :is(h1, h2, p, output, code) { -webkit-user-select: none; user-select: none; }
+
       main {
-        display: grid;
-        align-items: start;
+        align-content: start;
       }
+
+      header { padding-inline: 0; }
 
       .leaf {
         min-width: 0;
       }
+
+      .leaf > * + * {
+        border-top: 1px solid var(--line);
+        padding-top: var(--group-gap);
+      }
+
+      #jump { max-width: 100%; }
+      .bar button { flex: 1 1 7.5rem; }
 
       #time {
         font-size: 2.1rem;
@@ -37,11 +48,11 @@
 
       @media (min-width: 650px) {
         main {
-          grid-template-columns: 1fr 1fr;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
         }
       }
 
-      /* When UIKit supplies a division, never put text or controls in its band. */
+      /* Keep text and controls out of a reported display division. */
       main[data-fold] {
         position: fixed;
         inset: 0;
@@ -86,38 +97,38 @@
   </head>
   <body>
     <main data-gallery-scroll>
-      <div class="stack leaf" id="recipe-page">
+      <div class="panel stack leaf" id="recipe-page">
         <header>
           <p class="kicker">Kitchen notebook / 01</p>
           <h1>Foldout Recipe Stand</h1>
           <p>Make a cup of mint tea. Keep the method on one page and the step controls on the other.</p>
-          <p id="browser-guide" hidden>Open this project in <a href="https://htmltoapp.app/">HTML to App</a> on iPhone
-            or iPad for the mobile player.</p>
+          <p id="browser-guide">Open this project in <a href="https://htmltoapp.app/">HTML to App</a> on Mac, iPhone, iPad or Android.</p>
+          <script>document.getElementById("browser-guide").hidden = !!window.HTMLtoApp;</script>
         </header>
-        <article class="panel stack" aria-labelledby="step-name">
+        <article class="stack" aria-labelledby="step-name">
           <p class="kicker" id="counter"></p>
           <h2 id="step-name"></h2>
           <p id="method"></p>
         </article>
       </div>
-      <section class="stack leaf" id="tools" aria-label="Recipe controls">
-        <div class="panel stack">
+      <section class="panel stack leaf" id="tools" aria-label="Recipe controls">
+        <div class="stack">
           <h2>Step controls</h2>
           <div class="bar"><button id="back">Previous</button><button id="next" class="primary">Next step</button>
           </div>
           <label>Go to step <select id="jump"></select></label>
         </div>
-        <div class="panel stack">
+        <div class="stack">
           <h2>Steeping timer</h2><output id="time">3:00</output>
           <div class="bar"><button id="timer">Start timer</button><button id="reset">Reset timer</button></div>
           <p id="status" class="status" role="status">The timer stays on this page. There are no background alerts.
           </p>
         </div>
-        <details class="panel">
+        <details>
           <summary>Make it your recipe</summary>
           <p>Edit the steps and steeping time in <code>FoldoutRecipeStand/recipe.js</code>. Rotate the device or
             resize the player to see the two pages reflow.</p>
-          <p>Pin this project on your iPhone for a fullscreen kitchen clock on your paired Apple Watch.
+          <p id="watch-guide" hidden>Pin this project on your iPhone for a fullscreen kitchen clock on your paired Apple Watch.
             Tap Start steeping to time a brew on your wrist. Touch and hold the clock to show the watch controls.
             Edit <code>watch.js</code> to change the dial. The watch keeps its own timer.</p>
         </details>

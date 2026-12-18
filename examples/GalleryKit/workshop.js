@@ -1,10 +1,7 @@
-// Small helpers shared by the mobile lessons. No network or special browser origin is needed.
+// Helpers shared by the workshop lessons. No network or special browser origin is needed.
 export const $ = id => document.getElementById(id);
-const native = window.HTMLtoApp;
-const guide = $("browser-guide");
-if (guide) guide.hidden = Boolean(native?.device?.getInfo || native?.consumeLaunchItems);
 
-// Save through a normal download so the mobile player can offer the Files picker.
+// A normal download opens the player's save dialog on desktop and mobile.
 export function savePNG(canvas, filename) {
   return new Promise((resolve, reject) => canvas.toBlob(blob => {
     if (!blob) return reject(new Error("The image could not be created."));

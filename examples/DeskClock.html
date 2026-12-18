@@ -2,25 +2,29 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
-    <meta name="htmltoapp:platforms" content="macos">
+    <meta name="htmltoapp:platforms" content="iphone, ipad, macos, android">
     <meta name="htmltoapp:guid" content="5b053c63-26c9-4f70-aa45-42e91e932665">
-    <meta name="htmltoapp:version" content="1.0">
+    <meta name="htmltoapp:version" content="1.1">
     <meta name="htmltoapp:author" content="Ihor July">
     <meta name="htmltoapp:author-url" content="https://reverseeverything.com">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="htmltoapp:fullscreen" content="true">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Desk Clock</title>
     <!-- Start at draw() to see how one canvas becomes both a clock face and a live Dock icon. -->
     <style>
       /* The window stays still. Only designated content scrolls when it outgrows its space. */
       html { height: 100%; max-height: 100dvh; overflow: hidden; overscroll-behavior: none; touch-action: pan-x pan-y; }
+      :where(body, body *) { touch-action: pan-x pan-y; }
       :where(body) { box-sizing: border-box; height: 100%; overflow: hidden; overflow: clip; overscroll-behavior: none; }
       :where([data-gallery-scroll]) { min-width: 0; max-height: 100%; overflow: auto; overscroll-behavior: contain; }
       #browser-guide a { color: inherit; text-decoration: underline; }
 
-      /* Controls and artwork are not documents. Keep the actual text available to copy. */
       body { -webkit-user-select: none; user-select: none; }
-      :where(h1, h2, p, output, time) {
+      :where(h1, p, time) {
         -webkit-user-select: text; user-select: text;
+      }
+      .mobile :where(h1, p, time) {
+        -webkit-user-select: none; user-select: none;
       }
       :where(button, button *, select, summary, img, svg, svg *, canvas, [data-htmltoapp-drag], [data-htmltoapp-drag] *) {
         -webkit-user-select: none; user-select: none;
@@ -41,16 +45,20 @@
       }
       body {
         margin: 0;
+        padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+                 env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+        background: #f2efe7;
       }
       main {
         height: 100%;
         min-height: 0;
         display: grid;
         align-content: center;
+        align-content: safe center;
         justify-items: center;
+        grid-template-columns: minmax(0, 1fr);
         gap: 16px;
         padding: var(--page-inset);
-        background: #f2efe7;
         text-align: center;
       }
       #dial {
@@ -72,7 +80,8 @@
         font-size: 22px;
       }
       #details {
-        max-width: 34em;
+        max-width: min(100%, 34em);
+        overflow-wrap: anywhere;
         display: grid;
         justify-items: center;
         gap: 8px;
@@ -150,10 +159,43 @@
       #controls {
         display: none;
       }
-      /* Switch the same clock from a settings page to a bare dial. The bridge makes the outside transparent. */
       @media (orientation: landscape) and (max-height: 28rem) {
-        html:not(.round) main { grid-template: auto auto / minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
-        html:not(.round) #dial { grid-row: 1 / 3; width: min(100%, 76vh, 320px); }
+        .mac:not(.round) main { grid-template: auto auto / minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
+        .mac:not(.round) #dial { grid-row: 1 / 3; width: min(100%, 76vh, 320px); }
+      }
+      /* Without the window controls, give the dial all the space above or beside the time. */
+      .mobile main {
+        --available: calc(100vh - 2 * var(--page-inset) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+        --size: min(100%, 560px);
+        align-items: center;
+      }
+      @supports (height: 100dvh) {
+        .mobile main {
+          --available: calc(100dvh - 2 * var(--page-inset) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+        }
+      }
+      .mobile #dial {
+        width: min(var(--size), max(80px, var(--available) - 112px));
+      }
+      .mobile time {
+        font-size: clamp(24px, 6vmin, 36px);
+      }
+      .mobile #hint {
+        display: none;
+      }
+      @media (min-aspect-ratio: 5/4) {
+        .mobile main {
+          grid-template-columns: minmax(0, min(56%, 560px)) minmax(0, max-content);
+          justify-content: center;
+        }
+        .mobile #dial {
+          width: min(var(--size), var(--available));
+        }
+      }
+      /* Switch the same clock from a settings page to a bare dial. The bridge makes the outside transparent. */
+      .round body {
+        padding: 0;
+        background: transparent;
       }
       .round main {
         display: block;
@@ -228,7 +270,7 @@
         :root {
           color: #f5f0e4;
         }
-        main {
+        body {
           background: #172925;
         }
         #hint {
@@ -247,7 +289,7 @@
         <h1>Desk Clock</h1>
         <time id="readout" role="timer" aria-live="off"></time>
         <p id="hint">The face shows local time and updates every second.</p>
-        <p id="browser-guide" hidden>For a round desktop clock and a matching Dock icon, open this project in <a href="https://htmltoapp.app/">HTML to App</a>.</p>
+        <p id="browser-guide" hidden>For a round desktop clock and a matching Dock icon, open this project in <a href="https://htmltoapp.app/">HTML to App</a> on Mac.</p>
         <script>
           document.getElementById("browser-guide").hidden =
             typeof window.HTMLtoApp?.consumeLaunchItems === "function" ||
@@ -285,13 +327,8 @@
           roundButton = byId("round"),
           clockActions = byId("clockActions"),
           topButton = byId("alwaysOnTop");
-        const host = window.HTMLtoApp,
-          dock = host?.dock;
-        const win = ["getState", "configure", "setBounds", "setShape", "reset"].every(
-          (method) => typeof host?.window?.[method] === "function"
-        )
-          ? host.window
-          : null;
+        const host = window.HTMLtoApp;
+        let win, dock;
         const tau = 2 * Math.PI,
           ink = "#193e39",
           paper = "#fff4d9",
@@ -434,7 +471,6 @@
           }
         }
         tick();
-        connectDock();
         addEventListener("focus", tick);
         document.addEventListener("visibilitychange", tick);
         addEventListener("pagehide", () => {
@@ -463,9 +499,6 @@
         // The preference belongs to this clock. Preview and the exported app have separate storage.
         const levelKey = "desk-clock.always-on-top.v1";
         let preferredLevel = "normal";
-        try {
-          if (localStorage.getItem(levelKey) === "floating") preferredLevel = "floating";
-        } catch { /* Window controls still work when storage is unavailable. */ }
 
         function showLevel(state) {
           topButton.setAttribute("aria-pressed", String(state.level === "floating"));
@@ -577,10 +610,11 @@
         topButton.addEventListener("click", toggleLevel);
         roundButton.addEventListener("click", useRoundWindow);
         addEventListener("keydown", (event) => {
-          if (event.key === "Escape" && !event.metaKey && !event.ctrlKey && !event.altKey)
+          if (win && event.key === "Escape" && !event.metaKey && !event.ctrlKey && !event.altKey)
             useStandardWindow();
         });
         addEventListener("htmltoapp-windowchange", ({ detail }) => {
+          if (!win) return;
           if (detail?.userRestored) {
             roundUI(false);
             roundButton.hidden = true;
@@ -590,7 +624,28 @@
             showLevel(detail);
           }
         });
-        if (win) {
+        async function setupClock() {
+          if (!host) return;
+          if (typeof host.device?.getInfo === "function") {
+            try {
+              const { platform } = await host.device.getInfo();
+              if (platform !== "macos") {
+                document.documentElement.classList.add("mobile");
+                return;
+              }
+            } catch { return; }
+          }
+          // Earlier Mac exports expose the window and Dock methods without device info.
+          document.documentElement.classList.add("mac");
+          dock = host.dock;
+          connectDock();
+          if (!["getState", "configure", "setBounds", "setShape", "reset"].every(
+            (method) => typeof host.window?.[method] === "function"
+          )) return;
+          win = host.window;
+          try {
+            if (localStorage.getItem(levelKey) === "floating") preferredLevel = "floating";
+          } catch { /* Window controls still work when storage is unavailable. */ }
           clockActions.hidden = false;
           if (host.isPreview)
             hint.textContent =
@@ -598,10 +653,11 @@
           else if (!liveDock)
             hint.textContent =
               "Use a visible Dock icon when exporting to show the clock there too.";
-          // Reveal the first face with its final size and shape. Dock artwork loads independently.
-          const ready = win.deferInitialPresentation?.();
-          useRoundWindow().finally(() => ready?.());
+          await useRoundWindow();
         }
+        // Hold the first Mac frame before even the device query, until the mask is ready.
+        const ready = host?.window?.deferInitialPresentation?.();
+        setupClock().finally(() => ready?.());
       })();
     </script>
   </body>

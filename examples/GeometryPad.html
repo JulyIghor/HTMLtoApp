@@ -2,12 +2,13 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8">
-    <meta name="htmltoapp:platforms" content="macos">
+    <meta name="htmltoapp:platforms" content="iphone, ipad, macos, android">
     <meta name="htmltoapp:guid" content="64c42935-f285-448e-87d8-2c6b2b3440fa">
-    <meta name="htmltoapp:version" content="1.0">
+    <meta name="htmltoapp:version" content="1.1">
     <meta name="htmltoapp:author" content="Ihor July">
     <meta name="htmltoapp:author-url" content="https://reverseeverything.com">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="htmltoapp:fullscreen" content="true">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <!-- This export metadata suggests which image types Finder can send to the app. Drawing also works without a file. -->
     <meta name="htmltoapp:open-with" content="role=editor; files=jpg,jpeg,png,webp; camera=false; microphone=false; location=false">
     <title>Geometry Pad</title>
@@ -36,6 +37,8 @@
         font-family: -apple-system, system-ui, sans-serif;
       }
       body {
+        padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+                 env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
         background:
           radial-gradient(circle at top left, rgba(141, 224, 212, 0.12), transparent 28%),
           radial-gradient(circle at bottom right, rgba(242, 165, 92, 0.12), transparent 30%),
@@ -109,7 +112,9 @@
         border-color: rgba(237, 127, 127, 0.3);
         color: #ffd0d0;
       }
-      #exportButton {
+      .panel { background: var(--bg); }
+      #openFile { margin-top: 12px; }
+      #openFile, #exportButton {
         background: #263c39;
         color: var(--accent);
         border-color: #749c96;
@@ -178,6 +183,7 @@
         justify-content: space-between;
         align-items: center;
         gap: 16px;
+        overflow-wrap: anywhere;
       }
       .canvas-wrap {
         min-height: 0;
@@ -247,7 +253,7 @@
       }
       @media (max-width: 700px) {
         .app {
-          grid-template-columns: 1fr;
+          grid-template-columns: minmax(0, 1fr);
           grid-template-rows: minmax(0, 45%) minmax(0, 1fr);
         }
         .sidebar {
@@ -257,6 +263,12 @@
         .assets {
           overflow: visible;
         }
+        .workspace-head { padding-block: 8px; gap: 8px; }
+        #pathLabel { max-height: 3em; overflow: auto; }
+      }
+      @media (pointer: coarse) {
+        button, input { min-height: 44px; }
+        #strokeWidth { touch-action: pan-y; }
       }
     </style>
     <!-- Folder projects use ProjectIcon.png beside index.html for their app icon. -->
@@ -266,18 +278,18 @@
   <body>
     <div class="app" data-gallery-scroll>
       <aside class="sidebar">
-        <section class="section">
+        <section class="section panel">
           <div class="eyebrow">HTML to App Demo</div>
           <h1>Geometry Pad</h1>
-          <p>Draw on the blank canvas now, or drop an image into this preview to annotate it.
-            Export PNG saves your drawing. Choose Export App to use Finder Open With in a standalone
-            app.</p>
-          <p id="browser-guide" hidden>Use <a href="https://htmltoapp.app/">HTML to App</a> to open images directly from Finder.</p>
+          <p>Draw on the blank canvas or choose a background. Export PNG saves a copy.</p>
+          <p id="browser-guide" hidden>Open in <a href="https://htmltoapp.app/">HTML to App</a> to receive images from other apps.</p>
           <script>
             document.getElementById("browser-guide").hidden =
               typeof window.HTMLtoApp?.consumeLaunchItems === "function" ||
               typeof window.HTMLtoApp?.device?.getInfo === "function";
           </script>
+          <button id="openFile" type="button" aria-haspopup="dialog" aria-controls="files">Choose images...</button>
+          <input hidden id="files" type="file" accept="image/jpeg,image/png,image/gif,image/webp,image/bmp,image/tiff" multiple>
         </section>
 
         <section class="section">
@@ -315,7 +327,7 @@
         <div class="workspace-head">
           <div>
             <div class="eyebrow">Canvas</div>
-            <div data-copyable id="status">Blank board ready. Drag an image or image folder here to use it as a background.</div>
+            <div id="status" role="status">Blank board ready.</div>
           </div>
           <div data-copyable id="pathLabel" style="color: var(--muted); font-size: 13px;">No background image selected</div>
         </div>
@@ -383,7 +395,7 @@
         return {
           name: file.name,
           path: rawPath.replace(/^\/+/, "") || file.name,
-          url: URL.createObjectURL(file),
+          file,
           isDirectory: false
         };
       }
@@ -505,7 +517,9 @@
         GalleryActivity.cancelRows(assetsEl);
         assetsEl.innerHTML = "";
         if (!state.assets.length) {
-          assetsEl.innerHTML = `<p>No images loaded yet. Drop an image or image folder into this window, or draw on the blank canvas. Finder Open With is available in an exported app bundle.</p>`;
+          assetsEl.textContent = window.HTMLtoApp?.isPreview && typeof window.HTMLtoApp.setWindowTitle === "function"
+            ? "Drop images here or choose Export App to open images from Finder."
+            : "Choose images to switch backgrounds without losing your drawing.";
           return;
         }
         return GalleryActivity.rows(assetsEl, state.assets, "Preparing references", (asset, index) => {
@@ -677,7 +691,7 @@
         for (const item of items) {
           if (!item) continue;
           if (isImageItem(item)) {
-            assets.push({ name: item.name, path: item.path, url: item.url });
+            assets.push(item);
             continue;
           }
           if (item.isDirectory && (item.listingURL || item.baseURL)) {
@@ -692,11 +706,15 @@
           }
         }
 
+        if (replaceExisting) {
+          for (const asset of state.assets) if (asset.file) URL.revokeObjectURL(asset.url);
+        }
         const next = replaceExisting ? [] : state.assets.slice();
         const seen = new Set(next.map(item => item.path));
         for (const asset of assets) {
           if (seen.has(asset.path)) continue;
-          seen.add(asset.path); next.push(asset);
+          seen.add(asset.path);
+          next.push(asset.file ? { ...asset, url: URL.createObjectURL(asset.file) } : asset);
         }
         state.assets = next;
         renderAssets();
@@ -750,6 +768,14 @@
       applyTool("line");
       resizeCanvas();
       handleLaunchItems((window.HTMLtoApp && window.HTMLtoApp.launchItems) || [], true);
+    </script>
+    <script type="module">
+      import { bindFilePicker } from "./GalleryKit/files.js";
+      bindFilePicker(document.getElementById("openFile"), document.getElementById("files"), files => {
+        const items = files.filter(isImageItem).map(file => makeDroppedItem(file));
+        if (items.length) handleLaunchItems(items, true);
+        else statusEl.textContent = "Choose a JPEG, PNG, GIF, WebP, BMP or TIFF file.";
+      });
     </script>
   </body>
 </html>

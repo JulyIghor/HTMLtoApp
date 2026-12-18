@@ -19,7 +19,7 @@ let cursor = [0.5, 0.5],
 function buttons() {
   $("pick").disabled = loading || palette.length >= 5;
   $("undo").disabled = !palette.length;
-  $("paste").disabled = $("photo").disabled = loading || saving;
+  $("library").disabled = $("paste").disabled = $("photo").disabled = $("choose").disabled = loading || saving;
   $("save").disabled = $("copy").disabled = loading || !palette.length || saving;
 }
 
@@ -102,12 +102,27 @@ function sampleCoast() {
   paint();
 }
 const api = window.HTMLtoApp;
-if (api?.clipboard) {
+if (api?.device?.getCapabilities) {
   api.device.getCapabilities().then(caps => {
-    $("paste").hidden = $("copy").hidden = !caps.clipboard;
+    $("paste").hidden = !caps.clipboard || !api.clipboard?.readImage;
+    $("copy").hidden = !caps.clipboard || !api.clipboard?.writeImage;
+    $("library").hidden = !caps.photoPicker || !api.photos?.pick;
   }).catch(() => {});
 }
+$("choose").onclick = () => $("photo").click();
 $("photo").onchange = () => openPicture($("photo").files[0]);
+$("library").onclick = async () => {
+  $("library").disabled = true;
+  try {
+    // Only the chosen image is returned. An empty selection keeps the current palette.
+    const [photo] = await api.photos.pick({ kind: "image" });
+    if (photo) await openPicture(photo);
+  } catch (error) {
+    $("status").textContent = error.message;
+  } finally {
+    buttons();
+  }
+};
 $("paste").onclick = async () => {
   $("paste").disabled = true;
   try {
@@ -152,7 +167,7 @@ async function openPicture(file) {
     caption = file.name || "Pasted image";
     cursor = [0.5, 0.5];
     paint();
-    $("status").textContent = "Picture ready. Tap to collect a color.";
+    $("status").textContent = "Picture ready. Choose a point to collect a color.";
   } catch (error) {
     if (turn === ticket) $("status").textContent = file.size > 16 * 1024 * 1024 ? error.message :
       "This picture could not be sampled. Try a PNG or JPEG. Your previous picture was kept.";
@@ -172,6 +187,7 @@ function swatches() {
       chip = document.createElement("i");
     chip.style.background = hex;
     chip.setAttribute("aria-hidden", "true");
+    item.setAttribute("data-copyable", "");
     item.append(chip, hex);
     return item;
   }));
@@ -199,6 +215,7 @@ view.onclick = e => {
   pick();
 };
 view.onkeydown = e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
   const delta = {
     ArrowLeft: [-1, 0],
     ArrowRight: [1, 0],

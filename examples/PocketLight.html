@@ -3,9 +3,9 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="htmltoapp:platforms" content="iphone, ipad" />
+    <meta name="htmltoapp:platforms" content="iphone, ipad, android" />
     <meta name="htmltoapp:guid" content="0bdac74e-a85f-4d52-b541-d9b638fa84ee" />
-    <meta name="htmltoapp:version" content="1.0" />
+    <meta name="htmltoapp:version" content="1.1" />
     <meta name="htmltoapp:author" content="Ihor July">
     <meta name="htmltoapp:author-url" content="https://reverseeverything.com">
     <meta name="htmltoapp:fullscreen" content="true" />
@@ -14,6 +14,8 @@
     <link rel="stylesheet" href="GalleryKit/lesson.css" />
     <link rel="stylesheet" href="GalleryKit/interaction.css" />
     <style>
+      body :is(h1, p, output) { -webkit-user-select: none; user-select: none; }
+
       button {
         min-height: 44px;
       }
@@ -31,7 +33,7 @@
       </header>
       <section class="panel stack" aria-label="Controls" data-gallery-scroll>
         <label>
-          Brightness
+          Requested brightness
           <input
             id="brightness"
             type="range"
@@ -43,6 +45,7 @@
           />
           <output id="level">50%</output>
         </label>
+        <p id="fixed" hidden>This flashlight has a fixed brightness. The requested percentage won't change the light.</p>
         <div class="bar">
           <button id="on" class="primary" disabled>Turn On</button>
           <button id="off" disabled>Turn Off</button>
@@ -51,7 +54,7 @@
         <p id="browser" hidden>
           Open this project in
           <a href="https://htmltoapp.app">HTML to App</a>
-          on iPhone or iPad to use device features.
+          on an iPhone, iPad or Android device with a rear flashlight.
         </p>
       </section>
     </main>
@@ -75,40 +78,48 @@
         ) {
           say(
             inHost
-              ? "The flashlight needs a supported iPhone or iPad."
+              ? "The flashlight needs a supported device and player."
               : "Native device features are not available in this browser."
           );
           return;
         }
         const on = document.querySelector("#on");
         const off = document.querySelector("#off");
-        let running = false;
+        let running = false, adjustable = true, pending = false;
 
-        // No camera session is opened. The native bridge asks before using the LED.
-        async function refresh() {
-          if (!api?.torch) return;
-          const info = await api.device.getInfo();
-          on.disabled = !info.capabilities.torch;
-          slider.disabled = on.disabled;
+        // Android can require camera permission for the LED. No camera session is opened.
+        function display(info, active = info.torchOn) {
+          running = !!active;
+          adjustable = info.capabilities.torchBrightness !== false;
+          document.querySelector("#fixed").hidden = !info.capabilities.torch || adjustable;
+          on.disabled = !info.capabilities.torch || running;
+          slider.disabled = !info.capabilities.torch;
           off.disabled = !running;
           say(
-            on.disabled
+            !info.capabilities.torch
               ? "The rear flashlight is unavailable on this device."
               : running
                 ? "Flashlight on."
-                : "Ready. Choose a brightness and tap Turn On."
+                : adjustable ? "Ready. Choose a brightness and tap Turn On." : "Ready. Tap Turn On."
           );
+        }
+        function refresh() {
+          api.device.getInfo().then(display).catch(error => say(error.message));
         }
 
         // The slider shows a percentage. The native flashlight expects a level from 0 to 1.
         async function light(enable) {
+          if (pending) return;
+          pending = true;
           try {
             if (enable) await api.torch.start(Number(slider.value) / 100);
             else await api.torch.stop();
-            running = enable;
-            await refresh();
+            // The hardware can take a moment to reflect a successful start.
+            display(await api.device.getInfo(), enable);
           } catch (error) {
             say(error.message || String(error));
+          } finally {
+            pending = false;
           }
         }
         on.onclick = () => light(true);
@@ -117,15 +128,20 @@
           level.textContent = slider.value + "%";
         };
         slider.onchange = () => {
-          if (running) light(true);
+          if (running && adjustable) light(true);
         };
+        // Another app or the system can turn off our light while the player stays visible.
+        window.addEventListener("htmltoapp-devicechange", ({ detail }) => {
+          if (!pending && detail?.capabilities && typeof detail.torchOn === "boolean" && detail.torchOn !== running)
+            display(detail);
+        });
         document.addEventListener("visibilitychange", () => {
           if (document.hidden) {
             running = false;
             off.disabled = true;
           } else refresh();
         });
-        refresh().catch(error => say(error.message));
+        refresh();
       })();
     </script>
   </body>

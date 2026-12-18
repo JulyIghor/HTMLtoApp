@@ -2,35 +2,21 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8">
-    <meta name="htmltoapp:platforms" content="macos">
+    <meta name="htmltoapp:platforms" content="iphone, ipad, macos, android">
     <meta name="htmltoapp:guid" content="77667d59-e0ea-4e4d-ad54-2e42478e1f9b">
-    <meta name="htmltoapp:version" content="1.0">
+    <meta name="htmltoapp:version" content="1.1">
     <meta name="htmltoapp:author" content="Ihor July">
     <meta name="htmltoapp:author-url" content="https://reverseeverything.com">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="htmltoapp:fullscreen" content="true">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <!-- Suggest camera access at export. This tag does not grant permission or start a capture session. -->
     <meta name="htmltoapp:open-with" content="permissions=camera">
     <title>Camera Viewer</title>
     <!-- Follow startCamera() for live video and captureStill() for turning a single frame into a picture. -->
+    <link rel="stylesheet" href="GalleryKit/spacing.css">
+    <link rel="stylesheet" href="GalleryKit/interaction.css">
     <style>
-      /* The window stays still. Only designated content scrolls when it outgrows its space. */
-      html { height: 100%; max-height: 100dvh; overflow: hidden; overscroll-behavior: none; touch-action: pan-x pan-y; }
-      :where(body) { box-sizing: border-box; height: 100%; overflow: hidden; overflow: clip; overscroll-behavior: none; }
-      :where([data-gallery-scroll]) { min-width: 0; max-height: 100%; overflow: auto; overscroll-behavior: contain; }
-      #browser-guide a { color: inherit; text-decoration: underline; }
-
-      /* Controls and artwork are not documents. Keep the actual text available to copy. */
-      body { -webkit-user-select: none; user-select: none; }
-      :where(h1, h2, p, [role="status"], #camera-state-title, #camera-state-copy, #footer-text) {
-        -webkit-user-select: text; user-select: text;
-      }
-      :where(button, button *, select, summary, img, svg, svg *, canvas, [data-htmltoapp-drag], [data-htmltoapp-drag] *) {
-        -webkit-user-select: none; user-select: none;
-      }
-      :where(img, svg, a) { -webkit-user-drag: none; }
-
       :root {
-        --page-inset: clamp(16px, 3vw, 24px);
         --bg: #091116;
         --panel: rgba(14, 20, 25, 0.88);
         --panel-2: rgba(23, 31, 37, 0.92);
@@ -53,6 +39,8 @@
         font-family: -apple-system, system-ui, sans-serif;
       }
       body {
+        padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+                 env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
         background:
           radial-gradient(circle at top left, rgba(119, 234, 214, 0.12), transparent 28%),
           radial-gradient(circle at bottom right, rgba(255, 159, 90, 0.14), transparent 30%),
@@ -171,6 +159,7 @@
       }
       select {
         width: 100%;
+        min-width: 0;
         border-radius: 14px;
         border: 1px solid var(--line);
         background: rgba(255, 255, 255, 0.06);
@@ -262,6 +251,7 @@
         min-height: 0;
       }
       .viewer {
+        grid-template: minmax(0, 1fr) / minmax(0, 1fr);
         width: 100%;
         height: 100%;
         border-radius: 30px;
@@ -383,6 +373,8 @@
         grid-area: 1 / 1;
         z-index: 1;
         max-width: 540px;
+        max-height: 100%;
+        overflow: auto;
         padding: 24px;
         text-align: center;
         color: var(--muted);
@@ -419,20 +411,24 @@
           animation: none;
         }
       }
-      @media (max-width: 760px), (max-height: 480px) {
+      @media (max-width: 760px) {
         .app {
           height: auto;
           min-height: 100%;
           grid-template-columns: minmax(0, 1fr);
           grid-template-rows: auto auto;
         }
-        .sidebar {
-          border-right: 0;
-          border-bottom: 1px solid var(--line);
-        }
+        .sidebar { display: contents; }
+        .shots { max-height: 28vh; }
         .stage {
-          min-height: 400px;
+          grid-row: 3;
+          grid-template-rows: auto minmax(320px, 48vh) auto;
         }
+        .stage-foot { flex-wrap: wrap; }
+        .badge-row { flex-wrap: wrap; }
+      }
+      @media (pointer: coarse) {
+        button, select { min-height: 44px; }
       }
     </style>
     <!-- Folder projects use ProjectIcon.png beside index.html for their app icon. -->
@@ -444,7 +440,7 @@
           <div class="eyebrow">HTML to App Demo</div>
           <h1>Camera Viewer</h1>
           <p class="sub">Live camera preview with capture, mirroring, frame guides, and saved stills.</p>
-          <p id="browser-guide" hidden>For the camera window and Mac permission settings, open this project in <a href="https://htmltoapp.app/">HTML to App</a>.</p>
+          <p id="browser-guide" hidden>Open in <a href="https://htmltoapp.app/">HTML to App</a> on a device with a camera.</p>
           <script>
             document.getElementById("browser-guide").hidden =
               typeof window.HTMLtoApp?.consumeLaunchItems === "function" ||
@@ -459,11 +455,12 @@
           </div>
           <div class="row">
             <label for="camera-select">Camera</label>
-            <select id="camera-select"></select>
+            <select id="camera-select" disabled><option>Default camera</option></select>
           </div>
           <div class="controls">
-            <button id="start-button" class="active">Start Camera</button>
-            <button id="capture-button" class="capture">Capture Still</button>
+            <button id="start-button" class="active" disabled>Start Camera</button>
+            <button id="capture-button" class="capture" disabled>Capture Still</button>
+            <button id="stop-button" class="ghost" hidden>Stop Camera</button>
           </div>
         </section>
 
@@ -534,6 +531,7 @@
       const modeCopy = document.getElementById("mode-copy");
       const cameraSelect = document.getElementById("camera-select");
       const startButton = document.getElementById("start-button");
+      const stopButton = document.getElementById("stop-button");
       const captureButton = document.getElementById("capture-button");
       const mirrorButton = document.getElementById("mirror-button");
       const gridButton = document.getElementById("grid-button");
@@ -553,10 +551,38 @@
       let stills = [];
       let selectedStillId = "";
       let cameraStarting = false;
+      let checkingCamera = true, mobileCamera = false, cameraSupported = false;
+      let cameraRequest = 0;
 
-      // Check both the host's preview capabilities and the web API. Having a camera connected
-      // does not mean this particular runtime can ask to use it.
+      // iPhone and iPad also report isPreview, but advertise cameras through device info.
+      // Checking availability never opens the camera or requests permission.
+      async function checkCamera() {
+        const api = window.HTMLtoApp;
+        mobileCamera = !!api?.android;
+        cameraSupported = api?.previewCapabilities?.camera === true;
+        try {
+          const info = await api?.device?.getInfo?.();
+          if (["iphone", "ipad", "android"].includes(info?.platform)) mobileCamera = true;
+          if (mobileCamera) {
+            const capabilities = info?.capabilities ?? await api.device.getCapabilities?.();
+            cameraSupported = capabilities?.camera ?? cameraSupported;
+          }
+        } catch { /* Keep only the preview capabilities explicitly advertised by the host. */ }
+        checkingCamera = false;
+        renderShots();
+        if (!showCameraAvailability() && !mobileCamera)
+          enumerateCameras().catch(() => {
+            cameraSelect.innerHTML = "<option>Camera unavailable</option>";
+            cameraSelect.disabled = true;
+          });
+      }
+
       function cameraAvailabilityMessage() {
+        if (mobileCamera) {
+          if (!cameraSupported || typeof navigator.mediaDevices?.getUserMedia !== "function")
+            return "Camera access is unavailable here. Use a device with a camera to capture and export stills.";
+          return "";
+        }
         if (
           window.HTMLtoApp &&
           window.HTMLtoApp.isPreview &&
@@ -571,27 +597,26 @@
       }
 
       function showCameraAvailability() {
+        if (checkingCamera) return true;
         const message = cameraAvailabilityMessage();
         if (!message) return false;
-        updateStatus("Export to use the camera", false);
-        stageCopy.textContent =
-          "The interface is ready to explore. Camera capture requires an exported app.";
-        document.getElementById("camera-state-title").textContent =
-          "Camera capture works after export";
+        updateStatus(mobileCamera ? "Camera unavailable" : "Export to use the camera", false);
+        stageCopy.textContent = "You can still try the framing grid.";
+        document.getElementById("camera-state-title").textContent = mobileCamera
+          ? "Camera unavailable" : "Camera capture works after export";
         document.getElementById("camera-state-copy").textContent = message;
-        footerText.textContent = "Export App > Camera Access > Open the exported app";
+        footerText.textContent = mobileCamera ? "No camera stream" : "Export App > Camera Access > Open the exported app";
         liveLabel.textContent = "CAMERA PREVIEW";
-        resolutionBadge.textContent = "Available after export";
+        resolutionBadge.textContent = "No stream";
         emptyState.style.display = "block";
-        cameraSelect.innerHTML = "<option>Available in the exported app</option>";
+        cameraSelect.replaceChildren(new Option(mobileCamera ? "Unavailable" : "Available in the exported app"));
         cameraSelect.disabled = true;
         startButton.disabled = true;
         captureButton.disabled = true;
         liveButton.disabled = true;
         stillsButton.disabled = true;
         mirrorButton.disabled = true;
-        modeCopy.textContent =
-          "You can try the framing grid here. Live video, mirroring, and still capture become available in the exported app.";
+        modeCopy.textContent = "Live video, mirroring and still capture require a camera.";
         return true;
       }
 
@@ -612,8 +637,9 @@
         const hasStill = !!currentStill();
         downloadButton.disabled = !hasStill;
         clearButton.disabled = stills.length === 0;
-        captureButton.disabled = !currentStream;
-        startButton.disabled = cameraStarting || !!cameraAvailabilityMessage();
+        captureButton.disabled = !currentStream || cameraStarting;
+        startButton.disabled = checkingCamera || cameraStarting || !!cameraAvailabilityMessage();
+        stopButton.hidden = !currentStream;
       }
 
       function setViewerMode(nextLiveMode) {
@@ -707,19 +733,30 @@
       }
 
       // Stopping playback alone does not release the camera. Stop every media track before switching devices.
-      async function stopStream() {
-        if (!currentStream) return;
-
-        currentStream.getTracks().forEach((track) => track.stop());
+      function stopStream() {
+        deviceRequest++;
+        currentStream?.getTracks().forEach((track) => track.stop());
         currentStream = null;
+        video.srcObject = null;
         updateResolutionLabel();
+      }
+
+      function stopCamera() {
+        if (!currentStream && !cameraStarting) return;
+        cameraRequest++;
+        cameraStarting = false;
+        stopStream();
+        updateStatus("Camera stopped", false);
+        footerText.textContent = "Choose Start Camera to resume.";
+        setViewerMode(liveMode);
       }
 
       async function startCamera() {
         if (showCameraAvailability() || cameraStarting) return;
+        const request = ++cameraRequest;
         cameraStarting = true;
+        stopStream();
         updateButtons();
-        await stopStream();
         updateStatus("Requesting camera access", false);
         stageCopy.textContent = "Waiting for camera permission.";
 
@@ -730,15 +767,23 @@
               : { facingMode: "user" },
             audio: false
           };
-          currentStream = await navigator.mediaDevices.getUserMedia(constraints);
+          const stream = await navigator.mediaDevices.getUserMedia(constraints);
+          if (request !== cameraRequest) {
+            stream.getTracks().forEach(track => track.stop());
+            return;
+          }
+          currentStream = stream;
           video.srcObject = currentStream;
           const track = currentStream.getVideoTracks()[0];
+          if (track) track.onended = () => { if (currentStream === stream) stopCamera(); };
           currentDeviceId = (track && track.getSettings().deviceId) || currentDeviceId;
           await video.play();
+          if (request !== cameraRequest) return;
           await enumerateCameras().catch(() => {
             cameraSelect.innerHTML = "<option>Using the selected camera</option>";
             cameraSelect.disabled = true;
           });
+          if (request !== cameraRequest) return;
           updateStatus("Camera live", true);
           footerText.textContent =
             "Camera access granted. Capture stills to save reference frames locally.";
@@ -746,8 +791,8 @@
           setViewerMode(true);
           updateResolutionLabel();
         } catch (error) {
-          await stopStream();
-          video.srcObject = null;
+          if (request !== cameraRequest) return;
+          stopStream();
           const missing = error && error.name === "NotFoundError";
           const busy = error && error.name === "NotReadableError";
           const denied =
@@ -765,21 +810,27 @@
             ? "Connect a camera, then choose Start Camera again."
             : busy
               ? "Close other apps using the camera, then choose Start Camera again."
-              : previewCamera
-                ? "Allow camera access when this preview asks. If access was denied, enable it for HTML to App in macOS System Settings under Privacy & Security > Camera, then reopen the preview."
-                : "Export this project with Camera Access enabled and open the exported app bundle. Allow camera access when prompted. If access was denied, enable it for the exported app in macOS System Settings under Privacy & Security > Camera.";
+              : mobileCamera
+                ? "Allow camera access for this project. Check the camera permission for HTML to App in Settings, then try again."
+                : previewCamera
+                  ? "Allow camera access when this preview asks. If access was denied, enable it for HTML to App in macOS System Settings under Privacy & Security > Camera, then reopen the preview."
+                  : "Export this project with Camera Access enabled and open the exported app bundle. Allow camera access when prompted. If access was denied, enable it for the exported app in macOS System Settings under Privacy & Security > Camera.";
           updateStatus(heading, false);
           document.getElementById("camera-state-title").textContent = heading;
           document.getElementById("camera-state-copy").textContent = message;
           stageCopy.textContent = message;
-          footerText.textContent = previewCamera
-            ? "Camera access in this preview is controlled by HTML to App's macOS privacy permission."
-            : "Camera access is requested by the exported app, not by the workspace preview.";
+          footerText.textContent = mobileCamera
+            ? "No video is being captured."
+            : previewCamera
+              ? "Camera access in this preview is controlled by HTML to App's macOS privacy permission."
+              : "Camera access is requested by the exported app, not by the workspace preview.";
           emptyState.style.display = "block";
           updateResolutionLabel();
         } finally {
-          cameraStarting = false;
-          updateButtons();
+          if (request === cameraRequest) {
+            cameraStarting = false;
+            updateButtons();
+          }
         }
       }
 
@@ -800,7 +851,7 @@
           const empty = document.createElement("p");
           empty.className = "status-copy";
           empty.textContent = cameraAvailabilityMessage()
-            ? "Your captured stills will appear here when you run the exported app."
+            ? "Captured stills will appear here."
             : "No stills captured yet. Use Capture Still to save a frame.";
           shots.appendChild(empty);
           updateButtons();
@@ -902,6 +953,9 @@
       }
 
       startButton.addEventListener("click", startCamera);
+      stopButton.addEventListener("click", stopCamera);
+      window.addEventListener("pagehide", stopCamera);
+      document.addEventListener("visibilitychange", () => { if (document.hidden) stopCamera(); });
       captureButton.addEventListener("click", captureStill);
       mirrorButton.addEventListener("click", () => {
         mirrored = !mirrored;
@@ -921,13 +975,7 @@
       });
       video.addEventListener("loadedmetadata", updateResolutionLabel);
 
-      renderShots();
-      updateButtons();
-      if (!showCameraAvailability())
-        enumerateCameras().catch(() => {
-          cameraSelect.innerHTML = "<option>Camera unavailable</option>";
-          cameraSelect.disabled = true;
-        });
+      checkCamera();
     </script>
   </body>
 </html>

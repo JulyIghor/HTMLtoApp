@@ -2,12 +2,13 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8">
-    <meta name="htmltoapp:platforms" content="macos">
+    <meta name="htmltoapp:platforms" content="iphone, ipad, macos, android">
     <meta name="htmltoapp:guid" content="df3907d9-f32c-4bbf-bd5c-1ec5e52777e7">
-    <meta name="htmltoapp:version" content="1.0">
+    <meta name="htmltoapp:version" content="1.1">
     <meta name="htmltoapp:author" content="Ihor July">
     <meta name="htmltoapp:author-url" content="https://reverseeverything.com">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="htmltoapp:fullscreen" content="true">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="htmltoapp:open-with" content="role=viewer; files=mp3,m4a,aac,wav,aif,aiff; folders=true; camera=false; microphone=false; location=false">
     <title>Audio Player</title>
     <link rel="stylesheet" href="GalleryKit/spacing.css">
@@ -34,6 +35,8 @@
         background: var(--bg);
       }
       body {
+        padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+                 env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
         background:
           radial-gradient(circle at top left, rgba(244, 167, 95, 0.13), transparent 28%),
           radial-gradient(circle at bottom right, rgba(147, 226, 217, 0.14), transparent 30%),
@@ -57,6 +60,8 @@
       }
       .player-card {
         width: min(640px, 100%);
+        min-width: 0;
+        grid-template-columns: minmax(0, 1fr);
         border-radius: 34px;
         border: 1px solid var(--line);
         background:
@@ -71,6 +76,7 @@
         display: grid;
         gap: var(--copy-gap);
       }
+      #title, .path { overflow-wrap: anywhere; }
       .eyebrow {
         font-size: 11px;
         letter-spacing: 0.18em;
@@ -126,7 +132,13 @@
       }
       input[type="range"] {
         width: 100%;
+        min-width: 0;
+        margin: 0;
         accent-color: var(--accent);
+      }
+      @media (pointer: coarse) {
+        button, input[type="range"] { min-height: 44px; }
+        input[type="range"] { touch-action: pan-y; }
       }
       .progress-meta,
       .controls {
@@ -206,7 +218,7 @@
         cursor: default;
       }
       .list:empty::before {
-        content: "Drop audio files or a folder to add tracks.";
+        content: "Choose audio files to add tracks.";
         color: var(--muted);
         font-size: 14px;
         line-height: 1.45;
@@ -274,6 +286,7 @@
         .visualizer {
           height: 100px;
           padding: 12px;
+          gap: 4px;
         }
         .list {
           max-height: 50vh;
@@ -291,8 +304,8 @@
           <header>
             <div class="eyebrow">HTML to App Demo</div>
             <h1 id="title">Audio Player</h1>
-            <p class="subtitle" id="subtitle">Choose local tracks or drop a music folder to build a queue.</p>
-            <p id="browser-guide" hidden>Open tracks from Finder with <a href="https://htmltoapp.app/">HTML to App</a>.</p>
+            <p class="subtitle" id="subtitle">Choose local tracks to build a queue.</p>
+            <p id="browser-guide" hidden>Open this player in <a href="https://htmltoapp.app/">HTML to App</a> to try native file opening.</p>
             <script>
               document.getElementById("browser-guide").hidden =
                 typeof window.HTMLtoApp?.consumeLaunchItems === "function" ||
@@ -300,7 +313,7 @@
             </script>
           </header>
           <div class="visualizer" id="visualizer"></div>
-          <div class="path" data-copyable id="path">Suggested extensions: mp3, wav, aac, m4a, aif, aiff</div>
+          <div class="path" data-copyable id="path"></div>
           <div class="progress-wrap">
             <input id="scrubber" type="range" aria-label="Playback position" disabled min="0" max="1" step="0.001" value="0">
             <div class="progress-meta">
@@ -314,7 +327,7 @@
               <button id="play" class="primary">Play</button>
               <button id="next">Next</button>
             </div>
-            <div style="display:flex; align-items:center; gap:10px;">
+            <div id="volumeControls" style="display:flex; align-items:center; gap:10px; min-width:0;">
               <label for="volume">Volume</label>
               <input id="volume" type="range" min="0" max="1" step="0.01" value="1">
             </div>
@@ -503,10 +516,10 @@
           state.tracks.length < 2;
         if (!track) {
           title.textContent = "Audio Player";
-          subtitle.textContent =
-            "Choose tracks or drop a music folder. No tracks are bundled and microphone access is not needed.";
-          pathLabel.textContent =
-            "Choose Export App to use Finder Open With. Supported formats include MP3, WAV, AAC, M4A, AIF, and AIFF.";
+          subtitle.textContent = "Choose tracks to build a queue, then press Play.";
+          pathLabel.textContent = "MP3, WAV, AAC, M4A, AIF and AIFF playback depends on your device.";
+          if (window.HTMLtoApp?.isPreview && typeof window.HTMLtoApp.setWindowTitle === "function")
+            pathLabel.textContent += " Choose Export App to open tracks from Finder.";
           selectTrack(null);
           scrubber.value = "0";
           timeNow.textContent = timeTotal.textContent = "0:00";
@@ -542,7 +555,11 @@
         state.index = (state.index + 1) % state.tracks.length;
         loadCurrent(true);
       });
-      document.getElementById("volume").addEventListener("input", (event) => {
+      // Some players leave volume entirely to the device buttons.
+      const volumeProbe = document.createElement("audio");
+      try { volumeProbe.volume = 0.5; } catch { /* Device volume only. */ }
+      if (volumeProbe.volume !== 0.5) document.getElementById("volumeControls").remove();
+      document.getElementById("volume")?.addEventListener("input", (event) => {
         audio.volume = Number(event.target.value);
       });
       scrubber.addEventListener("input", () => {
@@ -565,6 +582,9 @@
       audio.addEventListener("pause", () => {
         playButton.textContent = "Play";
         visualizer.classList.remove("playing");
+      });
+      audio.addEventListener("error", () => {
+        if (audio.hasAttribute("src")) subtitle.textContent = "This track could not play on this device. Try another file.";
       });
       audio.addEventListener("ended", () => {
         if (!state.tracks.length) return;

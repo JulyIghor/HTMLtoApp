@@ -2,12 +2,13 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8">
-    <meta name="htmltoapp:platforms" content="macos">
+    <meta name="htmltoapp:platforms" content="iphone, ipad, macos, android">
     <meta name="htmltoapp:guid" content="095cb283-34d7-418d-b14f-30a57bf6d440">
-    <meta name="htmltoapp:version" content="1.0">
+    <meta name="htmltoapp:version" content="1.1">
     <meta name="htmltoapp:author" content="Ihor July">
     <meta name="htmltoapp:author-url" content="https://reverseeverything.com">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="htmltoapp:fullscreen" content="true">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <!-- The editor role is an export suggestion. saveDocument() still checks whether this item is writable. -->
     <meta name="htmltoapp:open-with" content="role=editor; files=txt,md,html,htm,css,js,json,xml,csv,log; folders=true; camera=false; microphone=false; location=false">
     <title>Text Editor</title>
@@ -17,6 +18,33 @@
     <!-- Folder projects use ProjectIcon.png beside index.html for their app icon. -->
     <link rel="stylesheet" href="GalleryKit/interaction.css">
     <link rel="stylesheet" href="GalleryKit/activity.css">
+    <style>
+      body {
+        padding: calc(var(--page-inset) + env(safe-area-inset-top, 0px))
+                 calc(var(--page-inset) + env(safe-area-inset-right, 0px))
+                 calc(var(--page-inset) + env(safe-area-inset-bottom, 0px))
+                 calc(var(--page-inset) + env(safe-area-inset-left, 0px));
+      }
+      .app { overflow-wrap: anywhere; }
+      .app.files-only #workspace, [hidden] { display: none !important; }
+      .app > .panel:first-child { background: #fffbf4; }
+      #openFile { margin-top: 12px; }
+      .panel, .editor-shell { min-width: 0; }
+      .editor-body { grid-template-rows: minmax(0, 1fr); }
+      textarea { min-height: 0; }
+      @media (min-width: 761px) and (min-height: 481px) {
+        .app.files-only { grid-template: minmax(0, 1fr) / 230px minmax(0, 1fr); }
+        .app.files-only .editor-shell { grid-row: 1; }
+      }
+      @media (max-width: 760px), (max-height: 480px) {
+        .editor-body { min-height: 48vh; }
+        .empty-editor { padding: 16px; overflow: auto; }
+      }
+      @media (pointer: coarse) {
+        textarea { font-size: 16px; padding: 16px; }
+        .tool-button { min-height: 44px; }
+      }
+    </style>
   </head>
   <body>
     <div class="app" data-gallery-scroll>
@@ -24,19 +52,20 @@
         <div class="panel-head">
           <span class="eyebrow">HTML to App Demo</span>
           <h1>Text Editor</h1>
-          <p class="lead">Open text files directly from Finder, or open a folder and manage notes
-            inside its scope.</p>
-          <p id="browser-guide" hidden>For Finder opening and editing files in place, open this project in <a href="https://htmltoapp.app/">HTML to App</a>.</p>
+          <p class="lead">Choose text files to edit and save as copies.</p>
+          <p id="browser-guide" hidden>Open this editor in <a href="https://htmltoapp.app/">HTML to App</a> to receive files from other apps.</p>
           <script>
             document.getElementById("browser-guide").hidden =
               typeof window.HTMLtoApp?.consumeLaunchItems === "function" ||
               typeof window.HTMLtoApp?.device?.getInfo === "function";
           </script>
+          <button class="tool-button primary" id="openFile" type="button" aria-haspopup="dialog" aria-controls="files">Open text files...</button>
+          <input id="files" type="file" accept=".txt,.md,.markdown,.html,.htm,.css,.js,.json,.xml,.csv,.log,.yml,.yaml" multiple hidden>
         </div>
         <div class="root-list" id="rootList"></div>
       </aside>
 
-      <aside class="panel">
+      <aside class="panel" id="workspace">
         <div class="panel-head">
           <span class="eyebrow">Workspace</span>
           <h2 id="browserTitle">No item selected</h2>
@@ -64,24 +93,22 @@
               <div class="badge warning" id="writeBadge">Read Only</div>
             </div>
           </div>
-          <p class="editor-copy" id="editorMeta">
-            Drop a disposable text file or folder into this preview to try editing. Choose Export App to use Finder Open With in a standalone app. Save changes the opened file.
-          </p>
+          <p class="editor-copy" id="editorMeta">Open a file to begin.</p>
           <div class="editor-tools">
             <button class="tool-button primary" id="saveButton" type="button">Save</button>
+            <button class="tool-button primary" id="copyButton" type="button" hidden>Save a Copy</button>
             <button class="tool-button" id="reloadButton" type="button">Reload</button>
           </div>
         </div>
 
         <div class="editor-body">
           <div class="editor-surface">
-            <textarea id="editor" spellcheck="false" disabled></textarea>
+            <textarea id="editor" aria-labelledby="editorTitle" spellcheck="false" autocapitalize="off" autocorrect="off" disabled></textarea>
             <div class="empty-editor" id="emptyEditor">
               <div>
                 <h3>Waiting for content</h3>
                 <p>
-                  Drop a text file here to edit it directly, or drop a folder to browse text documents and create new ones.
-                  In editor mode, save replaces the opened file in place.
+                  Choose a text file to start editing. Reload discards unsaved changes.
                 </p>
               </div>
             </div>
@@ -106,6 +133,6 @@
     </div>
 
     <script src="GalleryKit/activity.js"></script>
-    <script src="TextEditor/app.js"></script>
+    <script type="module" src="TextEditor/app.js"></script>
   </body>
 </html>

@@ -14,7 +14,7 @@ let step = 0,
 const message = text => {
   $("status").textContent = text;
 };
-// Save an absolute deadline rather than counting ticks. iOS can suspend JavaScript.
+// Save an absolute deadline so the timer catches up after the player sleeps.
 try {
   const s = JSON.parse(localStorage.getItem(key));
   if (s?.version === 1 && Number.isInteger(s.step) && s.step >= 0 && s.step < steps.length &&
@@ -104,6 +104,7 @@ document.addEventListener("visibilitychange", () => {
 
 // Division and occlusion rectangles are in player points. Don't infer a hinge from a wide screen.
 function layout(info) {
+  if (info?.platform) $("watch-guide").hidden = !["iphone", "ipad"].includes(info.platform);
   delete main.dataset.fold;
   if (!info?.width || !info.height) return;
   const w = innerWidth,

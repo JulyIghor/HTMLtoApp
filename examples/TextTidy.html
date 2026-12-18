@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="htmltoapp:platforms" content="iphone, ipad, macos, android">
+<meta name="htmltoapp:guid" content="f3339e26-9063-4eb9-a662-1f5379436996">
+<meta name="htmltoapp:version" content="1.1.0">
+<meta name="htmltoapp:author" content="Ihor July">
+<meta name="htmltoapp:author-url" content="https://reverseeverything.com">
+<meta name="htmltoapp:share" content="text">
+<meta name="htmltoapp:process-text" content="true">
+<meta name="htmltoapp:fullscreen" content="true">
+<title>Text Tidy</title>
+<link rel="stylesheet" href="GalleryKit/spacing.css">
+<link rel="stylesheet" href="GalleryKit/interaction.css">
+<style>
+:root {
+  color-scheme:light dark;
+  --page:#f0eefb; --paper:#fff; --ink:#252141; --quiet:#645e7a;
+  --edge:#cec9e3; --tint:#eeeaff; --accent:#5736b4; --on-accent:#fff;
+}
+@media (prefers-color-scheme:dark) {
+  :root {
+    --page:#12101f; --paper:#211e34; --ink:#f5f1ff; --quiet:#c5bddb;
+    --edge:#55516d; --tint:#373051; --accent:#cbbaff; --on-accent:#231447;
+  }
+}
+* { box-sizing:border-box; min-width:0 }
+[hidden], output:empty { display:none !important }
+body {
+  margin:0; font:16px/1.4 system-ui,sans-serif; color:var(--ink); background:var(--page);
+  padding:max(var(--page-inset),env(safe-area-inset-top)) max(var(--page-inset),env(safe-area-inset-right))
+          max(var(--page-inset),env(safe-area-inset-bottom)) max(var(--page-inset),env(safe-area-inset-left));
+}
+body :not(input, textarea) { -webkit-user-select:none; user-select:none }
+main, section, header { display:grid; gap:var(--group-gap); overflow-wrap:anywhere }
+main { max-width:40rem; margin:auto; grid-auto-rows:max-content; gap:var(--section-gap) }
+header, section { padding:var(--panel-inset); border-radius:20px; background:var(--paper) }
+header { background:#31265e; color:white; grid-template-columns:1fr 30%; align-items:center }
+header svg { display:block; width:100%; max-width:7rem; justify-self:end }
+h1, h2, p { margin:0 }
+h1 { font-size:2.1rem; letter-spacing:-.04em; line-height:1.15 }
+#intro { color:#e0dcff; margin-top:6px }
+h2, .line label { font-size:1rem; font-weight:700 }
+p, output, .line span { color:var(--quiet); font-size:.9rem }
+.line { display:flex; align-items:center; justify-content:space-between; gap:6px }
+textarea, select, button { font:inherit; color:inherit; background:var(--paper); border:1px solid var(--edge); border-radius:12px }
+textarea { width:100%; padding:10px 12px; resize:vertical; line-height:1.45 }
+#result { background:var(--tint); border-color:transparent }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr)); gap:var(--copy-gap) }
+.grid label, select, button { min-height:46px; font-size:.92rem; font-weight:600; padding:8px }
+.grid label { display:flex; gap:8px; align-items:center; background:var(--tint); border-radius:12px }
+input { margin:0; width:19px; height:19px; flex:none; accent-color:var(--accent) }
+select { width:100% }
+button { background:var(--accent); color:var(--on-accent); border:0; cursor:pointer; overflow-wrap:anywhere }
+button:active { filter:brightness(.85) }
+button:disabled { background:var(--tint); color:var(--quiet); cursor:default }
+:focus-visible { outline:3px solid var(--accent); outline-offset:2px }
+</style>
+</head>
+<body data-tool="text-tidy">
+<main data-gallery-scroll>
+  <header>
+    <div><h1>Text Tidy</h1><p id="intro">Try the sample or paste your own text.</p></div>
+    <svg viewBox="0 0 104 88" aria-hidden="true">
+      <rect x="19" y="13" width="55" height="69" rx="6" fill="#9083ff" transform="rotate(-12 46 48)"/>
+      <g transform="rotate(8 54 40)">
+        <rect x="28" y="6" width="56" height="69" rx="6" fill="#fff9ed"/>
+        <path d="M39 22h29M39 33h34M39 44h22M39 55h30" stroke="#7b65cf" stroke-width="4" stroke-linecap="round"/>
+      </g>
+      <g transform="rotate(37 75 49)">
+        <rect x="69" y="16" width="12" height="56" rx="3" fill="#ffae64"/>
+        <path d="M69 23h12v5H69zm0 49h12l-6 11z" fill="#ffefd7"/>
+        <path d="M72 78h6l-3 6z" fill="#34214c"/>
+      </g>
+      <path d="M13 1Q14 14 26 15Q14 16 13 29Q12 16 0 15Q12 14 13 1M92 56Q93 67 103 68Q93 69 92 80Q91 69 81 68Q91 67 92 56" fill="#d6fc99"/>
+    </svg>
+  </header>
+  <p id="browser-guide" hidden>Try the sample here or open this project in <a href="https://htmltoapp.app/" target="_blank" rel="noopener noreferrer">HTML to App</a> to receive shared text on your phone or tablet.</p>
+  <script>
+    document.getElementById("browser-guide").hidden =
+      typeof window.HTMLtoApp?.device?.getInfo === "function" ||
+      typeof window.HTMLtoApp?.consumeLaunchItems === "function";
+  </script>
+  <section aria-label="Text cleanup">
+    <div class="line"><label for="source">Original</label><span id="before"></span></div>
+    <textarea id="source" dir="auto" rows="3" maxlength="65536" placeholder="Type or paste text" spellcheck="false">Paper   lanterns
+  Ink    pens
+Paper  lanterns</textarea>
+    <div class="grid">
+      <label><input type="checkbox" id="trim" checked>Fix spacing</label>
+      <label><input type="checkbox" id="unique">Unique lines</label>
+      <label><input type="checkbox" id="join">Join lines</label>
+      <select id="letterCase" aria-label="Letter case">
+        <option value="keep">Keep case</option>
+        <option value="upper">UPPERCASE</option>
+        <option value="lower">lowercase</option>
+      </select>
+    </div>
+    <div class="line"><label for="result">Result</label><span id="after"></span></div>
+    <textarea id="result" dir="auto" rows="3" readonly></textarea>
+    <div class="grid">
+      <button id="copy" disabled>Select result</button>
+      <button id="review" hidden>Review replacement</button>
+    </div>
+    <output id="status" role="status"></output>
+  </section>
+  <section id="inbox" hidden>
+    <h2>Shared text</h2>
+    <p id="hint">Save a copy of Text Tidy to receive text from the Share menu.</p>
+    <select id="shares" hidden aria-label="Shared text"></select>
+    <button id="load" hidden>Open shared text</button>
+    <output id="message" role="status"></output>
+  </section>
+</main>
+<script type="module">
+const api = window.HTMLtoApp, action = api?.android?.processText, inbox = api?.inbox;
+const get = id => document.getElementById(id);
+const source = get("source"), result = get("result"), status = get("status");
+const copy = get("copy"), review = get("review"), shares = get("shares"), load = get("load");
+const nativeCopy = typeof api?.clipboard?.writeText === "function";
+const webCopy = typeof navigator.clipboard?.writeText === "function";
+let original = source.value, busy = false;
+
+function tidy(text) {
+    const trim = get("trim").checked, unique = get("unique").checked;
+    const letterCase = get("letterCase").value;
+    if (letterCase === "upper") text = text.toUpperCase();
+    if (letterCase === "lower") text = text.toLowerCase();
+    const seen = new Set(), lines = [];
+    for (let line of (trim ? text.trim() : text).split("\n")) {
+        if (trim) line = line.trim().replace(/\s+/g, " ");
+        if (unique && line) {
+            if (seen.has(line)) continue;
+            seen.add(line);
+        }
+        lines.push(line);
+    }
+    // Keep paragraph breaks when joining lines wrapped by another app.
+    const cleaned = lines.join("\n");
+    return get("join").checked ? cleaned.replace(/([^\n])\n(?=[^\n])/g, "$1 ") : cleaned;
+}
+
+function count(text) {
+    const n = [...text].length;
+    return n + (n === 1 ? " character" : " characters");
+}
+function updateButtons() {
+    copy.disabled = busy || !result.value;
+    load.disabled = shares.disabled = busy;
+    const tooLarge = !review.hidden && new TextEncoder().encode(result.value).length > 65536;
+    review.disabled = busy || tooLarge || !result.value || result.value === original;
+    return tooLarge;
+}
+
+function render() {
+    result.value = tidy(source.value);
+    get("before").textContent = count(source.value);
+    get("after").textContent = count(result.value);
+    const tooLarge = updateButtons();
+    status.textContent = tooLarge ? "Shorten the result to 64 KiB to return it." : "";
+}
+
+function openText(text) {
+    source.value = text;
+    original = source.value;
+    render();
+}
+source.closest("section").addEventListener("input", render);
+if (nativeCopy || webCopy) copy.textContent = "Copy result";
+function selectResult() {
+    result.focus();
+    result.select();
+    status.textContent = "Use Copy to copy the selected result.";
+}
+copy.onclick = async () => {
+    if (busy || !result.value) return;
+    if (!nativeCopy && !webCopy) return selectResult();
+    busy = true;
+    updateButtons();
+    status.textContent = "Waiting for approval...";
+    try {
+        if (nativeCopy) {
+            status.textContent = await api.clipboard.writeText(result.value) ? "Copied." : "Copy cancelled.";
+        } else {
+            await navigator.clipboard.writeText(result.value);
+            status.textContent = "Copied.";
+        }
+    } catch {
+        selectResult();
+    } finally {
+        busy = false;
+        updateButtons();
+    }
+};
+
+async function receiveSelection() {
+    get("inbox").hidden = true;
+    const intro = get("intro");
+    intro.textContent = "Opening selection...";
+    source.disabled = true;
+    try {
+        const item = await action.take();
+        if (typeof item?.text !== "string") throw Error();
+        openText(item.text);
+        if (item.readOnly || !item.requestId || typeof action.finish !== "function") {
+            intro.textContent = "Read-only selection. Copy your result below.";
+            return;
+        }
+        intro.textContent = "Review your changes before replacing the selection.";
+        review.hidden = false;
+        review.onclick = async () => {
+            if (review.hidden || review.disabled || busy) return;
+            busy = true;
+            updateButtons();
+            status.textContent = "Waiting for approval...";
+            try {
+                const sent = await action.finish(item.requestId, result.value);
+                status.textContent = sent ? "Replacement sent." : "No change made. Select the text again to retry.";
+            } catch {
+                status.textContent = "Replacement unavailable. Copy the result instead.";
+            } finally {
+                review.hidden = true;
+                busy = false;
+                updateButtons();
+                intro.textContent = "Selection closed.";
+            }
+        };
+    } catch { intro.textContent = "Selection expired. Select the text again."; }
+    finally { source.disabled = false; render(); }
+}
+
+async function refreshInbox() {
+    try {
+        const items = (await inbox.list()).filter(item => item.kind === "text");
+        const previous = shares.value;
+        shares.replaceChildren(...items.map(item =>
+            new Option(new Date(item.createdAt).toLocaleString() + " / " + item.size + " bytes", item.id)));
+        if (items.some(item => item.id === previous)) shares.value = previous;
+        shares.hidden = load.hidden = !items.length;
+        get("hint").textContent = items.length ? "Opening a copy keeps the original in your inbox." :
+            "Share text to HTML to App and choose Text Tidy." +
+            (api.android ? " You can also open a selection from another app." : "");
+    } catch { get("hint").textContent = "Open an unlocked, saved copy of Text Tidy to check the inbox."; }
+}
+
+load.onclick = async () => {
+    const id = shares.value, message = get("message");
+    if (busy || !id) return;
+    busy = true;
+    updateButtons();
+    message.textContent = "Opening text...";
+    try {
+        source.readOnly = true;
+        if (source.value !== original) {
+            const question = "Replace your edits with the shared text?";
+            const replace = typeof api.ui?.confirm === "function" ? await api.ui.confirm(question) : window.confirm(question);
+            if (!replace) {
+                message.textContent = "Kept your edits.";
+                return;
+            }
+        }
+        const item = await inbox.read(id);
+        if (typeof item.text !== "string") throw Error();
+        openText(item.text);
+        message.textContent = "Opened shared text.";
+        source.scrollIntoView({block:"center"});
+    } catch { message.textContent = "Could not open this item. Try sharing it again."; }
+    finally {
+        busy = source.readOnly = false;
+        updateButtons();
+    }
+};
+
+if (typeof action?.take === "function") {
+    receiveSelection();
+} else {
+    render();
+    if (typeof inbox?.list === "function" && typeof inbox.read === "function") {
+        get("inbox").hidden = false;
+        addEventListener("htmltoapp-inboxchange", refreshInbox);
+        addEventListener("htmltoapp-resume", refreshInbox);
+        refreshInbox();
+    } else if (api?.android || api?.links) {
+        // Mobile previews can clean text, but only saved copies have an inbox.
+        get("inbox").hidden = false;
+    }
+}
+</script>
+</body>
+</html>
+<!--
+MIT License
+
+Copyright (c) 2026 Ihor July
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
