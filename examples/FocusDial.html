@@ -2,9 +2,9 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
-    <meta name="htmltoapp:platforms" content="macos">
+    <meta name="htmltoapp:platforms" content="macos, android">
     <meta name="htmltoapp:guid" content="1b090b83-6578-4d7e-b076-1e4c178cee1c">
-    <meta name="htmltoapp:version" content="1.0">
+    <meta name="htmltoapp:version" content="1.1">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Focus Dial</title>
     <!-- Follow remaining() through render() and paintDock() to see one timer drive two views. -->
@@ -17,7 +17,7 @@
 
       /* Controls and artwork are not documents. Keep the actual text available to copy. */
       body { -webkit-user-select: none; user-select: none; }
-      :where(h1, h2, p, output, time, #time, input[type="number"]) {
+      :where(h1, h2, p, output, time, #time, input[type="number"], #line) {
         -webkit-user-select: text; user-select: text;
       }
       :where(button, button *, select, summary, img, svg, svg *, canvas, [data-htmltoapp-drag], [data-htmltoapp-drag] *) {
@@ -62,6 +62,8 @@
       }
       main {
         max-width: 620px;
+        grid-template-columns: minmax(0, 1fr);
+        overflow-wrap: anywhere;
         margin: auto;
         background: var(--paper);
         border: 1px solid var(--line);
@@ -139,7 +141,9 @@
         color: var(--soft);
       }
       button,
-      select {
+      select,
+      #line {
+        min-width: 0;
         min-height: 36px;
         border: 1px solid var(--line);
         border-radius: 8px;
@@ -168,7 +172,7 @@
       }
       .pair {
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 8px;
       }
       label {
@@ -176,9 +180,39 @@
         align-items: center;
         gap: 7px;
       }
-      label[for="length"] {
+      fieldset {
+        margin: 0;
+        padding: 0;
+        min-width: 0;
+        border: 0;
+      }
+      .group > label,
+      .group > span {
         font-size: 13px;
         font-weight: 600;
+      }
+      .group, .controls { min-width: 0; }
+      #breaks {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+      #breaks button {
+        padding-inline: 2px;
+        font-size: 14px;
+      }
+      #breaks [aria-pressed="true"] {
+        background: var(--tint);
+        border-color: var(--accent);
+        color: var(--accent);
+        font-weight: 700;
+      }
+      button:disabled { cursor: default; opacity: .6; }
+      #quickAccess { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 12px; }
+      #quickAccess label { display: grid; gap: 4px; }
+      #line { width: 100%; font-size: 16px; font-weight: 400; }
+      @media (pointer: coarse) {
+        button, select, #line { min-height: 48px; }
       }
       .dock input {
         accent-color: var(--accent);
@@ -186,12 +220,12 @@
       [hidden] {
         display: none !important;
       }
-      #message:empty {
+      #message:empty, #access:empty {
         display: none;
       }
       @media (max-width: 430px) {
         .timer {
-          grid-template-columns: 1fr;
+          grid-template-columns: minmax(0, 1fr);
           gap: 10px;
         }
         .face {
@@ -206,7 +240,11 @@
         .face { max-width: min(30vh, 190px); }
         header .eyebrow, .controls > .muted { display: none; }
       }
-      @media (orientation: landscape) and (max-height: 25rem) {
+      @media (max-width: 359px) and (max-height: 40rem) {
+        .timer { grid-template-columns: minmax(0, 1fr); }
+        .face { max-width: 130px; }
+      }
+      @media (orientation: landscape) and (max-height: 25rem) and (min-width: 550px) {
         main { max-width: 60rem; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
         .timer { grid-column: 2; grid-row: 1 / 3; align-self: center; }
         .face { max-width: 48vh; }
@@ -219,32 +257,42 @@
       <header>
         <p class="eyebrow">Time studio</p>
         <h1>Focus Dial</h1>
-        <p class="muted">Set aside one uninterrupted stretch. Keep an eye on the dial without
+        <p class="muted" id="intro">Set aside one uninterrupted stretch. Keep an eye on the dial without
           switching windows.</p>
         <p id="browser-guide" hidden>For a live timer on your Dock icon, open this project in <a href="https://htmltoapp.app/">HTML to App</a>.</p>
         <script>
           document.getElementById("browser-guide").hidden =
             typeof window.HTMLtoApp?.consumeLaunchItems === "function" ||
-            typeof window.HTMLtoApp?.device?.getInfo === "function";
+            typeof window.HTMLtoApp?.device?.getInfo === "function" ||
+            !!window.HTMLtoApp?.android;
         </script>
       </header>
       <section class="timer" aria-label="Focus timer">
-        <div class="face">
+        <div class="face" id="face">
           <canvas id="ring" width="320" height="320" aria-hidden="true"></canvas>
           <div>
             <output id="time" role="timer" aria-live="off">25:00</output>
-            <small id="phase">Ready</small>
+            <small id="phase"><span id="state" role="status">Ready</span></small>
           </div>
         </div>
         <div class="controls">
-          <label for="length">Session length</label>
-          <select id="length">
-            <option value="5">5 minutes</option>
-            <option value="15">15 minutes</option>
-            <option value="25" selected>25 minutes</option>
-            <option value="45">45 minutes</option>
-            <option value="60">60 minutes</option>
-          </select>
+          <fieldset id="durations" class="group" aria-label="Timer length">
+            <label id="focusLabel" for="length">Session length</label>
+            <select id="length">
+              <option value="" disabled hidden>Choose focus time</option>
+              <option value="5">5 minutes</option>
+              <option value="15">15 minutes</option>
+              <option value="25" selected>25 minutes</option>
+              <option value="45">45 minutes</option>
+              <option value="60">60 minutes</option>
+            </select>
+            <span id="breakLabel">Quick break</span>
+            <div id="breaks" role="group" aria-labelledby="breakLabel">
+              <button value="1">1 min</button>
+              <button value="3">3 min</button>
+              <button value="5">5 min</button>
+            </div>
+          </fieldset>
           <div class="pair">
             <button class="primary" id="toggle">Start</button>
             <button id="reset">Reset</button>
@@ -253,7 +301,7 @@
             project.</p>
         </div>
       </section>
-      <section class="dock">
+      <section class="dock" id="dockPanel">
         <h2>Progress in the Dock</h2>
         <div id="dockOptions" hidden>
           <label>
@@ -266,26 +314,61 @@
         <p class="muted" id="dockHint">The timer works here. Choose Export App and keep a visible
           Dock icon to use it as a second dial.</p>
       </section>
+      <button id="clock" hidden>Set timer in Clock</button>
       <p class="muted" id="message" role="status"></p>
+      <section class="group" id="quickAccess" hidden>
+        <h2>Quick access</h2>
+        <p class="muted" id="hint">Save this project in HTML to App on Android to add a Quick Settings
+          tile or a home screen widget.</p>
+        <label>Public widget message
+          <input id="line" value="Look up and take a break" maxlength="90">
+        </label>
+        <div class="pair">
+          <button id="tile">Add tile</button>
+          <button id="widget">Pin widget</button>
+        </div>
+        <output class="muted" id="access" role="status"></output>
+      </section>
     </main>
     <script>
       (() => {
         "use strict";
         const $ = (id) => document.getElementById(id),
           key = "focus-dial.session.v1",
-          // The menu is the source of truth, including for restored sessions.
-          valid = new Set(Array.from($("length").options, option => Number(option.value)));
+          menu = $("length"),
+          durations = $("durations"),
+          presets = $("breaks").querySelectorAll("button"),
+          focusTimes = new Set(Array.from(menu.options, option => Number(option.value)).filter(Boolean)),
+          breakTimes = new Set(Array.from(presets, button => Number(button.value)));
         const host = window.HTMLtoApp,
           dock = host?.dock,
+          android = host?.android,
+          hasClock = typeof android?.clock?.setTimer === "function",
+          hasTile = typeof android?.quickSettings?.request === "function",
+          hasWidget = typeof android?.widgets?.pin === "function",
           picture = document.createElement("canvas");
         picture.width = picture.height = 192;
-        let minutes = Number($("length").value),
+        // Android's length picker includes the quick buttons. On Mac the menu itself is #length.
+        if (android) {
+          menu.id = "focusLength";
+          $("focusLabel").htmlFor = menu.id;
+          durations.id = "length";
+          $("intro").textContent = hasClock
+            ? "Focus or take a short break. This dial is silent. Use Clock for a separate timer that rings."
+            : "Focus or take a short break. This dial counts down silently.";
+          $("dockPanel").hidden = true;
+          $("clock").hidden = !hasClock;
+          $("quickAccess").hidden = false;
+        }
+        let onBreak = !!android,
+          minutes = onBreak ? 3 : Number(menu.value),
           left = minutes * 60000,
           until = 0,
           completed = false,
           last = "",
           dockFrame = "",
           dockBusy = false,
+          androidBusy = false,
           revision = 0,
           unsub,
           stopDockRefresh,
@@ -300,7 +383,7 @@
         // Remember the deadline as well as the paused time so closing the page does not reset a session.
         function save() {
           try {
-            localStorage.setItem(key, JSON.stringify({ v: 1, minutes, left, until, completed }));
+            localStorage.setItem(key, JSON.stringify({ v: 1, minutes, left, until, completed, onBreak }));
           } catch {
             report("This session could not be saved on this device.");
           }
@@ -311,7 +394,7 @@
             const v = JSON.parse(raw);
             if (
               v.v !== 1 ||
-              !valid.has(v.minutes) ||
+              !(v.onBreak === true ? breakTimes : focusTimes).has(v.minutes) ||
               !Number.isFinite(v.left) ||
               v.left < 0 ||
               v.left > v.minutes * 60000 ||
@@ -319,6 +402,8 @@
               v.until < 0
             )
               throw Error();
+            // Sessions saved before break presets were added are always focus sessions.
+            onBreak = v.onBreak === true;
             minutes = v.minutes;
             left = v.left;
             until = v.until;
@@ -327,7 +412,6 @@
         } catch {
           report("The saved session could not be read. Start a new timer when ready.");
         }
-        $("length").value = String(minutes);
 
         // While running, calculate from a deadline rather than subtracting one tick at a time.
         // A delayed callback after sleep still shows the right amount of time.
@@ -415,6 +499,18 @@
           }
         }
 
+        function updateActions() {
+          durations.disabled = !!until || androidBusy;
+          menu.disabled = durations.disabled;
+          for (const button of presets) button.disabled = durations.disabled;
+          if (!android) return;
+          $("clock").textContent = "Set " + minutes + " min in Clock";
+          // Clock starts a separate full timer. Don't offer it halfway through a session.
+          $("clock").disabled = !hasClock || androidBusy || !!until || (left > 0 && left < minutes * 60000);
+          $("tile").disabled = !hasTile || androidBusy;
+          $("widget").disabled = $("line").disabled = !hasWidget || androidBusy;
+        }
+
         function render() {
           if (disposed) return;
           clearTimeout(timer);
@@ -424,31 +520,36 @@
             left = 0;
             completed = true;
             save();
-            report("Session complete. Take a break.");
+            report(onBreak ? "Break complete. Ready to focus?" : "Session complete. Take a break.");
           }
           const sec = Math.ceil(ms / 1000),
-            time = Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0"),
+            time = String(Math.floor(sec / 60)).padStart(onBreak ? 2 : 1, "0") +
+              ":" + String(sec % 60).padStart(2, "0"),
             phase = until
-              ? "Focusing"
+              ? onBreak ? "On break" : "Focusing"
               : completed
-                ? "Complete"
+                ? onBreak ? "Done" : "Complete"
                 : left < minutes * 60000
                   ? "Paused"
                   : "Ready";
-          const tag = [sec, minutes, phase, theme.matches].join("/"),
+          const tag = [sec, minutes, onBreak, phase, theme.matches].join("/"),
             frac = sec / (minutes * 60);
           if (tag !== last) {
             last = tag;
             $("time").textContent = time;
-            $("phase").textContent = phase;
+            if ($("state").textContent !== phase) $("state").textContent = phase;
             $("toggle").textContent = until
               ? "Pause"
               : completed
-                ? "Start again"
+                ? onBreak ? "Start" : "Start again"
                 : phase === "Paused"
                   ? "Resume"
                   : "Start";
-            $("length").disabled = !!until;
+            menu.value = onBreak ? "" : String(minutes);
+            for (const button of presets) {
+              button.setAttribute("aria-pressed", String(onBreak && Number(button.value) === minutes));
+            }
+            updateActions();
             draw($("ring"), frac, theme.matches);
           }
           // Hidden pages can have their own timers throttled. Only request Dock
@@ -464,6 +565,7 @@
         }
 
         function toggle() {
+          report("");
           if (until) {
             left = remaining();
             until = 0;
@@ -477,6 +579,7 @@
         }
 
         function reset() {
+          report("");
           until = 0;
           left = minutes * 60000;
           completed = false;
@@ -485,10 +588,66 @@
         }
         $("toggle").onclick = toggle;
         $("reset").onclick = reset;
-        $("length").onchange = () => {
-          minutes = Number($("length").value);
+        function chooseDuration(value, isBreak) {
+          const next = Number(value);
+          if (durations.disabled || !(isBreak ? breakTimes : focusTimes).has(next)) return;
+          onBreak = isBreak;
+          minutes = next;
           reset();
-        };
+        }
+        $("length").onchange = event => chooseDuration(event.target.value, false);
+        for (const button of presets) {
+          button.onclick = () => chooseDuration(button.value, true);
+        }
+
+        // Call the bridge directly from the tap. Only one native prompt can be pending.
+        function nativeAction(button, output, request, success) {
+          button.onclick = async () => {
+            if (disposed || androidBusy || button.disabled) return;
+            androidBusy = true;
+            updateActions();
+            output.textContent = "Waiting for Android...";
+            try {
+              const sent = await request();
+              output.textContent = sent ? success : "Request cancelled.";
+            } catch (error) {
+              output.textContent = error?.message || "Android could not complete this request.";
+            } finally {
+              androidBusy = false;
+              updateActions();
+            }
+          };
+        }
+
+        if (android) {
+          const access = $("access");
+          if (android.launchSource === "tile") access.textContent = "Opened from Quick Settings.";
+          if (android.launchSource === "widget") access.textContent = "Opened from your home screen widget.";
+          if (hasTile || hasWidget) {
+            $("hint").textContent = [
+              hasTile ? "A Quick Settings tile opens this timer." : "",
+              hasWidget ? "Your widget shows the public message you approve when you pin it." : "",
+            ].join(" ").trim();
+          }
+          if (hasClock) {
+            nativeAction($("clock"), $("message"), () => android.clock.setTimer({
+              seconds: minutes * 60,
+              label: onBreak ? "Desk break" : "Focus Dial",
+            }), "Timer request sent to Clock.");
+          }
+          if (hasTile) {
+            nativeAction($("tile"), access, () => android.quickSettings.request({ title: "Focus Dial" }),
+              "Tile configured. Check the Quick Settings editor.");
+          }
+          if (hasWidget) {
+            nativeAction($("widget"), access, () => {
+              const text = $("line").value.trim();
+              if (!text) throw Error("Enter a short public message.");
+              return android.widgets.pin({ title: "Focus Dial", text });
+            }, "Placement requested. Check your home screen.");
+          }
+        }
+
         $("showDock").onchange = async () => {
           revision++;
           dockFrame = "";

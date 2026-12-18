@@ -2,7 +2,9 @@
 
 Choose **Download** for any of the 55 projects from [HTML to App 1.6.0](https://htmltoapp.app/changelog/#version-1-6-0). Select a name to read its HTML or a companion link to see how it works outside the player. Every package includes a lesson in `README.md` with an edit you can try.
 
-[iPhone and iPad](#iphone-and-ipad) | [Mac, iPhone and iPad](#mac-iphone-and-ipad) | [Mac](#mac)
+[iPhone and iPad](#iphone-and-ipad) | [Mac, iPhone and iPad](#mac-iphone-and-ipad) | [Mac](#mac) | [Android](../README.md#android)
+
+The tables group downloads by Apple device. **Also on Android** means you can import that same file in the Android player. Its README includes separate Android instructions. Apple companion scripts only run on supported Apple devices.
 
 Open the downloaded file in HTML to App. Review **Set Up Project**, agree to copy the files to Projects and choose whether to pin or run your copy. Check the access each feature requests. Your edits stay in your copy.
 
@@ -18,10 +20,10 @@ Save a download to Files, then tap it or choose **Projects > Import Project**. I
 | [Color Walk](ColorWalk.html) | Collect a palette from a photo. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/ColorWalk.htmltoapp) |
 | [Flipbook Studio](FlipbookStudio.html) | Draw and play a frame-by-frame animation. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/FlipbookStudio.htmltoapp) |
 | [Foldout Recipe Stand](FoldoutRecipeStand.html)<br>[Watch](FoldoutRecipeStand/watch.js) | Follow a recipe one step at a time. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/FoldoutRecipeStand.htmltoapp) |
-| [Marble Maze](MarbleMaze.html) | Roll a marble through an editable maze. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/MarbleMaze.htmltoapp) |
+| [Marble Maze](MarbleMaze.html)<br>Also on Android | Roll a marble through an editable maze. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/MarbleMaze.htmltoapp) |
 | [Motion Lab](MotionLab.html) | Watch three axes of rotation or acceleration as you move your device. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/MotionLab.htmltoapp) |
 | [Nearby Lab](NearbyLab.html) | Inspect a Bluetooth sensor or send messages and files to a nearby project. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/NearbyLab.htmltoapp) |
-| [Pocket Beat Pads](PocketBeatPads.html) | Play a drum kit and record a four-bar loop. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/PocketBeatPads.htmltoapp) |
+| [Pocket Beat Pads](PocketBeatPads.html)<br>Also on Android | Play a drum kit and record a four-bar loop. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/PocketBeatPads.htmltoapp) |
 | [Pocket Level](PocketLevel.html) | Compare the tilt of two surfaces. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/PocketLevel.htmltoapp) |
 | [Pocket Light](PocketLight.html) | Control the rear flashlight and adjust its brightness on a supported device. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/PocketLight.htmltoapp) |
 | [Quick Capture](QuickCapture.html)<br>[Share Sheet](QuickCapture/share.js) | Collect text, links, photos and files from the Share Sheet or Shortcuts. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/QuickCapture.htmltoapp) |
@@ -39,24 +41,24 @@ Use the same download on all three devices. Some features depend on the player o
 | [CSV Cleaner](CSVCleaner.html) | Preview changes to a CSV and save a clean copy. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/CSVCleaner.htmltoapp) |
 | [Device Studio](DeviceStudio.html) | Check the display and battery. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/DeviceStudio.htmltoapp) |
 | [Draft Desk](DraftDesk.html) | Summarize notes and read them aloud. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/DraftDesk.htmltoapp) |
-| [Field Guide](FieldGuide.html)<br>[Watch](FieldGuide/watch.js) | Explore an illustrated bird guide stored as local JSON. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/FieldGuide.htmltoapp) |
+| [Field Guide](FieldGuide.html)<br>Also on Android<br>[Watch](FieldGuide/watch.js) | Explore an illustrated bird guide stored as local JSON. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/FieldGuide.htmltoapp) |
 | [Field Ledger](FieldLedger.html) | Track counts in a private SQLite database. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/FieldLedger.htmltoapp) |
 | [Grocery Budget](GroceryBudget.html) | Send a spending limit to Shopping List. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/GroceryBudget.htmltoapp) |
 | [Light Lab](LightLab.html) | Measure light, color and motion in live video without saving a frame. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/LightLab.htmltoapp) |
 | [Live Wire](LiveWire.html) | Try HTTPS requests. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/LiveWire.htmltoapp) |
-| [Particle Lab](ParticleLab.html) | Animate particles with WebGPU or Canvas. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/ParticleLab.htmltoapp) |
-| [Pocket Conservatory](PocketConservatory.html)<br>[Widget](PocketConservatory/widget.js) · [Watch](PocketConservatory/watch.js) · [Control Center](PocketConservatory/control.js) | Grow a pocket garden from a widget and see each watering in your garden journal. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/PocketConservatory.htmltoapp) |
+| [Particle Lab](ParticleLab.html)<br>Also on Android | Animate particles with WebGPU or Canvas. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/ParticleLab.htmltoapp) |
+| [Pocket Conservatory](PocketConservatory.html)<br>Also on Android<br>[Widget](PocketConservatory/widget.js) · [Watch](PocketConservatory/watch.js) · [Control Center](PocketConservatory/control.js) | Grow a pocket garden from a widget and see each watering in your garden journal. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/PocketConservatory.htmltoapp) |
 | [Pocket Notes](PocketNotes.html) | Keep private notes on this device. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/PocketNotes.htmltoapp) |
 | [Print Quote](PrintQuote.html) | Estimate printing costs with Core ML. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/PrintQuote.htmltoapp) |
 | [Shopping List](ShoppingList.html) | Share your shopping list with Grocery Budget. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/ShoppingList.htmltoapp) |
 | [Sound Journal](SoundJournal.html) | Identify sounds or transcribe speech. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/SoundJournal.htmltoapp) |
 | [Spectrum](Spectrum.html) | See a live frequency spectrum and find the strongest tone. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/Spectrum.htmltoapp) |
 | [Subtitle Repair](SubtitleRepair.html) | Adjust subtitle timing and save a corrected SRT copy. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/SubtitleRepair.htmltoapp) |
-| [Tea Timer](TeaTimer.html) | Time your tea with an optional reminder. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/TeaTimer.htmltoapp) |
+| [Tea Timer](TeaTimer.html)<br>Also on Android | Time your tea with an optional reminder. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/TeaTimer.htmltoapp) |
 | [Vision Desk](VisionDesk.html) | Scan text and codes in a photo. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/VisionDesk.htmltoapp) |
 | [Waypoints](Waypoints.html) | Measure a straight-line distance between two locations. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/Waypoints.htmltoapp) |
-| [XO Relay](XORelay.html)<br>[Widget](XORelay/widget.js) | Play tic-tac-toe in the project and its widget on the same device. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/XORelay.htmltoapp) |
-| [Yearbook](Yearbook.html)<br>[Widget](Yearbook/widget.js) · [Watch](Yearbook/watch.js) | Explore a whole year, inspect a day and see year progress on your wrist. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/Yearbook.htmltoapp) |
+| [XO Relay](XORelay.html)<br>Also on Android<br>[Widget](XORelay/widget.js) | Play tic-tac-toe in the project and its widget on the same device. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/XORelay.htmltoapp) |
+| [Yearbook](Yearbook.html)<br>Also on Android<br>[Widget](Yearbook/widget.js) · [Watch](Yearbook/watch.js) | Explore a whole year, inspect a day and see year progress on your wrist. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/Yearbook.htmltoapp) |
 
 ## Mac
 
@@ -73,8 +75,8 @@ In [Aquarium Launchpad](AquariumLaunchpad.html), enable **List Installed Apps** 
 | [Cue Cards](CueCards.html) | Rehearse a talk one cue at a time, present on multiple displays, and share an editable, self-contained deck. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/CueCards.htmltoapp) |
 | [Desk Clock](DeskClock.html) | A round analog clock that shows the same local time in its window and on its Dock icon. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/DeskClock.htmltoapp) |
 | [Edge Shelf](EdgeShelf.html) | Keep your favorite apps in a strip of clickable icons along any display edge. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/EdgeShelf.htmltoapp) |
-| [Focus Dial](FocusDial.html) | Run a focus timer and see the remaining minutes and seconds on the exported app's Dock icon. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/FocusDial.htmltoapp) |
-| [Folder Board](FolderBoard.html) | Explore a folder and preview its images, audio, video, and text files through the local file bridge. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/FolderBoard.htmltoapp) |
+| [Focus Dial](FocusDial.html)<br>Also on Android | Run a focus timer and see the remaining minutes and seconds on the exported app's Dock icon. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/FocusDial.htmltoapp) |
+| [Folder Board](FolderBoard.html)<br>Also on Android | Explore a folder and preview its images, audio, video, and text files through the local file bridge. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/FolderBoard.htmltoapp) |
 | [Geometry Pad](GeometryPad.html) | Draw lines, shapes, arrows, and labels on a blank canvas or an image. Export your composition as a PNG. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/GeometryPad.htmltoapp) |
 | [Icon Pairs](IconPairs.html) | Match pairs using sample artwork or installed app icons. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/IconPairs.htmltoapp) |
 | [Image Viewer](ImageViewer.html) | Browse images from a file or folder with a focused image viewer and native launch-item support. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/ImageViewer.htmltoapp) |

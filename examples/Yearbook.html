@@ -3,9 +3,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="htmltoapp:platforms" content="iphone, ipad, macos">
+    <meta name="htmltoapp:platforms" content="iphone, ipad, macos, android">
     <meta name="htmltoapp:guid" content="43376413-42de-4b87-b239-8d5b843150cd">
-    <meta name="htmltoapp:version" content="1.0">
+    <meta name="htmltoapp:version" content="1.1">
     <meta name="htmltoapp:open-with" content="permissions=calendar">
     <meta name="htmltoapp:fullscreen" content="true">
     <title>Yearbook</title>
@@ -16,7 +16,7 @@
 </head>
 <body data-view="year">
 <main>
-    <p id="browser-guide">Open this project in <a href="https://htmltoapp.app/">HTML to App</a> to load calendar events and add a widget.</p>
+    <p id="browser-guide">Open this project in <a href="https://htmltoapp.app/">HTML to App</a> to load calendar events and add a widget where supported.</p>
     <div id="workspace">
         <section id="detail" aria-label="Month and agenda">
             <header>
@@ -49,9 +49,9 @@
         </section>
     </div>
     <footer>
-        <p id="status" role="status">Choose a day. Calendar access is optional and read-only.</p>
+        <p id="status" role="status">Choose a day or try Sample dates.</p>
         <div class="actions">
-            <button id="load">Load events</button>
+            <button id="load" hidden>Load events</button>
             <button id="demo">Sample dates</button>
             <button id="clear">Clear</button>
             <button id="widget" hidden>Widget</button>

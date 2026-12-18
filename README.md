@@ -4,7 +4,7 @@ Build a tool or game in HTML, CSS and JavaScript. Run it inside [HTML to App](ht
 
 **[Browse all 55 projects from HTML to App 1.6.0](examples/README.md)**
 
-[15 for iPhone and iPad](examples/README.md#iphone-and-ipad) | [21 for all three platforms](examples/README.md#mac-iphone-and-ipad) | [19 for Mac](examples/README.md#mac)
+[15 for iPhone and iPad](examples/README.md#iphone-and-ipad) | [21 for Mac, iPhone and iPad](examples/README.md#mac-iphone-and-ipad) | [19 for Mac](examples/README.md#mac) | [10 also work on Android](#android)
 
 This repository contains the editable examples, not the native app or launcher. One App Store purchase includes [iPhone and iPad](https://apps.apple.com/app/apple-store/id6796812125?pt=127627850&ct=github&mt=8&platform=ios) and [Mac](https://apps.apple.com/app/apple-store/id6796812125?pt=127627850&ct=github&mt=8&platform=mac). The apps require iOS or iPadOS 17 or later, or macOS 12 or later. [Setapp](https://setapp.com/apps/html-to-app) offers a separate Mac edition.
 
@@ -44,6 +44,19 @@ The links below open source files. Use the [gallery index](examples/README.md) t
 - [Touch Studio](examples/TouchStudio.html) uses native menus, a date picker and haptics. [Tea Timer](examples/TeaTimer/app.js) shows how to pair a local reminder with a Live Activity.
 
 To give a pin its own [Home Screen icon](https://htmltoapp.app/documentation/authoring/#give-each-project-its-own-home-screen-icon), touch and hold the project in **Projects**, choose **Add to Home Screen** and follow the Shortcuts steps. The icon opens the installed project inside the player. **Export** on iPhone and iPad shares the editable project, not a standalone iOS app.
+
+### Android
+
+Choose a project below and open the downloaded file with **Import Project** in HTML to App for Android. These are the same packages linked in the [gallery](examples/README.md). Each includes Android instructions. On Android, Focus Dial includes the Desk Break timer and Folder Board includes the Folder Reader samples.
+
+| Try it | Download a project |
+| --- | --- |
+| Send a timer to Clock or browse a folder you choose. | [Focus Dial](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/FocusDial.htmltoapp) and [Folder Board](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/FolderBoard.htmltoapp) |
+| Play a game or make a beat. | [Marble Maze](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/MarbleMaze.htmltoapp), [XO Relay](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/XORelay.htmltoapp) and [Pocket Beat Pads](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/PocketBeatPads.htmltoapp) |
+| Explore local data or draw with particles. | [Field Guide](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/FieldGuide.htmltoapp), [Yearbook](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/Yearbook.htmltoapp) and [Particle Lab](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/ParticleLab.htmltoapp) |
+| Set a timer or care for a plant. | [Tea Timer](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/TeaTimer.htmltoapp) and [Pocket Conservatory](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/PocketConservatory.htmltoapp) |
+
+Android runs the main project and keeps Apple companion files when you share it. It does not run Apple widgets, Control Center actions or Apple Watch companions.
 
 ### Widgets, Control Center and Apple Watch
 
@@ -85,7 +98,7 @@ To work on the same files across devices, [follow a project folder and enable tw
 
 ## How the projects run
 
-Each download is a ZIP with `index.html` at the root, not a native executable. All three platforms use Apple's system WebKit. Relative files and modules work without a web server. A browser can run ordinary web code but doesn't provide `window.HTMLtoApp`. Check individual bridge methods and capabilities before using them. Hardware, OS versions and permissions vary, and a capability flag is not consent.
+Each download is a ZIP with `index.html` at the root, not a native executable. Apple devices use the system WebKit engine. Android uses Android System WebView. Relative files and modules work without a web server. A browser can run ordinary web code but doesn't provide `window.HTMLtoApp`. Check individual bridge methods and capabilities before using them. Hardware, OS versions and permissions vary, and a capability flag is not consent.
 
 Review the source before running unfamiliar projects. Approve only the files, network destinations and device access you intend to use. See the [package format](https://htmltoapp.app/documentation/authoring/), [iPhone and iPad bridge](https://htmltoapp.app/documentation/iphone-ipad/) and [security guide](https://htmltoapp.app/security/).
 

@@ -1,9 +1,11 @@
 const $ = id => document.getElementById(id);
 const api = window.HTMLtoApp;
 const widget = api?.widget;
+const canLoad = typeof api?.calendar?.events === "function";
 $("browser-guide").hidden = !!api;
-$("widget").hidden = !widget?.getState || !widget?.setState;
-$("load").hidden = !api?.calendar?.events;
+$("widget").hidden = typeof widget?.getState !== "function" || typeof widget?.setState !== "function";
+$("load").hidden = !canLoad;
+if (canLoad) $("status").textContent = "Choose a day. Calendar access is optional and read-only.";
 
 // All date comparisons use local civil days, not 24-hour offsets.
 const months = new Intl.DateTimeFormat(undefined, {calendar: "gregory", month: "long"});
@@ -103,7 +105,8 @@ function agenda() {
     }
     if (events.length > 100 || !events.length) {
         const note = element("li", events.length ? "Showing the first 100 events." :
-            pending ? "Loading events..." : loaded ? "No events on this day." : "Load events or try sample dates.");
+            pending ? "Loading events..." : loaded ? "No events on this day." :
+            canLoad ? "Load events or try sample dates." : "Try Sample dates to see events.");
         note.className = "empty";
         list.append(note);
     }
@@ -244,7 +247,8 @@ function clearYear(next) {
     loaded = false;
     selected = next;
     year = selected.getFullYear();
-    $("status").textContent = "No events loaded. Select a day or load this year.";
+    $("status").textContent = canLoad ? "No events loaded. Select a day or load this year." :
+        "Select a day or try Sample dates.";
     render();
 }
 $("demo").onclick = () => {
@@ -275,7 +279,7 @@ $("demo").onclick = () => {
     render();
 };
 $("load").onclick = async () => {
-    if (pending) return;
+    if (!canLoad || pending) return;
     pending = true;
     loaded = false;
     entries = [];
@@ -323,23 +327,24 @@ $("share").onclick = () => publish(false);
 $("remove").onclick = () => publish(true);
 
 $("widget").onclick = () => {
-    $("result").textContent = $("share").disabled ? "Load this year's events or try sample dates to share counts." : "";
+    $("result").textContent = !$("share").disabled ? "" : canLoad ?
+        "Load this year's events or try sample dates to share counts." : "Try Sample dates for this year to share counts.";
     $("sharing").showModal();
 };
 $("done").onclick = () => $("sharing").close();
 
-// Leave room for the player's Close button only in mobile fullscreen.
-if (api?.device?.getInfo && api?.fullscreen?.getState) {
-    const syncClose = async () => {
+// A split workspace has a divider control, not a Close button in each pane.
+if (api?.fullscreen?.getState) {
+    const syncClose = async event => {
         try {
-            const info = await api.device.getInfo();
-            // A split workspace has a divider control, not a Close button in each pane.
-            const active = ["iphone", "ipad"].includes(info.platform) &&
-                info.capabilities?.customCloseButton !== false && await api.fullscreen.getState();
-            document.body.classList.toggle("fullscreen", active);
+            const customClose = event?.detail?.capabilities?.customCloseButton ??
+                api.fullscreen.supportsCustomCloseButton ?? (await api.device?.getInfo?.())?.capabilities?.customCloseButton;
+            const active = customClose && (event?.detail?.fullscreen ?? await api.fullscreen.getState());
+            document.body.classList.toggle("fullscreen", !!active);
         } catch { /* No native overlay in a regular browser. */ }
     };
     window.addEventListener("htmltoapp-fullscreenchange", syncClose);
+    window.addEventListener("htmltoapp-devicechange", syncClose);
     syncClose();
 }
 

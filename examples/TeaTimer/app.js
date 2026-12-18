@@ -42,9 +42,11 @@ function render() {
     byId("steep").value = 1 - left / total;
     brew.disabled = byId("start").disabled = !!end;
     byId("reset").disabled = !end && !pending && !showing;
+    byId("remind-info").hidden = byId("remind").hidden = !canNotify && !pending;
     byId("remind").disabled = !pending && !(canNotify && end && left > 1);
     byId("remind").textContent = pending ? "Cancel reminder" : "Remind me";
     byId("live-info").hidden = byId("live").hidden = !canShow && !showing;
+    byId("reminders").hidden = byId("remind").hidden && byId("live").hidden;
     byId("live").disabled = !showing && !(end && left > 1);
     byId("live").textContent = showing ? "End Live Activity" : "Show Live Activity";
     if (end && left && !document.hidden) {
@@ -53,11 +55,22 @@ function render() {
     }
 }
 
+function timerHint() {
+    if (end && end <= Date.now()) return "Tea is ready.";
+    if (pending) return "Reminder scheduled.";
+    if (showing) return "Countdown on the Lock Screen. End it here when finished.";
+    if (canNotify) return end ? "Steeping. The timer alone will not send a notification." :
+        "Reminders are optional. Start the timer, then choose Remind me.";
+    if (canShow) return "Choose Show Live Activity to see the countdown on your Lock Screen.";
+    return "Keep this page open to see when your tea is ready." +
+        (!end && api ? " Save a copy in Projects to use reminders where supported." : "");
+}
+
 brew.onchange = render;
 byId("start").onclick = () => {
     end = Date.now() + Number(brew.value) * 1000;
     byId("events").textContent = "";
-    say("Steeping. The timer alone will not send a notification.");
+    say(timerHint());
     saveTimer();
     render();
 };
@@ -114,6 +127,7 @@ async function restore() {
     const caps = await capabilities();
     canNotify = !!caps.notifications && !!alerts;
     canShow = !!caps.liveActivities && !!activity;
+    byId("options-title").textContent = canShow || showing ? "Lock Screen" : "Reminders";
     if (canNotify) {
         const taps = await alerts.takeEvents();
         if (taps.some(tap => tap.id === "tea" && tap.data?.page === "timer")) {
@@ -137,7 +151,7 @@ async function restore() {
 
 function reconcile() {
     render();
-    if (!document.hidden) timerTask(byId("status").textContent, restore);
+    if (!document.hidden) timerTask(end && end <= Date.now() ? timerHint() : byId("status").textContent, restore);
 }
 addEventListener("htmltoapp-notification", reconcile);
 addEventListener("htmltoapp-focuschange", event => { if (event.detail?.focused) reconcile(); });
@@ -150,7 +164,7 @@ try {
     }
 } catch { /* The foreground timer also works without browser storage. */ }
 render();
-timerTask("Checking Lock Screen options...", async () => {
+timerTask("Checking the timer...", async () => {
     await restore();
-    say(canNotify ? "Reminders are optional." : "Use a saved project in HTML to App to enable reminders.");
+    say(timerHint());
 });

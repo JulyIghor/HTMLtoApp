@@ -4,6 +4,8 @@ The public gallery covers the 55 examples from HTML to App 1.6.0. The publicatio
 
 Each entry page needs exactly one `htmltoapp:guid` and one `htmltoapp:version` meta tag in its HTML head. Give a new example a unique lowercase UUID with hyphens and start at version `1.0`. For updates, increment that example's version and keep its GUID. The verifier checks identities across both galleries, including during a single-example refresh. It rejects changes to an existing public GUID. Publish the template, not a separately saved editable copy.
 
+If a lesson also works on Android, add `android` alongside its supported Apple devices, include a short exercise in `ANDROID_TIPS` and link the same download in the Android section of the main README. The generator uses the Apple declarations for grouping and marks Android support separately. Check the project in both players and keep optional controls behind capability checks.
+
 To verify a checkout, run the following from its root. No network or third-party Python packages are needed.
 
 ```sh

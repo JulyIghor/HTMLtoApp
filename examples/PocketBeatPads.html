@@ -3,9 +3,9 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="htmltoapp:platforms" content="iphone, ipad">
+    <meta name="htmltoapp:platforms" content="iphone, ipad, android">
     <meta name="htmltoapp:guid" content="7e4ae2e5-916d-4812-ab0c-4666c7094374">
-    <meta name="htmltoapp:version" content="1.0">
+    <meta name="htmltoapp:version" content="1.0.1">
     <meta name="htmltoapp:fullscreen" content="true">
     <title>Pocket Beat Pads</title>
     <link rel="stylesheet" href="GalleryKit/spacing.css">
@@ -71,8 +71,8 @@
         <p class="kicker">Pocket instruments / 01</p>
         <h1>Pocket Beat Pads</h1>
         <p>Play with both hands, record four bars, then drum over your loop. All sounds are made on the device.</p>
-        <p id="browser-guide" hidden>Open this project in <a href="https://htmltoapp.app/">HTML to App</a> on iPhone
-          or iPad for the mobile player.</p>
+        <p id="browser-guide" hidden>Open this project in <a href="https://htmltoapp.app/">HTML to App</a>
+          for the mobile player.</p>
       </header>
       <section class="panel stack play-panel" aria-label="Drum machine">
         <div id="pads" aria-label="Drum pads"></div>
@@ -93,8 +93,11 @@
       </section>
       <details class="panel play-notes">
         <summary>Build your own drum kit</summary>
-        <div><p>Each pad has a color, waveform, pitch and decay in <code>PocketBeatPads/kit.js</code>. Change one setting
-          and listen again. Keyboard players can use 1 through 4.</p></div>
+        <div>
+          <p>Keyboard players can use 1 through 4.</p>
+          <p>Each pad has a color, waveform, pitch and decay in <code>PocketBeatPads/kit.js</code>. Change one setting
+            and listen again.</p>
+        </div>
       </details>
     </main>
     <dialog id="confirm-clear" aria-labelledby="clear-title">

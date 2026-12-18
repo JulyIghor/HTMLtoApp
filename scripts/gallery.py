@@ -31,6 +31,20 @@ MOBILE_LESSONS = set("""
 """.split())
 PUBLIC = MAC_GALLERY | MOBILE_LESSONS
 
+# One source and download per project. Keep Apple-specific setup out of the Android lesson.
+ANDROID_TIPS = {
+    "FieldGuide": "Search for blue or woodland. Edit FieldGuide/birds.json and run the project again.",
+    "FocusDial": "Time a short break or send a timer to Clock. Save a copy before adding a Quick Settings tile or a home screen widget.",
+    "FolderBoard": "Read a sample first. Save a copy to browse text files in a folder you choose. Disconnect the folder to revoke read access.",
+    "MarbleMaze": "Hold the arrows to steer the marble to the green flag. Try a gamepad if you have one.",
+    "ParticleLab": "Choose a shape, adjust Force and drag through the dots. The project can use Canvas without WebGPU.",
+    "PocketBeatPads": "Tap the pads, record four bars and play along with your loop.",
+    "PocketConservatory": "Water the plant and check the journal. Return later to see the garden you saved on this device.",
+    "TeaTimer": "Start a timer. Save the project and allow notifications if you want a reminder.",
+    "XORelay": "Pass the device between two players. Take turns placing X and O until someone gets three in a row.",
+    "Yearbook": "Choose Sample dates and tap a day to see its agenda. This uses sample events, not your device calendar.",
+}
+
 # Additional self-contained examples can be published here before they join a gallery.
 SINGLE_FILE_EXTRAS = ()
 
@@ -92,8 +106,10 @@ class GalleryHead(HTMLParser):
     def target_platforms(self):
         value = self.values.get("htmltoapp:platforms", "")
         platforms = set(re.split(r"[,;\s]+", value.strip().lower()))
-        if not platforms <= {"macos", "iphone", "ipad"}:
+        if not platforms <= {"macos", "iphone", "ipad", "android"}:
             raise ValueError(f"{self.stem} needs one explicit, valid platform declaration")
+        if "android" in platforms and self.stem not in ANDROID_TIPS:
+            raise ValueError(f"{self.stem} needs Android instructions")
         if ("macos" in platforms) != (self.stem in MAC_GALLERY):
             raise ValueError(f"{self.stem} is in the wrong gallery for its platform declaration")
         return platforms
@@ -157,6 +173,10 @@ def readme(row, platforms):
     if "setappInstructions" in row:
         tips = f"**Mac App Store edition**\n\n{tips}\n\n**Setapp edition**\n\n{row['setappInstructions']}"
     editing = []
+    if "android" in platforms:
+        tips = f"**Android**\n\n{ANDROID_TIPS[Path(row['file']).stem]}\n\n**Apple devices**\n\n{tips}"
+        editing.append("On Android, import the package, open **Source files** in your saved project, "
+                       "save your edits and choose **Run**. Apple companion scripts stay in the package.")
     if platforms & {"iphone", "ipad"}:
         editing.append("On iPhone or iPad, open your copy in **Projects**. Save your edits and choose **Run**. "
                        "Pin the project for quick access or use **Export** to share the editable source.")
@@ -216,11 +236,13 @@ def gallery_download(filename, members):
     return archive(members)
 
 
-def project_table(rows):
+def project_table(rows, platforms=None):
     entries = ["| Example source | What you can try | Project |", "| --- | --- | --- |"]
     for row in rows:
         stem = Path(row["file"]).stem
         source = f"[{row['name']}]({row['file']})"
+        if platforms and "android" in platforms[row["file"]]:
+            source += "<br>Also on Android"
         companions = []
         if "widget.js" in row.get("widgetFiles", []):
             companions.append(f"[Widget]({stem}/widget.js)")
@@ -238,7 +260,9 @@ def index(rows, platforms):
 
 Choose **Download** for any of the {len(rows)} projects from [HTML to App 1.6.0](https://htmltoapp.app/changelog/#version-1-6-0). Select a name to read its HTML or a companion link to see how it works outside the player. Every package includes a lesson in `README.md` with an edit you can try.
 
-[iPhone and iPad](#iphone-and-ipad) | [Mac, iPhone and iPad](#mac-iphone-and-ipad) | [Mac](#mac)
+[iPhone and iPad](#iphone-and-ipad) | [Mac, iPhone and iPad](#mac-iphone-and-ipad) | [Mac](#mac) | [Android](../README.md#android)
+
+The tables group downloads by Apple device. **Also on Android** means you can import that same file in the Android player. Its README includes separate Android instructions. Apple companion scripts only run on supported Apple devices.
 
 Open the downloaded file in HTML to App. Review **Set Up Project**, agree to copy the files to Projects and choose whether to pin or run your copy. Check the access each feature requests. Your edits stay in your copy.
 
@@ -272,11 +296,13 @@ You can read the [public catalog](Catalog.plist) to see the built-in examples' t
         extras = ("\n\n## Single-file examples from GitHub\n\nThese downloads wrap one editable "
                   "HTML file as `index.html`. Their artwork is embedded in the HTML.\n\n"
                   + project_table(SINGLE_FILE_EXTRAS))
+    apple = {name: devices - {"android"} for name, devices in platforms.items()}
+
     def table_for(devices):
-        return project_table([r for r in rows if platforms[r["file"]] == devices])
+        return project_table([r for r in rows if apple[r["file"]] == devices], platforms)
 
     groups = [{"iphone", "ipad"}, {"macos", "iphone", "ipad"}, {"macos"}]
-    if any(devices not in groups for devices in platforms.values()):
+    if any(devices not in groups for devices in apple.values()):
         raise ValueError("Add a gallery heading for the new combination of supported devices")
     sections = [intro.rstrip(), table_for(groups[0]), shared_intro.strip(), table_for(groups[1]),
                 mac_intro.strip(), table_for(groups[2])]

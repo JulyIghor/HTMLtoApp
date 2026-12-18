@@ -2,9 +2,9 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8">
-    <meta name="htmltoapp:platforms" content="macos">
+    <meta name="htmltoapp:platforms" content="macos, android">
     <meta name="htmltoapp:guid" content="ef2fecb7-4b2c-416a-8c9a-19149a81d2f8">
-    <meta name="htmltoapp:version" content="1.0">
+    <meta name="htmltoapp:version" content="1.1">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- This project suggests folder support so Finder can give the exported viewer a directory listing. -->
     <meta name="htmltoapp:open-with" content="role=viewer; folders=true; camera=false; microphone=false; location=false">
@@ -23,6 +23,9 @@
       }
       * {
         box-sizing: border-box;
+      }
+      [hidden], #status:empty, #details:empty {
+        display: none !important;
       }
       html,
       body {
@@ -53,6 +56,8 @@
         display: grid;
         grid-template-rows: auto 1fr;
         min-height: 0;
+        min-width: 0;
+        overflow: auto;
       }
       .head,
       .preview-head {
@@ -76,12 +81,74 @@
         color: var(--muted);
         line-height: 1.5;
       }
+      #tools, #browser {
+        display: grid;
+        gap: var(--copy-gap);
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        margin: 0;
+      }
+      #tools {
+        margin-top: var(--group-gap);
+      }
+      .actions {
+        display: grid;
+        grid-auto-columns: minmax(0, 1fr);
+        grid-auto-flow: column;
+        gap: var(--copy-gap);
+      }
+      #tools button, #type button {
+        min-height: 44px;
+        padding: 8px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        font: 600 0.94rem/1.3 system-ui, sans-serif;
+        color: inherit;
+        background: #e0ede9;
+        overflow-wrap: anywhere;
+        cursor: pointer;
+      }
+      #tools #folder, #tools [aria-pressed="true"] {
+        background: #096b69;
+        color: white;
+      }
+      button:disabled {
+        opacity: 0.6;
+        cursor: default;
+      }
+      #status, #summary, #details {
+        font-size: 0.9rem;
+        color: #485960;
+      }
+      #path, #status, #title {
+        overflow-wrap: anywhere;
+      }
+      .preview-head, .location {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--copy-gap);
+      }
+      #type {
+        flex: none;
+        grid-auto-columns: 44px;
+      }
+      #type #larger {
+        font-size: 1.25rem;
+      }
+      #entries {
+        display: contents;
+      }
       .items {
         overflow: auto;
         padding: var(--page-inset);
         display: grid;
         gap: 8px;
         align-content: start;
+      }
+      .items:not(:empty) {
+        min-height: 7rem;
       }
       .entry {
         width: 100%;
@@ -121,7 +188,10 @@
       .preview-body {
         padding: var(--page-inset);
         min-height: 0;
+        min-width: 0;
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr);
         place-items: center;
       }
       .stage {
@@ -131,6 +201,7 @@
         border: 1px solid var(--line);
         background: rgba(255, 255, 255, 0.72);
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         place-items: center;
         overflow: auto;
         padding: 20px;
@@ -147,11 +218,16 @@
       }
       pre {
         width: 100%;
+        min-width: 0;
         margin: 0;
         white-space: pre-wrap;
         word-break: break-word;
         color: #273238;
         font-family: "SF Mono", "Menlo", monospace;
+      }
+      .reading {
+        align-self: start;
+        font: 1.125rem/1.63 Georgia, serif;
       }
       .empty {
         max-width: 540px;
@@ -195,12 +271,22 @@
         .sidebar {
           border-right: 0;
           border-bottom: 1px solid var(--line);
+          overflow: visible;
+        }
+        .app.browsing .preview, .app.reading-file .items {
+          display: none;
         }
         .items:empty {
           display: none;
         }
         .items {
           max-height: 35vh;
+        }
+        .app.browsing .items {
+          max-height: none;
+        }
+        .preview-body {
+          grid-template-rows: auto;
         }
         .stage {
           height: max(240px, 48vh);
@@ -217,7 +303,7 @@
         <div class="head">
           <div class="eyebrow">HTML to App Demo</div>
           <h1>Folder Board</h1>
-          <p>Drop a folder into this preview to inspect its images, video, audio, and text files.
+          <p id="intro">Drop a folder into this preview to inspect its images, video, audio, and text files.
             Only the items you provide are accessible. Choose Export App to use Finder Open With in
             a standalone app.</p>
           <p id="browser-guide" hidden>Open this project in <a href="https://htmltoapp.app/">HTML to App</a> to work with folders sent from Finder.</p>
@@ -226,13 +312,43 @@
               typeof window.HTMLtoApp?.consumeLaunchItems === "function" ||
               typeof window.HTMLtoApp?.device?.getInfo === "function";
           </script>
+          <fieldset id="tools" aria-label="Reading tools">
+            <div class="actions" id="connections" hidden>
+              <button id="folder">Choose folder</button>
+              <button id="forget" hidden>Disconnect</button>
+            </div>
+            <output id="status" role="status"></output>
+            <div class="actions" id="shelf">
+              <button id="story">Short story</button>
+              <button id="poem">Poem</button>
+            </div>
+            <button id="samples" hidden>Return to samples</button>
+            <div id="browser" hidden>
+              <div class="location">
+                <strong id="path" dir="auto"></strong>
+                <button id="up">Up a level</button>
+              </div>
+              <div class="actions" id="pages">
+                <button id="previous">Previous</button>
+                <button id="next">Next</button>
+              </div>
+              <div id="summary"></div>
+            </div>
+          </fieldset>
         </div>
-        <div class="items" id="items"></div>
+        <div id="entries"><div class="items" id="items"></div></div>
       </aside>
-      <section class="preview">
+      <section class="preview" id="reader">
         <div class="preview-head">
-          <div class="eyebrow">Preview</div>
-          <div data-copyable id="title">No folder loaded</div>
+          <div>
+            <div class="eyebrow">Preview</div>
+            <div data-copyable id="title" dir="auto">No folder loaded</div>
+            <div id="details"></div>
+          </div>
+          <div class="actions" id="type" hidden>
+            <button id="smaller" aria-label="Smaller text">A-</button>
+            <button id="larger" aria-label="Larger text">A+</button>
+          </div>
         </div>
         <div class="preview-body">
           <div class="stage" id="stage">
@@ -260,12 +376,67 @@
       const AUDIO = new Set(["mp3", "wav", "aac", "m4a", "aiff", "aif"]);
       const TEXT = new Set(["txt", "md", "json", "csv", "log", "js", "css", "html"]);
       const state = { entries: [], index: 0 };
+      const get = id => document.getElementById(id);
+      const app = document.querySelector(".app");
+      const folders = window.HTMLtoApp?.folders;
+      const canBrowse = ["status", "connect", "list", "read", "disconnect"]
+        .every(key => typeof folders?.[key] === "function");
+      const android = !!window.HTMLtoApp?.android;
+      const pageSize = 12, previewBytes = 128 * 1024;
+      // A folder grant is separate from the files handed to us by Finder or Open Files.
+      const trail = [];
+      let linked = false;
+      let size = 18;
 
-      const itemsEl = document.getElementById("items");
-      const titleEl = document.getElementById("title");
-      const stage = document.getElementById("stage");
-      const dropOverlay = document.getElementById("dropOverlay");
+      const samples = {
+        story: ["The tide clock", `The clock above the ferry ticket office had a single hand. At noon on Saturday it pointed to a painted fish.
+
+"How long until we leave?" I asked.
+
+The clerk slid a ticket under the glass. "Watch the boots."
+
+Outside, a pair of red boots stood on the lowest step of the quay. A wave curled over their toes. From somewhere behind me, the ferry sounded its horn.`],
+        poem: ["Night train", `A kitchen window
+stays with us a moment,
+then goes out.
+
+All along the line
+the houses pass a little light
+from hand to hand.
+
+By morning
+we have carried it
+as far as the sea.`]
+      };
+
+      const itemsEl = get("items");
+      const titleEl = get("title");
+      const stage = get("stage");
+      const dropOverlay = get("dropOverlay");
       let dropDepth = 0;
+
+      function resize(delta) {
+        size = Math.max(14, Math.min(30, size + delta));
+        get("text").style.fontSize = size / 16 + "rem";
+        get("smaller").disabled = size <= 14;
+        get("larger").disabled = size >= 30;
+      }
+      get("smaller").onclick = () => resize(-2);
+      get("larger").onclick = () => resize(2);
+
+      function showText(text, details = "") {
+        const pre = document.createElement("pre");
+        pre.id = "text";
+        pre.dir = "auto";
+        if (details) pre.className = "reading";
+        // Treat every text format, including HTML and Markdown, as literal text.
+        pre.textContent = text;
+        stage.replaceChildren(pre);
+        stage.scrollTop = 0;
+        get("details").textContent = details;
+        get("type").hidden = false;
+        resize(0);
+      }
 
       function extensionOf(name) {
         const dot = name.lastIndexOf(".");
@@ -331,18 +502,39 @@
 
       function renderList() {
         itemsEl.innerHTML = "";
+        const browsing = trail.length > 0;
         return GalleryActivity.rows(itemsEl, state.entries, "Listing files", (entry, index) => {
           const button = document.createElement("button");
           button.className = "entry" + (index === state.index ? " active" : "");
           if (index === state.index) button.setAttribute("aria-current", "true");
-          const name = document.createElement("span"),
+          const name = document.createElement(browsing ? "bdi" : "span"),
             path = document.createElement("span");
           name.className = "entry-name";
           name.textContent = entry.name;
           path.className = "entry-meta";
-          path.textContent = entry.path;
+          if (browsing) {
+            button.dataset.kind = entry.kind;
+            path.textContent = entry.kind === "folder" ? "Folder" : Math.ceil(entry.size / 1024).toLocaleString() + " KiB";
+          } else {
+            path.textContent = entry.path;
+          }
           button.append(name, path);
           button.addEventListener("click", () => {
+            if (browsing) {
+              if (entry.kind === "folder") return request(() => browse(entry.path, 0, trail.length));
+              return request(async () => {
+                state.index = index;
+                app.scrollTop = 0;
+                try {
+                  await renderPreview();
+                } catch (error) {
+                  if (state.entries[index] !== entry) return;
+                  state.index = -1;
+                  renderPreview();
+                  throw error;
+                }
+              });
+            }
             state.index = index;
             renderPreview();
           });
@@ -352,10 +544,26 @@
 
       let previewRequest = 0, endPreview;
 
+      function updateTools(sample) {
+        const browsing = trail.length > 0;
+        const inFile = browsing && state.index >= 0;
+        app.classList.toggle("browsing", browsing && !inFile);
+        app.classList.toggle("reading-file", inFile);
+        get("browser").hidden = !browsing || inFile;
+        get("folder").textContent = !linked ? "Choose folder" : inFile ? "Back to files" :
+          browsing ? "Refresh list" : "Open folder";
+        get("samples").hidden = !browsing;
+        get("shelf").hidden = browsing || state.entries.length > 0;
+        get("tools").hidden = !canBrowse && get("shelf").hidden;
+        for (const id of Object.keys(samples)) get(id).setAttribute("aria-pressed", String(id === sample));
+      }
+
       // A text preview is asynchronous. Ignore its result if the user has selected a different file since.
-      async function renderPreview() {
+      async function renderPreview(sample = "") {
         const request = ++previewRequest;
         endPreview?.();
+        endPreview = null;
+        updateTools(sample);
         const previous = itemsEl.querySelector('[aria-current="true"]'),
           next = itemsEl.children[state.index];
         if (previous !== next) {
@@ -370,6 +578,35 @@
         }
         const entry = state.entries[state.index];
         stage.innerHTML = "";
+        get("type").hidden = true;
+        get("details").textContent = "";
+        if (sample) {
+          const [title, text] = samples[sample];
+          titleEl.textContent = title;
+          showText(text, "Sample / " + text.split(/\s+/).length + " words");
+          return;
+        }
+        if (trail.length) {
+          if (!entry) {
+            titleEl.textContent = get("path").textContent;
+            stage.textContent = "Choose a TXT or MD file to read it here.";
+            return;
+          }
+          titleEl.textContent = entry.name;
+          const part = await folders.read(entry.path, 0, previewBytes);
+          if (request !== previewRequest) return;
+          const bytes = Uint8Array.from(atob(part.base64), c => c.charCodeAt(0));
+          let text;
+          try {
+            // A multibyte character can straddle the 128 KiB preview boundary.
+            text = new TextDecoder("utf-8", { fatal: true }).decode(bytes, { stream: !part.eof });
+          } catch {
+            throw Error("Choose a UTF-8 text file.");
+          }
+          if (text.includes("\0")) throw Error("Choose a plain UTF-8 text file.");
+          showText(text, !part.size ? "Empty file" : part.eof ? "Read only" : "Preview / First 128 KiB");
+          return;
+        }
         if (!entry) {
           titleEl.textContent = "No folder loaded";
           stage.innerHTML = `<div class="empty"><h2>Waiting for content</h2><p>Drop a file or folder into this preview to begin. Choose Export App to use Finder Open With in a standalone app.</p></div>`;
@@ -412,10 +649,7 @@
             if (!response.ok) throw new Error("File could not be read");
             const text = await response.text();
             if (request !== previewRequest) return;
-            const pre = document.createElement("pre");
-            // Treat the file as text, even if it contains HTML. A preview should not execute file contents.
-            pre.textContent = text;
-            stage.appendChild(pre);
+            showText(text);
             return;
           } catch (error) {
             if (request !== previewRequest) return;
@@ -434,9 +668,121 @@
         stage.replaceChildren(message);
       }
 
+      function updateGrant(grant) {
+        linked = grant.connected;
+        get("forget").hidden = !linked && !grant.needsReconnect;
+        get("folder").textContent = linked ? "Open folder" : "Choose folder";
+        get("status").textContent = grant.needsReconnect ? "Choose your folder again to restore access." : "";
+      }
+
+      async function request(action) {
+        const tools = get("tools"), status = get("status");
+        if (tools.disabled) return;
+        const current = state.entries;
+        tools.disabled = true;
+        status.textContent = "Opening...";
+        try {
+          await action();
+          status.textContent = "";
+        } catch (error) {
+          if (current !== state.entries) return;
+          status.textContent = error.message;
+          status.scrollIntoView({ block: "nearest" });
+        } finally {
+          tools.disabled = false;
+        }
+      }
+
+      function clearBrowser() {
+        trail.length = 0;
+        get("status").textContent = "";
+        get("path").textContent = "";
+        get("summary").textContent = "";
+        get("previous").onclick = get("next").onclick = null;
+      }
+
+      function sample(id) {
+        clearBrowser();
+        state.entries = [];
+        state.index = 0;
+        renderList();
+        renderPreview(id);
+        app.scrollTop = 0;
+      }
+      get("story").onclick = get("samples").onclick = () => sample("story");
+      get("poem").onclick = () => sample("poem");
+
+      // Remember the page in each parent folder, not a copy of its contents.
+      async function browse(path = "", offset = 0, level = 0) {
+        const current = state.entries;
+        const page = await folders.list(path, offset, pageSize);
+        if (current !== state.entries) return; // Open Files or a drop won the race.
+        trail.splice(level, trail.length, { path, offset });
+        state.entries = page.entries
+          .filter(item => item.kind === "folder" || /\.(txt|md)$/i.test(item.name))
+          .map(item => ({ ...item, path: path ? path + "/" + item.name : item.name }));
+        state.index = -1; // Listing never reads a file. Wait for a tap on its row.
+        get("path").textContent = path || "My folder";
+        get("up").hidden = level === 0;
+        get("previous").disabled = offset === 0;
+        get("next").disabled = page.nextOffset == null;
+        get("pages").hidden = !offset && page.nextOffset == null;
+        get("previous").onclick = () => request(() => browse(path, offset - pageSize, level));
+        get("next").onclick = () => request(() => browse(path, page.nextOffset, level));
+        get("summary").textContent = (state.entries.length ? "Showing folders and TXT or MD files." :
+          "No folders or text files on this page.") + (page.truncated ? " Only the first 2,048 items were scanned." : "");
+        renderList();
+        renderPreview();
+        itemsEl.scrollTop = app.scrollTop = 0;
+      }
+
+      get("folder").onclick = () => request(async () => {
+        if (trail.length) {
+          if (state.index >= 0) {
+            state.index = -1;
+            return renderPreview();
+          }
+          const { path, offset } = trail[trail.length - 1];
+          return browse(path, offset, trail.length - 1);
+        }
+        if (!linked) {
+          const current = state.entries;
+          updateGrant(await folders.connect("read"));
+          if (!linked) throw Error("No folder connected.");
+          if (current !== state.entries) return;
+        }
+        await browse();
+      });
+      get("up").onclick = () => request(() => {
+        const { path, offset } = trail[trail.length - 2];
+        return browse(path, offset, trail.length - 2);
+      });
+      get("forget").onclick = () => request(async () => {
+        updateGrant(await folders.disconnect());
+        if (trail.length || !state.entries.length) sample("story");
+      });
+
+      async function setupFolders() {
+        if (android) {
+          get("intro").textContent = canBrowse ?
+            "Choose a folder to read TXT and MD files, or use Open Files to preview individual files and media." :
+            "Try a sample or use Open Files to preview text and media. Save this project to choose a folder.";
+        }
+        if (!canBrowse) return;
+        // Inspect the grant only. Listing and reading start with a user action.
+        try {
+          updateGrant(await folders.status());
+        } catch (error) {
+          get("status").textContent = error.message;
+        }
+        get("connections").hidden = false;
+      }
+
       async function handleLaunchItems(items, replaceExisting = false) {
         const entries = await gatherEntries(items);
-        const next = replaceExisting ? [] : state.entries.slice();
+        const next = replaceExisting || trail.length ? [] : state.entries.slice();
+        if (trail.length) state.index = 0;
+        clearBrowser();
         const seen = new Set(next.map(item => item.path));
         for (const entry of entries) {
           if (seen.has(entry.path)) continue;
@@ -445,7 +791,7 @@
         state.entries = next;
         if (state.index >= state.entries.length) state.index = 0;
         renderList();
-        renderPreview();
+        renderPreview(!next.length && android ? "story" : "");
       }
 
       window.addEventListener("htmltoapp-open", (event) => {
@@ -482,6 +828,7 @@
       });
 
       handleLaunchItems((window.HTMLtoApp && window.HTMLtoApp.launchItems) || [], true);
+      setupFolders();
     </script>
   </body>
 </html>

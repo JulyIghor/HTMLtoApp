@@ -3,9 +3,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="htmltoapp:platforms" content="iphone, ipad, macos">
+    <meta name="htmltoapp:platforms" content="iphone, ipad, macos, android">
     <meta name="htmltoapp:guid" content="76cde993-3aa9-4082-8a91-258951fbdb93">
-    <meta name="htmltoapp:version" content="1.0">
+    <meta name="htmltoapp:version" content="1.1">
     <meta name="htmltoapp:fullscreen" content="true">
     <title>Pocket Conservatory</title>
     <link rel="stylesheet" href="GalleryKit/spacing.css">
@@ -34,7 +34,7 @@
     <header id="garden" class="glass panel">
         <div class="kicker">BOTANICAL STUDY / 01</div>
         <h1>Pocket Conservatory</h1>
-        <p>Grow a fern one watering at a time, here or from your widget.</p>
+        <p>Grow a fern one watering at a time<span id="widget-intro" hidden>, here or from your widget</span>.</p>
         <strong id="stage">Seed · 0 waterings</strong>
     </header>
     <section class="panel stack" aria-labelledby="care">
@@ -56,12 +56,12 @@
         <p>Pin this garden. Open Control Center, tap Add a Control and find HTML to App. Add Project Action, choose Pocket Conservatory and select Water plant or Double watering. Add Project Toggle for Evening glass.</p>
         <p id="control-status" role="status"></p>
     </details>
-    <details class="panel">
+    <details id="widget-guide" class="panel" hidden>
         <summary>Put the garden on your screen</summary>
         <p>Create this gallery project and pin it. Add HTML to App's Project Widget to your Home Screen or Mac desktop. Edit the widget and choose Pocket Conservatory. Each size has its own layout.</p>
         <p>Water works without opening the project. Tap the background to open the garden in full screen, or tap Journal on a wider widget to go straight to your notes. Choose morning or evening glass here, or let each widget use the background you picked in Edit Widget.</p>
     </details>
-    <p id="browser-guide" hidden>This garden also works on its own. To add a system widget, open the project in <a href="https://htmltoapp.app/">HTML to App</a>.</p>
+    <p id="browser-guide" hidden>This garden also works on its own. Open this project in <a href="https://htmltoapp.app/">HTML to App</a> to add a widget where supported.</p>
 </main>
 </body>
 </html>

@@ -21,12 +21,26 @@ class PublicGalleryTests(unittest.TestCase):
         for row in rows:
             stem = PurePosixPath(row["file"]).stem
             head = gallery.GalleryHead(stem, gallery.read_file(gallery.EXAMPLES, row["file"]))
-            groups[frozenset(head.target_platforms())] += 1
+            groups[frozenset(head.target_platforms() - {"android"})] += 1
         self.assertEqual(groups, {
             frozenset({"iphone", "ipad"}): 15,
             frozenset({"macos", "iphone", "ipad"}): 21,
             frozenset({"macos"}): 19,
         })
+
+    def test_android_downloads_match_the_declared_platforms_and_lessons(self):
+        declared = set()
+        for stem in gallery.PUBLIC:
+            with ZipFile(gallery.DOWNLOADS / (stem + ".htmltoapp")) as package:
+                head = gallery.GalleryHead(stem, package.read("index.html"))
+                if "android" in head.target_platforms():
+                    declared.add(stem)
+                    self.assertIn(gallery.ANDROID_TIPS[stem], package.read("README.md").decode())
+        self.assertEqual(declared, set(gallery.ANDROID_TIPS))
+        readme = (gallery.ROOT / "README.md").read_text(encoding="utf-8")
+        section = readme.split("### Android\n", 1)[1].split("\n### ", 1)[0]
+        links = re.findall(re.escape(gallery.RAW) + r"/(\w+)\.htmltoapp", section)
+        self.assertCountEqual(links, declared)
 
     def test_links_point_to_the_right_files_and_sections(self):
         index = gallery.EXAMPLES / "README.md"

@@ -3,9 +3,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="htmltoapp:platforms" content="iphone, ipad, macos">
+    <meta name="htmltoapp:platforms" content="iphone, ipad, macos, android">
     <meta name="htmltoapp:guid" content="f2edb4dc-17c7-4b6c-904e-25b392055087">
-    <meta name="htmltoapp:version" content="1.0">
+    <meta name="htmltoapp:version" content="1.1">
     <meta name="htmltoapp:fullscreen" content="true">
     <title>Tea Timer</title>
     <link rel="stylesheet" href="GalleryKit/spacing.css">
@@ -17,12 +17,12 @@
 <body data-tool="tea">
 <main data-gallery-scroll>
     <header>
-        <small>LOCAL REMINDERS / TIMER</small>
+        <small>STEEPING TIMER</small>
         <h1>Tea Timer</h1>
-        <p>Choose a brew. Start a timer, then decide what to show outside the project.</p>
+        <p>Choose your tea and start the countdown.</p>
     </header>
-    <p id="browser-guide">Open in <a href="https://htmltoapp.app/">HTML to App</a> to use the native features.</p>
-    <p id="status" role="status">Checking Lock Screen options...</p>
+    <p id="browser-guide">Open in <a href="https://htmltoapp.app/">HTML to App</a> for reminders and Live Activities where supported.</p>
+    <p id="status" role="status">Checking the timer...</p>
     <div class="work">
         <fieldset class="panel" aria-label="Tea timer">
             <label>Steeping time
@@ -40,9 +40,9 @@
                 <button id="reset" disabled>Reset</button>
             </div>
         </fieldset>
-        <fieldset class="panel" aria-label="Lock Screen options">
-            <h2>Lock Screen</h2>
-            <p>A reminder says "Tea is ready". Tap it to return here. Reset cancels it.</p>
+        <fieldset id="reminders" class="panel" aria-labelledby="options-title" hidden>
+            <h2 id="options-title">Reminders</h2>
+            <p id="remind-info">A reminder says "Tea is ready". Tap it to return here. Reset cancels it.</p>
             <button id="remind" disabled>Remind me</button>
             <p id="live-info">A Live Activity shows the countdown on supported iPhones and iPads.</p>
             <button id="live" hidden>Show Live Activity</button>

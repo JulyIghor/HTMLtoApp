@@ -1,8 +1,24 @@
 "use strict";
 (() => {
     const el = id => document.getElementById(id);
-    const widget = window.HTMLtoApp?.widget;
+    const api = window.HTMLtoApp;
+    const widget = api?.widget;
     const shared = typeof widget?.getState === "function" && typeof widget?.setState === "function";
+
+    // A gallery trial can explain setup, but the match stays local until installed.
+    async function showWidgetHelp() {
+        if (!shared) {
+            if (!api?.isPreview) return;
+            try {
+                const info = await api.device?.getInfo?.();
+                if (!["iphone", "ipad", "macos"].includes(info?.platform)) return;
+            } catch { return; }
+        }
+        el("instructions-title").textContent = "Play with a widget or controller";
+        for (const hint of document.querySelectorAll(".widget-help")) hint.hidden = false;
+    }
+    showWidgetHelp();
+
     const key = "xo-relay.match.v1";
     const cells = [], palette = matchMedia("(prefers-color-scheme: dark)");
     let snapshot, game, selection = 0, saving = false, work = Promise.resolve();

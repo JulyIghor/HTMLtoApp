@@ -3,9 +3,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="htmltoapp:platforms" content="iphone, ipad, macos">
+    <meta name="htmltoapp:platforms" content="iphone, ipad, macos, android">
     <meta name="htmltoapp:guid" content="76f04d67-4d39-4e5c-93db-e0fe71804c34">
-    <meta name="htmltoapp:version" content="1.0">
+    <meta name="htmltoapp:version" content="1.1">
     <meta name="htmltoapp:fullscreen" content="true">
     <title>XO Relay</title>
     <link rel="stylesheet" href="GalleryKit/spacing.css">
@@ -43,16 +43,16 @@
         <button id="retry" type="button" hidden>Reload match</button>
         <button id="help" type="button" aria-haspopup="dialog" aria-controls="instructions">How to play</button>
         <dialog id="instructions" aria-labelledby="instructions-title">
-            <header><h2 id="instructions-title">Play with a widget or controller</h2>
+            <header><h2 id="instructions-title">How to play</h2>
                 <form method="dialog"><button type="submit" autofocus>Close</button></form></header>
             <div class="instructions-copy" tabindex="0" role="region" aria-label="Instructions">
-                <p>Create and pin XO Relay. Add HTML to App's <strong>Project Widget</strong>, edit it, and select XO Relay. Tap a numbered square on a Home Screen or desktop widget. Open the project to play the next turn. Both use the same match on this device.</p>
-                <p>Lock Screen sizes show whose turn it is or who won. Tap to open the board. Your widget's Background setting stays yours.</p>
-                <p>Tap a square or use the arrow keys and Return or Space. With a paired standard gamepad, press a button to connect, move with the D-pad or left stick, and use the bottom face button to play. When a round ends, that button starts the next one. Controllers work in the open project, not on the widget.</p>
-                <p>Look inside <code>widget.js</code> for the rules and layouts, and <code>XORelay/app.js</code> for shared saves and input. Each round alternates who goes first.</p>
+                <p class="widget-help" hidden>Create and pin XO Relay. Add HTML to App's <strong>Project Widget</strong>, edit it, and select XO Relay. Tap a numbered square on a Home Screen or desktop widget. Open the project to play the next turn. Both use the same match on this device.</p>
+                <p class="widget-help" hidden>Lock Screen sizes show whose turn it is or who won. Tap to open the board. Your widget's Background setting stays yours.</p>
+                <p>Tap a square or use the arrow keys and Return or Space. With a paired standard gamepad, press a button to connect, move with the D-pad or left stick, and use the bottom face button to play. When a round ends, that button starts the next one.<span class="widget-help" hidden> Controllers work in the open project, not on the widget.</span></p>
+                <p>Look inside <code>widget.js</code> for the rules and layouts, and <code>XORelay/app.js</code> for saving moves and handling input. Each round alternates who goes first.</p>
             </div>
         </dialog>
-        <p id="browser-guide">Open in <a href="https://htmltoapp.app/">HTML to App</a> to play from a widget.</p>
+        <p id="browser-guide">Open in <a href="https://htmltoapp.app/">HTML to App</a>.</p>
         <script>document.getElementById("browser-guide").hidden = !!window.HTMLtoApp;</script>
     </aside>
 </main>

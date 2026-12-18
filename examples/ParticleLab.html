@@ -3,9 +3,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="htmltoapp:platforms" content="iphone, ipad, macos">
+    <meta name="htmltoapp:platforms" content="android, iphone, ipad, macos">
     <meta name="htmltoapp:guid" content="9b0bcad6-61de-45dd-85a1-34dcd34cb0e6">
-    <meta name="htmltoapp:version" content="1.0">
+    <meta name="htmltoapp:version" content="1.1">
     <meta name="htmltoapp:fullscreen" content="true">
     <title>Particle Lab</title>
     <link rel="stylesheet" href="GalleryKit/spacing.css">
@@ -92,7 +92,7 @@
             <button aria-pressed="true">Spiral</button>
             <button aria-pressed="false">Bloom</button>
             <button aria-pressed="false">Knot</button>
-            <button id="metal" aria-pressed="false" aria-describedby="metal-note" disabled>Metal ribbon</button>
+            <button id="metal" hidden aria-pressed="false" aria-describedby="metal-note" disabled>Metal ribbon</button>
         </div>
         <label>Force
             <input id="force" type="range" min="1" max="10" value="6">
@@ -103,10 +103,10 @@
             <button id="freeze">Freeze</button>
             <button id="reset">Reset</button>
         </div>
-        <p id="metal-note" role="status">Save Particle Lab in HTML to App on iPhone or iPad to try native Metal.</p>
-        <p>Drag through the field to scatter dots. Each dot has a spring pulling it back to its place in the pattern.</p>
+        <p id="metal-note" role="status" hidden>Save Particle Lab in HTML to App on iPhone or iPad to try native Metal.</p>
+        <p>Choose a shape, adjust Force and drag through the field to scatter dots. Each dot has a spring pulling it back to its place in the pattern.</p>
         <p id="lesson"></p>
-        <p id="browser-guide" hidden>Open in <a href="https://htmltoapp.app/">HTML to App</a> on iPhone, iPad or Mac to check the player capabilities.</p>
+        <p id="browser-guide" hidden>Open in <a href="https://htmltoapp.app/">HTML to App</a> to check which graphics features the player supports.</p>
     </section>
 </main>
 <script>
@@ -381,9 +381,20 @@
         metal.disabled = !metalAvailable || !simulation || !visible() || !!metalRequest;
     }
     async function checkMetal() {
-        if (typeof api?.metal?.compute !== "function") return;
-        try { metalAvailable = (await api.device.getCapabilities()).metal === true; } catch {}
-        metalNote.textContent = metalAvailable ? ribbonHint : "Native Metal is unavailable on this device.";
+        let info;
+        try { info = await api?.device?.getInfo?.(); } catch {}
+        const hasCompute = typeof api?.metal?.compute === "function";
+        let capabilities = info?.capabilities;
+        if (hasCompute && capabilities?.metal === undefined) {
+            try { capabilities = await api.device.getCapabilities(); } catch {}
+        }
+        metalAvailable = hasCompute && capabilities?.metal === true;
+        metal.hidden = !metalAvailable;
+        // A temporary preview on iPhone or iPad omits the saved-project API.
+        const showSaveHint = info?.platform === "iphone" || info?.platform === "ipad";
+        metalNote.hidden = !metalAvailable && !showSaveHint;
+        if (metalAvailable) metalNote.textContent = ribbonHint;
+        else if (hasCompute) metalNote.textContent = "Native Metal is unavailable on this device.";
         updateMetalButton();
     }
     function choose(index) {

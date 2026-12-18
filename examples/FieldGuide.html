@@ -2,9 +2,9 @@
 <html lang="en" data-theme="leaf">
   <head>
     <meta charset="utf-8">
-    <meta name="htmltoapp:platforms" content="macos, iphone, ipad">
+    <meta name="htmltoapp:platforms" content="android, macos, iphone, ipad">
     <meta name="htmltoapp:guid" content="2b20840f-7655-4c9c-a9c5-23b29e16ac20">
-    <meta name="htmltoapp:version" content="1.0">
+    <meta name="htmltoapp:version" content="1.1">
     <meta name="htmltoapp:fullscreen" content="true">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Field Guide</title>
@@ -32,11 +32,6 @@
         <h1>Field Guide</h1>
         <p>Learn to recognize birds by sight. Search a name, a habitat, or a field mark.</p>
         <p id="browser-guide" hidden>You can also open this field guide in <a href="https://htmltoapp.app/">HTML to App</a>.</p>
-        <script>
-          document.getElementById("browser-guide").hidden =
-            typeof window.HTMLtoApp?.consumeLaunchItems === "function" ||
-            typeof window.HTMLtoApp?.device?.getInfo === "function";
-        </script>
       </header>
       <section class="panel stack" aria-label="Bird sightings">
         <label>Find a bird <input id="search" type="search" placeholder="Try woodland or blue"></label>
@@ -45,8 +40,21 @@
       </section>
       <details class="panel">
         <summary>Make another field card</summary>
-        <p>Copy a record in <code>FieldGuide/birds.json</code>, give it a new name, and save. Reload the page. A linked export reads the edited collection without rebuilding the app.</p>
+        <p>Copy a record in <code>FieldGuide/birds.json</code>, give it a new name, and save. Reload the page or run the project again, then search for the new name.
+          <span id="linked-export" hidden>A linked export reads the edited collection without rebuilding the app.</span>
+        </p>
       </details>
     </main>
+    <script>
+      (async () => {
+        const api = window.HTMLtoApp;
+        document.getElementById("browser-guide").hidden =
+          typeof api?.consumeLaunchItems === "function" || typeof api?.device?.getInfo === "function";
+        try {
+          const info = await api?.device?.getInfo?.();
+          document.getElementById("linked-export").hidden = info?.platform !== "macos";
+        } catch {}
+      })();
+    </script>
   </body>
 </html>

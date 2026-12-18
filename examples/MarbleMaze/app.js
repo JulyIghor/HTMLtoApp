@@ -279,5 +279,7 @@ window.render_game_to_text = () => JSON.stringify({
   }
 });
 canTilt = await sensor.available();
+$("tilt").hidden = !canTilt;
 $("tilt").disabled = !canTilt;
+$("tilt-guide").hidden = !canTilt;
 $("tilt-note").hidden = canTilt;
