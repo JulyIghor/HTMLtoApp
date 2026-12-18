@@ -1,6 +1,6 @@
 # Example gallery
 
-Choose **Download** for any of the 55 projects from [HTML to App 1.6.0](https://htmltoapp.app/changelog/#version-1-6-0). Select a name to read its HTML or a companion link to see how it works outside the player. Every package includes a lesson in `README.md` with an edit you can try.
+Choose **Download** to open any of the 56 projects in [HTML to App](https://htmltoapp.app/). Select a name to read its HTML or a companion link to see how it works outside the player. Every package includes a lesson in `README.md` with an edit you can try.
 
 [iPhone and iPad](#iphone-and-ipad) | [Mac, iPhone and iPad](#mac-iphone-and-ipad) | [Mac](#mac) | [Android](../README.md#android)
 
@@ -27,6 +27,7 @@ Save a download to Files, then tap it or choose **Projects > Import Project**. I
 | [Pocket Level](PocketLevel.html) | Compare the tilt of two surfaces. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/PocketLevel.htmltoapp) |
 | [Pocket Light](PocketLight.html) | Control the rear flashlight and adjust its brightness on a supported device. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/PocketLight.htmltoapp) |
 | [Quick Capture](QuickCapture.html)<br>[Share Sheet](QuickCapture/share.js) | Collect text, links, photos and files from the Share Sheet or Shortcuts. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/QuickCapture.htmltoapp) |
+| [Reef Relay](ReefRelay.html) | Use your phone as a gamepad to steer a submarine on a second screen. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/ReefRelay.htmltoapp) |
 | [Refresh Desk](RefreshDesk.html) | Schedule a weather update or queue a comparison of several cities. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/RefreshDesk.htmltoapp) |
 | [Room Studio](RoomStudio.html) | Arrange an AR scene, measure a distance or scan a space. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/RoomStudio.htmltoapp) |
 | [Stage Cards](StageCards.html) | Present slides, a scoreboard or a custom HTML timer on another screen. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/StageCards.htmltoapp) |
