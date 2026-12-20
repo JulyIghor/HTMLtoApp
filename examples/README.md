@@ -1,14 +1,16 @@
 # Example gallery
 
-Choose **Download** to open any of the 63 projects in [HTML to App](https://htmltoapp.app/). Select a name to read its HTML or a companion link to see how it works outside the player. Every package includes a lesson in `README.md` with an edit you can try.
+Choose **Download** to open any of the 63 projects in [HTML to App](https://htmlto.app/). Select a name to read its HTML or a companion link to see how it works outside the player. Every package includes a lesson in `README.md` with an edit you can try.
+
+Want to see only projects for your device? Filter by platform in the [HTML to App Community](https://community.htmlto.app/). Choose **View Source** on a project page to inspect its files before downloading.
 
 [iPhone and iPad](#iphone-and-ipad) | [Mac, iPhone and iPad](#mac-iphone-and-ipad) | [Mac](#mac) | [Android](#android)
 
 **Also on Android** means you can import that same file in the Android player. Its README includes separate Android instructions. Apple companion scripts only run on supported Apple devices.
 
-Open the downloaded file in HTML to App. Review **Set Up Project**, agree to copy the files to Projects and choose whether to pin or run your copy. Check the access each feature requests. Your edits stay in your copy.
+Open the downloaded file in HTML to App. Review **Set Up Project**, agree to copy the files to Projects and choose whether to pin or run your copy. Check the access each feature requests. A platform warning means the project doesn't list your device and some features may not work.
 
-Each GitHub download includes a permanent GUID and a project version in `index.html`. Keep the GUID for updates. Use a new GUID if you turn an example into a separate project.
+Each GitHub download includes a permanent GUID and a project version in `index.html`. Keep the GUID for updates. Use a new GUID if you turn an example into a separate project. [How to share a project or review an update](../README.md#share-a-project-or-install-an-update).
 
 ## iPhone and iPad
 
@@ -31,7 +33,7 @@ Save a download to Files, then tap it or choose **Projects > Import Project**. I
 
 ## Mac, iPhone and iPad
 
-Use the same download on all three devices. Some features depend on the player or hardware. To try a widget, pin Pocket Conservatory, add **Project Widget** from HTML to App and select your saved project. Water the plant from the widget and check its journal in the project. See the [companion guide](https://htmltoapp.app/documentation/widgets-watch/) for setup.
+Use the same download on all three devices. Some features depend on the player or hardware. To try a widget, pin Pocket Conservatory, add **Project Widget** from HTML to App and select your saved project. Water the plant from the widget and check its journal in the project. See the [companion guide](https://htmlto.app/documentation/widgets-watch/) for setup.
 
 | Example source | What you can try | Project |
 | --- | --- | --- |
@@ -107,4 +109,4 @@ These two projects are exclusive to Android. See [all Android downloads](../READ
 
 Each download is a ZIP containing the example's HTML as `index.html`, its `ProjectIcon.png`, lesson, license and required assets. The companion scripts and widget artwork move from the example's folder to the package root. Other resources keep their relative paths, including shared [GalleryKit](GalleryKit/) styles and scripts. Download a single project, not the entire repository ZIP.
 
-You can read the [public catalog](Catalog.plist) to see the built-in examples' titles, instructions and resource lists. The [vibe coding guide](https://htmltoapp.app/vibe-coding/) shows how to ask a browser chat for a new project or an updated copy.
+You can read the [public catalog](Catalog.plist) to see the built-in examples' titles, instructions and resource lists. The [vibe coding guide](https://htmlto.app/vibe-coding/) shows how to ask a browser chat for a new project or an updated copy.
