@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="htmltoapp:platforms" content="android">
 <meta name="htmltoapp:guid" content="524de3da-dc6e-44bf-98e4-753e0bd987ef">
-<meta name="htmltoapp:version" content="1.0.1">
+<meta name="htmltoapp:version" content="1.0.2">
 <meta name="htmltoapp:author" content="Ihor July">
 <meta name="htmltoapp:author-url" content="https://reverseeverything.com">
+<meta name="htmltoapp:fullscreen" content="true">
 <title>Sensor Plot</title>
 <style>
 :root { font:16px/1.45 system-ui; color-scheme:light dark; color:#172d33; background:#edf2ee;
@@ -45,6 +46,20 @@ dd { font-size:1.1rem; font-weight:600; font-variant-numeric:tabular-nums }
 p,output { font-size:.93rem; color:var(--muted) }
 output:empty,[hidden] { display:none }
 code { color:inherit }
+main > header.custom-exit > svg { display: none; }
+main > header.custom-exit > h1 { flex: 1; }
+main > header .fullscreen-exit {
+  display: grid; place-items: center; box-sizing: border-box; flex: 0 0 44px;
+  width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0;
+  border: 0; border-radius: 12px; color: inherit;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+main > header .fullscreen-exit svg {
+  width: 22px; height: 22px; stroke: currentColor; fill: none;
+  stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+main > header.native-exit { padding-right: 56px; }
+main > header.native-exit-left { padding-left: 56px; }
 </style>
 </head>
 <body>
@@ -159,6 +174,90 @@ read.onclick = async () => {
   finally { read.disabled = false; }
 };
 render();
+</script>
+<script>
+// Request full screen once on ordinary Run. Widgets may already be there.
+// Later state changes only update the controls, so leaving stays effective.
+(() => {
+  const api = window.HTMLtoApp;
+  const screen = api?.fullscreen;
+  const header = document.querySelector("main > header");
+  if (!header || typeof screen?.getState !== "function" ||
+      typeof screen.enter !== "function" || typeof screen.exit !== "function") return;
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "fullscreen-exit";
+  let revision = 0;
+  let exiting = false;
+  function showButton(active) {
+    exiting = active;
+    button.title = active ? "Exit full screen" : "Enter full screen";
+    button.setAttribute("aria-label", button.title);
+    const path = active ? "M3 9h6V3m6 0v6h6M3 15h6v6m6 0v-6h6" : "M9 3H3v6m18 0V3h-6M3 15v6h6m6 0h6v-6";
+    button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + path + '"/></svg>';
+    header.classList.remove("native-exit", "native-exit-left");
+    header.classList.add("custom-exit");
+    if (!button.isConnected) header.prepend(button);
+  }
+  function reset() {
+    button.remove();
+    header.classList.remove("custom-exit", "native-exit", "native-exit-left");
+  }
+  function reserveNativeExit(info) {
+    reset();
+    header.classList.add(info?.layoutDirection === "rtl" ? "native-exit-left" : "native-exit");
+  }
+  async function sync(request = false) {
+    const ticket = ++revision;
+    let info, active;
+    try {
+      [active, info] = await Promise.all([screen.getState(), api.device?.getInfo?.()]);
+      if (ticket !== revision) return;
+      // The split workspace owns its presentation. Never change a neighbor's pane.
+      if (info?.capabilities?.fullscreen === false) return reset();
+      if (!active && !request) return info?.platform === "android" ? showButton(false) : reset();
+      if (!screen.supportsCustomCloseButton) {
+        if (!active) active = await screen.enter();
+        if (ticket !== revision) return;
+        if (active && ["iphone", "ipad", "android"].includes(info?.platform)) reserveNativeExit(info);
+        else reset();
+        return;
+      }
+      if (active && button.isConnected && exiting) return;
+      // Attach a working replacement before giving up the native exit.
+      showButton(true);
+      const enabled = await screen.enter({ showCloseButton: false });
+      if (ticket === revision && !enabled) reset();
+    } catch {
+      if (ticket !== revision) return;
+      if (active && button.isConnected) reserveNativeExit(info);
+      // Android can require a tap for ordinary Run. Leave the control available.
+      else if (info?.platform === "android") showButton(false);
+      else reset();
+    }
+  }
+
+  button.addEventListener("click", async () => {
+    if (button.disabled) return;
+    button.disabled = true;
+    try {
+      if (exiting) {
+        await screen.exit();
+        await sync();
+      } else {
+        await sync(true);
+      }
+    } catch {
+      await sync();
+    } finally {
+      button.disabled = false;
+    }
+  });
+  window.addEventListener("htmltoapp-fullscreenchange", () => sync());
+  window.addEventListener("htmltoapp-workspacechange", () => sync());
+  sync(true);
+})();
 </script>
 </body>
 </html>

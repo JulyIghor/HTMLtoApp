@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="htmltoapp:platforms" content="iphone, ipad, macos, android">
 <meta name="htmltoapp:guid" content="f3339e26-9063-4eb9-a662-1f5379436996">
-<meta name="htmltoapp:version" content="1.1.1">
+<meta name="htmltoapp:version" content="1.1.2">
 <meta name="htmltoapp:author" content="Ihor July">
 <meta name="htmltoapp:author-url" content="https://reverseeverything.com">
 <meta name="htmltoapp:share" content="text">
@@ -304,8 +304,8 @@ if (typeof action?.take === "function") {
 }
 </script>
 <script>
-// Keep exit in the toolbar. Only change an existing mobile presentation.
-// A widget may already be in full screen when this script runs.
+// Request full screen once on ordinary Run. Widgets may already be there.
+// Later state changes only update the controls, so leaving stays effective.
 (() => {
   const api = window.HTMLtoApp;
   const screen = api?.fullscreen;
@@ -316,11 +316,18 @@ if (typeof action?.take === "function") {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "fullscreen-exit";
-  button.title = "Exit full screen";
-  button.setAttribute("aria-label", button.title);
-  button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h6V3m6 0v6h6M3 15h6v6m6 0v-6h6"/></svg>';
-
   let revision = 0;
+  let exiting = false;
+  function showButton(active) {
+    exiting = active;
+    button.title = active ? "Exit full screen" : "Enter full screen";
+    button.setAttribute("aria-label", button.title);
+    const path = active ? "M3 9h6V3m6 0v6h6M3 15h6v6m6 0v-6h6" : "M9 3H3v6m18 0V3h-6M3 15v6h6m6 0h6v-6";
+    button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + path + '"/></svg>';
+    header.classList.remove("native-exit", "native-exit-left");
+    header.classList.add("custom-exit");
+    if (!button.isConnected) header.prepend(button);
+  }
   function reset() {
     button.remove();
     header.classList.remove("custom-exit", "native-exit", "native-exit-left");
@@ -329,28 +336,33 @@ if (typeof action?.take === "function") {
     reset();
     header.classList.add(info?.layoutDirection === "rtl" ? "native-exit-left" : "native-exit");
   }
-  async function sync() {
+  async function sync(request = false) {
     const ticket = ++revision;
+    let info, active;
     try {
-      const active = await screen.getState();
+      [active, info] = await Promise.all([screen.getState(), api.device?.getInfo?.()]);
       if (ticket !== revision) return;
-      if (!active) return reset();
+      // The split workspace owns its presentation. Never change a neighbor's pane.
+      if (info?.capabilities?.fullscreen === false) return reset();
+      if (!active && !request) return info?.platform === "android" ? showButton(false) : reset();
       if (!screen.supportsCustomCloseButton) {
-        const info = await api.device?.getInfo?.();
+        if (!active) active = await screen.enter();
         if (ticket !== revision) return;
-        if (["iphone", "ipad"].includes(info?.platform) && info.capabilities?.fullscreen !== false) reserveNativeExit(info);
+        if (active && ["iphone", "ipad", "android"].includes(info?.platform)) reserveNativeExit(info);
         else reset();
         return;
       }
-      if (button.isConnected) return;
-      header.classList.remove("native-exit", "native-exit-left");
-      header.classList.add("custom-exit");
-      header.prepend(button);
+      if (active && button.isConnected && exiting) return;
       // Attach a working replacement before giving up the native exit.
+      showButton(true);
       const enabled = await screen.enter({ showCloseButton: false });
       if (ticket === revision && !enabled) reset();
     } catch {
-      if (ticket === revision && button.isConnected) reserveNativeExit();
+      if (ticket !== revision) return;
+      if (active && button.isConnected) reserveNativeExit(info);
+      // Android can require a tap for ordinary Run. Leave the control available.
+      else if (info?.platform === "android") showButton(false);
+      else reset();
     }
   }
 
@@ -358,18 +370,21 @@ if (typeof action?.take === "function") {
     if (button.disabled) return;
     button.disabled = true;
     try {
-      await screen.exit();
-      await sync();
-    } catch (error) {
-      console.warn("Unable to exit full screen", error);
+      if (exiting) {
+        await screen.exit();
+        await sync();
+      } else {
+        await sync(true);
+      }
+    } catch {
       await sync();
     } finally {
       button.disabled = false;
     }
   });
-  window.addEventListener("htmltoapp-fullscreenchange", sync);
-  window.addEventListener("htmltoapp-workspacechange", sync);
-  sync();
+  window.addEventListener("htmltoapp-fullscreenchange", () => sync());
+  window.addEventListener("htmltoapp-workspacechange", () => sync());
+  sync(true);
 })();
 </script>
 </body>
