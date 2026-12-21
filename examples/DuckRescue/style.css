@@ -162,11 +162,23 @@ button span{text-box:trim-both cap alphabetic}
 
 /* A dedicated controller face. The canvas is not drawn on this device. */
 .controller{
+  --top:max(20px,env(safe-area-inset-top));
+  --bottom:max(20px,env(safe-area-inset-bottom));
+  --left:max(20px,env(safe-area-inset-left));
+  --right:max(20px,env(safe-area-inset-right));
   color:white;
   background:radial-gradient(ellipse at 50% 15%,#2089ae,transparent 64%),
     repeating-linear-gradient(135deg,#ffffff03 0 9px,#00193708 9px 18px),
     linear-gradient(160deg,#065882,#022744);
-  box-shadow:inset 0 0 0 5px #2ea0ba,inset 0 0 0 9px #003754,inset 0 0 65px #012946;
+  box-shadow:inset 0 0 65px #012946;
+}
+/* Keep the ocean blue edge to edge. Only the decorative rim follows the
+   corners, using the notch-side insets as a size hint in either orientation. */
+.controller::before{
+  content:"";position:absolute;inset:6px;pointer-events:none;
+  border:3px solid #2ea0ba;
+  border-radius:clamp(24px,calc(max(env(safe-area-inset-top),env(safe-area-inset-left),env(safe-area-inset-right)) - 6px),56px);
+  box-shadow:inset 0 0 0 2px #003754;
 }
 .controller:not(.voyage) #pad,.controller #hud .badge{display:none}
 .controller #pad img{position:absolute;left:50%;top:47%;width:min(23vw,47svh);transform:translate(-50%,-50%);filter:drop-shadow(0 6px #003e62)}
@@ -178,7 +190,7 @@ button span{text-box:trim-both cap alphabetic}
 .controller #hud .active{color:var(--sun)}
 .controller #controls{--space:clamp(8px,2vmin,15px);--dial:min(30vw,55svh);--key:min(12vw,24svh);top:calc(var(--top) + 54px);bottom:calc(var(--bottom) + 30px);padding:0 3vw}
 .controller #drive button{border-width:clamp(3px,.6vmin,5px)}
-.controller #hud{padding-inline:6px}
+.controller.with-exit #hud{right:calc(var(--right) + 55px)}
 .controller #flash{top:calc(var(--top) + 58px)}
 .controller .credit{bottom:calc(var(--bottom) + 4px)}
 @media(max-aspect-ratio:130/100){
@@ -186,8 +198,12 @@ button span{text-box:trim-both cap alphabetic}
   .controller #pad img{width:min(65vw,35svh);top:calc(22svh + var(--top))}
 }
 @media(max-width:430px){
-  .controller.with-exit #tvStatus{left:calc(50% - 26px);padding-inline:10px}
-  .controller #hud{padding-inline:0}
+  .controller.with-exit #tvStatus{left:calc(50% - 27.5px);padding-inline:10px}
+}
+@media(max-width:365px){
+  .controller #controls{padding-inline:0}
+  .controller.with-exit #tvStatus{padding-inline:6px}
+  .controller.with-exit #tvStatus:before{display:none}
 }
 
 /* Keep the whole shoreline in view when reviewing a room. */
