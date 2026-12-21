@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="htmltoapp:platforms" content="iphone, ipad, macos, android">
 <meta name="htmltoapp:guid" content="ad7acb7d-119b-4f89-bb4c-be1124fccbda">
-<meta name="htmltoapp:version" content="1.1.0">
+<meta name="htmltoapp:version" content="1.1.1">
 <meta name="htmltoapp:author" content="Ihor July">
 <meta name="htmltoapp:author-url" content="https://reverseeverything.com">
 <meta name="htmltoapp:fullscreen" content="true">
@@ -34,7 +34,7 @@ body {
 body :not(input) { -webkit-user-select:none; user-select:none }
 main { margin:auto; max-width:36rem; display:grid; grid-auto-rows:max-content; gap:var(--section-gap); overflow-wrap:anywhere }
 h1,h2,p { margin:0; overflow-wrap:anywhere }
-h1 { font-size:1.5rem; font-weight:750; letter-spacing:-.04em; padding-inline-end:52px }
+h1 { font-size:1.5rem; font-weight:750; letter-spacing:-.04em }
 h2 { font-size:1.1rem; letter-spacing:-.02em }
 article { background:#401e3b; color:#fff8ed; border-radius:20px; overflow:hidden }
 .scene { display:block; width:100% }
@@ -63,11 +63,25 @@ button:disabled { opacity:.6; cursor:default }
 .note,output { font-size:.89rem; color:var(--soft); overflow-wrap:anywhere }
 .schedule { display:grid; gap:var(--group-gap) }
 @media (min-width:32rem) { .schedule { grid-template-columns:2fr 1fr; gap:8px } }
+/* Keep the full-screen exit in the title row, clear of the controls. */
+main > header.custom-exit { display: flex; align-items: center; gap: 8px; }
+main > header .fullscreen-exit {
+  display: grid; place-items: center; box-sizing: border-box; flex: 0 0 44px;
+  width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0;
+  border: 0; border-radius: 12px; color: inherit;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+main > header .fullscreen-exit svg {
+  width: 22px; height: 22px; stroke: currentColor; fill: none;
+  stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+main > header.native-exit { padding-right: 56px; }
+main > header.native-exit-left { padding-left: 56px; }
 </style>
 </head>
 <body data-tool="meetup-card">
 <main data-gallery-scroll>
-  <h1>Meetup Card</h1>
+  <header><h1>Meetup Card</h1></header>
   <p id="browser-guide" class="note" hidden>Make a card here or open it in <a href="https://htmlto.app/" target="_blank" rel="noopener noreferrer">HTML to App</a> to use the actions available on your device.</p>
   <script>
     document.getElementById("browser-guide").hidden =
@@ -299,6 +313,75 @@ document.addEventListener("input", () => {
 });
 document.addEventListener("visibilitychange", update);
 update();
+</script>
+<script>
+// Keep exit in the toolbar. Only change an existing mobile presentation.
+// A widget may already be in full screen when this script runs.
+(() => {
+  const api = window.HTMLtoApp;
+  const screen = api?.fullscreen;
+  const header = document.querySelector("main > header");
+  if (!header || typeof screen?.getState !== "function" ||
+      typeof screen.enter !== "function" || typeof screen.exit !== "function") return;
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "fullscreen-exit";
+  button.title = "Exit full screen";
+  button.setAttribute("aria-label", button.title);
+  button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h6V3m6 0v6h6M3 15h6v6m6 0v-6h6"/></svg>';
+
+  let revision = 0;
+  function reset() {
+    button.remove();
+    header.classList.remove("custom-exit", "native-exit", "native-exit-left");
+  }
+  function reserveNativeExit(info) {
+    reset();
+    header.classList.add(info?.layoutDirection === "rtl" ? "native-exit-left" : "native-exit");
+  }
+  async function sync() {
+    const ticket = ++revision;
+    try {
+      const active = await screen.getState();
+      if (ticket !== revision) return;
+      if (!active) return reset();
+      if (!screen.supportsCustomCloseButton) {
+        const info = await api.device?.getInfo?.();
+        if (ticket !== revision) return;
+        if (["iphone", "ipad"].includes(info?.platform) && info.capabilities?.fullscreen !== false) reserveNativeExit(info);
+        else reset();
+        return;
+      }
+      if (button.isConnected) return;
+      header.classList.remove("native-exit", "native-exit-left");
+      header.classList.add("custom-exit");
+      header.prepend(button);
+      // Attach a working replacement before giving up the native exit.
+      const enabled = await screen.enter({ showCloseButton: false });
+      if (ticket === revision && !enabled) reset();
+    } catch {
+      if (ticket === revision && button.isConnected) reserveNativeExit();
+    }
+  }
+
+  button.addEventListener("click", async () => {
+    if (button.disabled) return;
+    button.disabled = true;
+    try {
+      await screen.exit();
+      await sync();
+    } catch (error) {
+      console.warn("Unable to exit full screen", error);
+      await sync();
+    } finally {
+      button.disabled = false;
+    }
+  });
+  window.addEventListener("htmltoapp-fullscreenchange", sync);
+  window.addEventListener("htmltoapp-workspacechange", sync);
+  sync();
+})();
 </script>
 </body>
 </html>
