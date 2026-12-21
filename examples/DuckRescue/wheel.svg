@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-110 -110 220 220" fill="none" stroke="#083552" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="oak" x2="1" y2=".12">
+      <stop stop-color="#b94b20"/><stop offset=".3" stop-color="#ffe091"/>
+      <stop offset=".56" stop-color="#f99c3b"/><stop offset="1" stop-color="#b64517"/>
+    </linearGradient>
+    <linearGradient id="rim" x2=".15" y2="1">
+      <stop stop-color="#ffcf76"/><stop offset=".48" stop-color="#f8872e"/><stop offset="1" stop-color="#bc491b"/>
+    </linearGradient>
+    <linearGradient id="brass" x2="0" y2="1">
+      <stop stop-color="#fff9b1"/><stop offset=".55" stop-color="#ffca23"/><stop offset="1" stop-color="#f0840d"/>
+    </linearGradient>
+    <linearGradient id="blue" x2="0" y2="1">
+      <stop stop-color="#1398c5"/><stop offset="1" stop-color="#06305b"/>
+    </linearGradient>
+    <g id="spoke">
+      <path stroke-width="5" fill="url(#oak)" d="M-8-14Q-4-35-9-55V-78C-9-85-14-93-10-100Q-8-105 0-105T10-100C14-93 9-85 9-78V-55Q4-35 8-14Z"/>
+      <rect fill="url(#brass)" x="-11" y="-84" width="22" height="9" rx="4" stroke-width="3"/>
+    </g>
+    <g id="bolts" stroke-width="3" fill="url(#brass)">
+      <circle cy="-67" r="6"/><circle cx="67" r="6"/>
+      <circle cy="67" r="6"/><circle cx="-67" r="6"/>
+    </g>
+  </defs>
+  <use href="#spoke"/><use href="#spoke" transform="rotate(45)"/>
+  <use href="#spoke" transform="rotate(90)"/><use href="#spoke" transform="rotate(135)"/>
+  <use href="#spoke" transform="rotate(180)"/><use href="#spoke" transform="rotate(225)"/>
+  <use href="#spoke" transform="rotate(270)"/><use href="#spoke" transform="rotate(315)"/>
+  <path fill="#ff5041" stroke-width="3" d="M-9-85Q-16-105 0-105T9-85Z"/>
+  <path d="M-6-94Q-6-100 1-100" stroke="#fff2d4" stroke-width="3" stroke-linecap="round"/>
+  <circle r="67" stroke-width="32"/>
+  <circle r="67" stroke="#873318" stroke-width="22"/>
+  <circle r="69" stroke="url(#rim)" stroke-width="18"/>
+  <circle r="76" stroke="#ffdb7a" stroke-width="3"/>
+  <circle r="58" stroke="#fcb75f" stroke-width="2"/>
+  <use href="#bolts"/><use href="#bolts" transform="rotate(45)"/>
+  <circle r="33" fill="url(#brass)" stroke-width="5"/>
+  <circle r="23" fill="url(#blue)" stroke-width="4"/>
+  <g stroke="white" stroke-linecap="round" stroke-width="4.5">
+    <circle cy="-11" r="4"/>
+    <path d="M0-7V15M-8-4H8M-14 5Q-13 12 0 15Q13 12 14 5M-15 10L-14 5L-9 7M15 10L14 5L9 7"/>
+  </g>
+</svg>

@@ -1,6 +1,6 @@
 # Maintaining the gallery
 
-The public gallery contains 63 projects. The lists in `scripts/gallery.py` cover 49 Mac projects, 12 additional mobile lessons and two Android exclusives. Of the 46 Android projects, 44 share the same files and GUID with an Apple project. The Android player also offers previews of some Apple projects. Only add Android support when the source declares it. Keep native app code, internal demos, personal files and build artifacts out of this repository.
+The public gallery contains 64 projects. The lists in `scripts/gallery.py` cover 49 Mac projects, 13 additional mobile lessons and two Android exclusives. Of the 46 Android projects, 44 share the same files and GUID with an Apple project. The Android player also offers previews of some Apple projects. Only add Android support when the source declares it. Keep native app code, internal demos, personal files and build artifacts out of this repository.
 
 Each entry page needs exactly one `htmltoapp:guid`, `htmltoapp:version`, `htmltoapp:platforms`, `htmltoapp:author` and `htmltoapp:author-url` tag in its HTML head. Give a new example a unique lowercase UUID with hyphens and start at version `1.0`. For updates, increment that example's version and keep its GUID. The verifier checks identities across all galleries, including during a single-example refresh. It rejects changes to an existing public GUID. Publish the template, not a separately saved editable copy.
 

@@ -353,6 +353,72 @@
 		</array>
 	</dict>
 	<dict>
+		<key>file</key>
+		<string>DuckRescue.html</string>
+		<key>sourceLesson</key>
+		<string>Steer with the wheel or arrow keys. Honk with the button or Space. Take wide turns so the boat does not hit a duckling following you. A gamepad works too.
+
+On supported devices, try Room to turn scanned walls into a shoreline, TV to steer from your phone, or Games to invite a nearby crew. The crew sees the shape of your lagoon. The scan itself stays on your device.
+
+**Experiment.** Open [sim.js](DuckRescue/sim.js), change `HORN_RANGE` from 6.5 to 10, then restart the game and honk. Which ducklings turn toward you now? Compare the boat controls in [input.js](DuckRescue/input.js) with the scene in [view.js](DuckRescue/view.js).</string>
+		<key>topics</key>
+		<array>
+			<string>games</string>
+			<string>device</string>
+			<string>graphics</string>
+			<string>nearby</string>
+			<string>ar</string>
+			<string>camera</string>
+			<string>presentation</string>
+		</array>
+		<key>name</key>
+		<string>Duck Rescue</string>
+		<key>category</key>
+		<string>Device workshop</string>
+		<key>summary</key>
+		<string>Steer a boat and lead lost ducklings home.</string>
+		<key>instructions</key>
+		<string>Hold Go to sail. Turn the wheel to steer and honk to call the ducklings. Lead them to the striped ring without crossing your line of ducks.</string>
+		<key>symbol</key>
+		<string>sailboat.fill</string>
+		<key>resources</key>
+		<array>
+			<string>THREE-LICENSE.txt</string>
+			<string>app.js</string>
+			<string>batch.js</string>
+			<string>chart.js</string>
+			<string>display.js</string>
+			<string>hud.js</string>
+			<string>icons.js</string>
+			<string>input.js</string>
+			<string>islands.js</string>
+			<string>lagoon.js</string>
+			<string>logo.svg</string>
+			<string>maps.js</string>
+			<string>music.js</string>
+			<string>network.js</string>
+			<string>screen.html</string>
+			<string>sea.js</string>
+			<string>shore.js</string>
+			<string>sim.js</string>
+			<string>sound.js</string>
+			<string>style.css</string>
+			<string>three.core.js</string>
+			<string>three.module.js</string>
+			<string>toys.js</string>
+			<string>view.js</string>
+			<string>wheel.svg</string>
+			<string>wire.js</string>
+		</array>
+		<key>sharedResources</key>
+		<array>
+			<string>spacing.css</string>
+			<string>interaction.css</string>
+		</array>
+		<key>mobileLesson</key>
+		<true/>
+	</dict>
+	<dict>
 		<key>name</key>
 		<string>Edge Shelf</string>
 		<key>file</key>

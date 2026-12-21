@@ -27,7 +27,7 @@ MAC_GALLERY = set("""
     VideoPlayer VisionDesk Waypoints XORelay Yearbook
 """.split())
 MOBILE_LESSONS = set("""
-    CloudJournal MotionLab NearbyLab PocketLevel PocketLight QuickCapture ReefRelay
+    CloudJournal DuckRescue MotionLab NearbyLab PocketLevel PocketLight QuickCapture ReefRelay
     RefreshDesk RoomStudio StageCards TouchStudio TurnTable
 """.split())
 
@@ -193,7 +193,8 @@ def project_files(row):
     files = {"index.html": row["file"], "ProjectIcon.png": f"{stem}/ProjectIcon.png"}
     for group, key in [(stem, "resources"), ("GalleryKit", "sharedResources")]:
         for name in row.get(key, []):
-            if name != "LICENSE.txt" and not re.fullmatch(r"[\w-]+\.(?:html|css|js|json|csv|svg|srt|mp4|png)", name, re.ASCII):
+            if name not in {"LICENSE.txt", "THREE-LICENSE.txt", "three.core.js", "three.module.js"} and not re.fullmatch(
+                    r"[\w-]+\.(?:html|css|js|json|csv|svg|srt|mp4|png)", name, re.ASCII):
                 raise ValueError(f"Unexpected gallery resource {name!r}")
             path = f"{group}/{name}"
             if path in files:

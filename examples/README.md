@@ -1,6 +1,6 @@
 # Example gallery
 
-Choose **Download** to open any of the 63 projects in [HTML to App](https://htmlto.app/). Select a name to read its HTML or a companion link to see how it works outside the player. Every package includes a lesson in `README.md` with an edit you can try.
+Choose **Download** to open any of the 64 projects in [HTML to App](https://htmlto.app/). Select a name to read its HTML or a companion link to see how it works outside the player. Every package includes a lesson in `README.md` with an edit you can try.
 
 Want to see only projects for your device? Filter by platform in the [HTML to App Community](https://community.htmlto.app/). Choose **View Source** on a project page to inspect its files before downloading.
 
@@ -19,6 +19,7 @@ Save a download to Files, then tap it or choose **Projects > Import Project**. I
 | Example source | What you can try | Project |
 | --- | --- | --- |
 | [Cloud Journal](CloudJournal.html) | Keep notes in sync on your own iPhone and iPad. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/CloudJournal.htmltoapp) |
+| [Duck Rescue](DuckRescue.html) | Steer a boat and lead lost ducklings home. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/DuckRescue.htmltoapp) |
 | [Motion Lab](MotionLab.html)<br>Also on Android | Watch three axes of rotation or acceleration as you move your device. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/MotionLab.htmltoapp) |
 | [Nearby Lab](NearbyLab.html) | Inspect a Bluetooth sensor or send messages and files to a nearby project. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/NearbyLab.htmltoapp) |
 | [Pocket Level](PocketLevel.html)<br>Also on Android | Compare the tilt of two surfaces. | [Download](https://raw.githubusercontent.com/JulyIghor/HTMLtoApp/main/packages/PocketLevel.htmltoapp) |

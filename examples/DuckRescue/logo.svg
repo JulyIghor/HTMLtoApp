@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 472 258" fill="none">
+ <defs>
+  <linearGradient id="lemon" x1="0" y1="0" x2="0.05" y2="1"><stop stop-color="#fff690"/><stop offset=".46" stop-color="#ffde35"/><stop offset=".48" stop-color="#ffcc1e"/><stop offset="1" stop-color="#ffa619"/></linearGradient>
+  <linearGradient id="cream" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#9defff"/></linearGradient>
+  <g id="top">
+   <path d="M74 111V33 Q126 24 126 71 Q126 111 74 111Z" transform="rotate(-6 100 65)"/>
+   <path d="M163 27V77 Q164 108 190 108 Q217 108 217 76V27" transform="rotate(-2 190 60)"/>
+   <path d="M302 35 C287 19 247 25 247 67 C247 107 282 118 304 95" transform="rotate(3 274 64)"/>
+   <path d="M339 33V112 M340 78L390 34 M359 62L395 113" transform="rotate(6 368 75)"/>
+  </g>
+  <g id="bottom">
+   <path d="M44 203V148H63 Q83 148 83 164 Q83 179 61 179 L45 179 M61 179L83 204" transform="rotate(-6 64 175)"/>
+   <path d="M154 144H116V200H154 M117 171H147" transform="rotate(-4 132 172)"/>
+   <path d="M223 147 Q188 132 186 155 Q185 165 207 170 Q227 173 224 185 Q221 206 183 194"/>
+   <path d="M295 146 C280 135 252 141 252 169 C252 197 275 206 294 192"/>
+   <path d="M326 144V181 Q326 201 346 201 Q366 201 366 181V144" transform="rotate(4 345 171)"/>
+   <path d="M435 149H397V204H435 M399 176H429" transform="rotate(7 414 171)"/>
+  </g>
+ </defs>
+ <g stroke-linecap="round" stroke-linejoin="round" transform="rotate(-4 236 128) translate(0 7)">
+  <g stroke="#073863">
+   <use xlink:href="#top" stroke-width="60" y="9"/>
+   <use xlink:href="#bottom" stroke-width="43" y="9"/>
+  </g>
+  <use xlink:href="#top" stroke="#094970" stroke-width="54"/>
+  <use xlink:href="#top" stroke="#f17a16" stroke-width="38" y="6"/>
+  <use xlink:href="#top" stroke="#fffbd3" stroke-width="37" y="-3"/>
+  <use xlink:href="#top" stroke="url(#lemon)" stroke-width="36"/>
+  <use xlink:href="#bottom" stroke="#073863" stroke-width="39" y="3"/>
+  <use xlink:href="#bottom" stroke="#37b4df" stroke-width="26" y="5"/>
+  <use xlink:href="#bottom" stroke="url(#cream)" stroke-width="25"/>
+  <g stroke="#fff" stroke-width="8"><path d="M27 75l9 8 M17 112l16 -1 M442 98l13 -9 M444 119l12 1"/></g>
+ </g>
+</svg>

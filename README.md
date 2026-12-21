@@ -2,11 +2,11 @@
 
 Download an editable tool or game, open it in [HTML to App](https://htmlto.app/) and make it your own. Start with an example, [describe an idea](https://htmlto.app/#create-with-ai) without writing code, or edit the HTML, CSS and JavaScript yourself.
 
-**[Browse all 63 examples](examples/README.md)** | **[Explore the HTML to App Community](https://community.htmlto.app/)** | [Project guide](https://htmlto.app/agents.md)
+**[Browse all 64 examples](examples/README.md)** | **[Explore the HTML to App Community](https://community.htmlto.app/)** | [Project guide](https://htmlto.app/agents.md)
 
 The native JavaScript bridge lets a project do more than a browser preview. A garden you water from a Home Screen widget can also have a Control Center button and an Apple Watch companion. On Mac you can export a standalone app with its own menu bar controls and animated Dock icon.
 
-There are 54 projects for iPhone and iPad, 49 for Mac and [46 for Android](#android). Of the [42 projects shared across Apple devices](examples/README.md#mac-iphone-and-ipad), 36 also run on Android. On the Community site you can filter by device, view the source and download a project without signing in.
+There are 55 projects for iPhone and iPad, 49 for Mac and [46 for Android](#android). Of the [42 projects shared across Apple devices](examples/README.md#mac-iphone-and-ipad), 36 also run on Android. On the Community site you can filter by device, view the source and download a project without signing in.
 
 This repository contains the editable examples, not the native app or launcher. One App Store purchase includes [iPhone and iPad](https://apps.apple.com/app/apple-store/id6796812125?pt=127627850&ct=github&mt=8&platform=ios) and [Mac](https://apps.apple.com/app/apple-store/id6796812125?pt=127627850&ct=github&mt=8&platform=mac). The apps require iOS or iPadOS 17 or later, or macOS 12 or later. [Setapp](https://setapp.com/apps/html-to-app) offers a separate Mac edition.
 
@@ -44,6 +44,7 @@ The links below open source files. Use the [gallery index](examples/README.md) t
 
 ### iPhone and iPad
 
+- [Duck Rescue](examples/DuckRescue.html) puts you at the wheel of a rescue boat. Honk to call ducklings and lead them home. Connect a TV to steer from your phone, or turn the walls of your room into a shoreline on devices with room scanning.
 - [Quick Capture](examples/QuickCapture.html) receives Safari links, text, photos and files. With an unlocked copy saved, choose **Share > HTML to App > Quick Capture** in Safari, then **Save**. Open the project's inbox to review the link. The [Share Sheet script](examples/QuickCapture/share.js) runs without opening the player. Use [Shortcuts](https://htmlto.app/documentation/iphone-ipad/#shortcuts-siri-and-immediate-launches) to launch the project immediately instead.
 - [Nearby Lab](examples/NearbyLab.html) connects to a Bluetooth LE sensor or exchanges messages and files with a second device. For a nearby session, compare the pairing codes on both devices before approving.
 - [Room Studio](examples/RoomStudio.html) places objects in augmented reality and measures distances. Room and object scanning require compatible hardware.

@@ -15,8 +15,8 @@ import gallery
 class PublicGalleryTests(unittest.TestCase):
     def test_public_gallery_platform_groups(self):
         self.assertEqual(len(gallery.MAC_GALLERY), 49)
-        self.assertEqual(len(gallery.MOBILE_LESSONS), 12)
-        self.assertEqual(len(gallery.PUBLIC), 63)
+        self.assertEqual(len(gallery.MOBILE_LESSONS), 13)
+        self.assertEqual(len(gallery.PUBLIC), 64)
         self.assertTrue(gallery.MAC_GALLERY.isdisjoint(gallery.MOBILE_LESSONS))
         rows = gallery.read_catalog(gallery.EXAMPLES, False)
         groups = Counter()
@@ -25,7 +25,7 @@ class PublicGalleryTests(unittest.TestCase):
             head = gallery.GalleryHead(stem, gallery.read_file(gallery.EXAMPLES, row["file"]))
             groups[frozenset(head.target_platforms())] += 1
         self.assertEqual(groups, {
-            frozenset({"iphone", "ipad"}): 5,
+            frozenset({"iphone", "ipad"}): 6,
             frozenset({"iphone", "ipad", "android"}): 7,
             frozenset({"macos", "iphone", "ipad"}): 6,
             frozenset({"macos", "iphone", "ipad", "android"}): 36,
@@ -115,6 +115,13 @@ class PublicGalleryTests(unittest.TestCase):
                     self.assertNotIn("..", PurePosixPath(name).parts)
                     self.assertNotIn("\\", name)
         self.assertCountEqual(owners.values(), gallery.PUBLIC)
+
+    def test_duck_rescue_includes_both_licenses_and_offline_renderer(self):
+        with ZipFile(gallery.DOWNLOADS / "DuckRescue.htmltoapp") as package:
+            self.assertEqual(package.read("LICENSE"), (gallery.ROOT / "LICENSE").read_bytes())
+            self.assertIn(b"three.js authors", package.read("DuckRescue/THREE-LICENSE.txt").lower())
+            for name in ("three.core.js", "three.module.js", "screen.html"):
+                self.assertIn("DuckRescue/" + name, package.namelist())
 
     def test_companions_are_installed_beside_the_entry_page(self):
         for row in gallery.read_catalog(gallery.EXAMPLES, False):
